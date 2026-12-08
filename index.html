@@ -2752,7 +2752,7 @@ var PLG = (function () {
     return w;
   }
   /* zones = plant cards and photos that are on screen right now */
-  function inView(r) { return r.width > 40 && r.height > 40 && r.bottom > 56 && r.top < innerHeight - 90 && r.right > 0 && r.left < innerWidth; }
+  function inView(r) { return r.width > 40 && r.height > 40 && Math.min(r.bottom, innerHeight - 90) - Math.max(r.top, 56) > 48 && r.right > 0 && r.left < innerWidth; }
   function scan() {
     dirty = false;
     var els = document.querySelectorAll(ZSEL), out = [];
@@ -2778,8 +2778,12 @@ var PLG = (function () {
     el.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); el.classList.add('press'); });
     layer.appendChild(el); pests.push(p); place(p);
   }
+  /* the part of a zone that is on screen (between the top bar and the bottom bar); pests only walk there */
+  function vis(r) { var t = Math.max(r.top, 56), b = Math.min(r.bottom, innerHeight - 90); return { left: r.left, top: t, width: r.width, height: b - t }; }
   function place(p) {
-    var r = p.z.r, s = p.size * p.scale, x = r.left + p.u * Math.max(0, r.width - s), y = r.top + p.v * Math.max(0, r.height - s);
+    var r = vis(p.z.r), s = p.size * p.scale;
+    if (r.height < s) { gone(p); return; }
+    var x = r.left + p.u * Math.max(0, r.width - s), y = r.top + p.v * Math.max(0, r.height - s);
     p.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + p.scale.toFixed(3) + ')';
     p.x = x; p.y = y;
   }
@@ -2801,8 +2805,9 @@ var PLG = (function () {
     if (dirty) scan();
     var slow = calm() ? 0.5 : 1;
     if (!calm()) { frameT += dt; if (frameT > 0.38) { frameT = 0; frame = 1 - frame; for (var j = 0; j < pests.length; j++) pests[j].el.dataset.f = String(frame); } }
-    for (var i = 0; i < pests.length; i++) {
-      var p = pests[i], r = p.z.r, T = p.T; if (!r) continue;
+    var list = pests.slice();
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i], T = p.T; if (!p.z || !p.z.r) continue; var r = vis(p.z.r);
       var w = Math.max(1, r.width - p.size * p.scale), h = Math.max(1, r.height - p.size * p.scale);
       if (Math.random() < dt * 0.6) { var a = Math.atan2(p.vy, p.vx) + (Math.random() - 0.5) * 1.2; p.vx = Math.cos(a); p.vy = Math.sin(a); }
       var sp = T.speed * slow; p.ph += dt * 3;
