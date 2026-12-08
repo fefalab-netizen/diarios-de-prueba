@@ -478,6 +478,31 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 /* test copy tag (Prueba) */
 .pruebatag{flex:none;margin-left:-6px;padding:3px 8px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(241,245,234,.7);background:rgba(255,255,255,.05)}
 .topbar:has(.pruebatag){gap:10px}.topbar:has(.pruebatag) .eyebrow{margin-right:auto}
+/* Plagas mini-game (Prueba only) */
+.plg-layer{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden;contain:strict}
+.plg-pest{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:none;pointer-events:auto;cursor:crosshair;touch-action:manipulation;transform-origin:50% 50%;will-change:transform;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.plg-pest::before{content:"";position:absolute;inset:-8px}
+.plg-spr{position:absolute;left:0;top:0;line-height:0}
+.plg-spr canvas{display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+.plg-pest[data-f="0"] .plg-f1,.plg-pest[data-f="1"] .plg-f0{display:none}
+.plg-mildew{filter:drop-shadow(0 0 6px rgba(255,255,255,.75));opacity:.92}
+.plg-pest.press .plg-spr{transform:scale(.85)}
+.plg-pest.pop{animation:plgpop .38s ease-out forwards}
+.plg-pest.out{transition:opacity .25s;opacity:0}
+@keyframes plgpop{0%{opacity:1}40%{opacity:1;filter:brightness(2) drop-shadow(0 0 6px #fff)}100%{opacity:0;filter:brightness(2)}}
+.plg-pest.pop .plg-spr{animation:plgsq .38s ease-out forwards}
+@keyframes plgsq{0%{transform:scale(1,1)}35%{transform:scale(1.5,.45)}100%{transform:scale(1.8,.2)}}
+.plg-plus{position:absolute;left:0;top:0;font:700 14px var(--mono);color:#e7ff6a;text-shadow:0 1px 3px #000;animation:plgplus .42s ease-out forwards;pointer-events:none}
+@keyframes plgplus{to{opacity:0;margin-top:-26px}}
+.plg-hud{position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;z-index:31;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,12,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f1f5ea;font:600 12px var(--mono);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.plg-hud b{font:700 16px var(--mono);min-width:1.6em;text-align:right;color:#e7ff6a}
+.plg-hud small{font:500 10px var(--mono);opacity:.7;margin-right:2px}
+.plg-hud button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;font:700 12px var(--mono);padding:0;cursor:pointer}
+.plg-hud.paused{border-color:rgba(231,255,106,.6)}
+.plg-layer.paused .plg-pest{opacity:.55}
+.plgbtn{flex:none;margin-left:-4px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:rgba(241,245,234,.85);font:600 11px var(--mono);letter-spacing:.06em;cursor:pointer}
+.qlinks .plgbtn{margin:0;min-height:38px;padding:0 14px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-color:var(--line);background:rgba(16,24,20,.42);color:var(--ink)}
+.plgbtn.on,.qlinks .plgbtn.on{border-color:#e7ff6a;color:#e7ff6a}
 </style>
 </head>
 <body>
@@ -2362,7 +2387,7 @@ function viewInbox() {
 /* ---- home extras ---- */
 function homeExtras() {
   var nA = S.plants.filter(function (p) { return p.archived; }).length, nI = inboxEntries().length, due = dueJars(); homeDueN = due.length;
-  var h = '<nav class="qlinks" aria-label="' + esc(TX2.moreAria) + '"><a href="#/ref">' + esc(TX2.reference) + '</a><a href="#/archive">' + esc(TX2.archive) + ' <i>' + nA + '</i></a>' + (nI ? '<a class="hot" href="#/inbox">' + esc(TX2.unsorted) + ' <i>' + nI + '</i></a>' : '') + '</nav>';
+  var h = '<nav class="qlinks" aria-label="' + esc(TX2.moreAria) + '"><button type="button" class="plgbtn' + (typeof PLG !== 'undefined' && PLG.isOn() ? ' on' : '') + '" data-act="plagas" aria-pressed="' + (typeof PLG !== 'undefined' && PLG.isOn()) + '">\ud83d\udc1b Plagas</button><a href="#/ref">' + esc(TX2.reference) + '</a><a href="#/archive">' + esc(TX2.archive) + ' <i>' + nA + '</i></a>' + (nI ? '<a class="hot" href="#/inbox">' + esc(TX2.unsorted) + ' <i>' + nI + '</i></a>' : '') + '</nav>';
   if (due.length) h += '<a class="duebar" href="#/plant/' + esc(due[0].p.id) + '"><span class="duedot"></span><span>' + esc(TX2.dueBar(due.length)) + '<small>' + esc(due.slice(0, 3).map(function (d) { return d.j.label + ' \u00b7 ' + d.p.name; }).join(', ')) + '</small></span></a>';
   return h;
 }
@@ -2696,6 +2721,144 @@ async function demoReset() {
   if (!ok) return;
   try { await demoWrite(); SEL.pid = null; SEL.ids = []; curKey = ''; goReplace('#/'); refresh(); scheduleNotify(); toast('Demo restablecida: 4 plantas de ejemplo.'); } catch (e) { storeFail(e); }
 }
+/* ---------- PRUEBA ONLY: 'Plagas' mini-game overlay ----------
+   A see-through layer over the diary. The layer itself ignores taps (pointer-events:none); only the pests take taps,
+   so the diary stays fully usable underneath. Pests use the Reference pixel sprites (SPR, two 16x16 frames each)
+   and live inside the plant cards / photos currently on screen. One requestAnimationFrame loop; stops when paused,
+   closed or the tab is hidden. Best score is saved in localStorage 'growDiary.plagasBest.prueba'. */
+var PLG = (function () {
+  var KEY_BEST = 'growDiary.plagasBest.prueba', CAP = 10, START = 6, RESPAWN_MS = 2400;
+  var ZSEL = 'a.card, .hero-img, article.page img, .gal button, .archimg, .arun img';
+  var TYPES = {
+    mite:   { spr: 'mite',   px: 22, speed: 46, label: 'Araña roja' },
+    gnat:   { spr: 'gnat',   px: 24, speed: 64, fly: true, label: 'Mosquita del sustrato' },
+    aphid:  { spr: 'aphid',  px: 22, speed: 14, cluster: 3, label: 'Pulgones' },
+    mildew: { spr: 'mildew', px: 26, speed: 3, grow: true, label: 'Oídio' }
+  };
+  var MIX = ['mite', 'mite', 'gnat', 'gnat', 'aphid', 'mildew'];
+  var on = false, paused = false, layer = null, hud = null, raf = 0, last = 0, pests = [], zones = [], dirty = true;
+  var score = 0, best = +(LS.get(KEY_BEST) || 0) || 0, nextSpawn = 0, frameT = 0, frame = 0, uid = 0, mo = null, frames = {};
+  function calm() { var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; var fx = window.GDFX && GDFX.get && GDFX.get(); return rm || !!(fx && fx.mode === 'off'); }
+  /* the two sprite frames, drawn once from the Reference pixel data */
+  function sprCanvas(key, f) {
+    var k = key + f; if (frames[k]) return frames[k];
+    var c = document.createElement('canvas'); c.width = c.height = 16; var x = c.getContext('2d'), fr = (SPR[key] || [])[f] || [];
+    for (var y = 0; y < fr.length; y++) for (var i = 0; i < 16; i++) { var ch = fr[y].charAt(i); if (ch !== '.' && SPR_PAL[ch]) { x.fillStyle = SPR_PAL[ch]; x.fillRect(i, y, 1, 1); } }
+    return (frames[k] = c);
+  }
+  function sprEl(key, px) {
+    var w = document.createElement('span'); w.className = 'plg-spr';
+    for (var f = 0; f < 2; f++) { var c = document.createElement('canvas'); c.width = c.height = 16; c.className = 'plg-f' + f; c.getContext('2d').drawImage(sprCanvas(key, f), 0, 0); c.style.width = c.style.height = px + 'px'; w.appendChild(c); }
+    return w;
+  }
+  /* zones = plant cards and photos that are on screen right now */
+  function inView(r) { return r.width > 40 && r.height > 40 && r.bottom > 56 && r.top < innerHeight - 90 && r.right > 0 && r.left < innerWidth; }
+  function scan() {
+    dirty = false;
+    var els = document.querySelectorAll(ZSEL), out = [];
+    if (document.getElementById('ov') && document.getElementById('ov').classList.contains('open')) { zones = []; return; }
+    for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (inView(r)) out.push({ el: els[i], r: r }); }
+    zones = out;
+    pests.forEach(function (p) { var z = zoneOf(p.el0); p.z = z; if (!z) gone(p); });
+  }
+  function zoneOf(el) { for (var i = 0; i < zones.length; i++) if (zones[i].el === el) return zones[i]; return null; }
+  /* pests */
+  function spawn() {
+    if (!zones.length || pests.length >= CAP) return;
+    var counts = {}; pests.forEach(function (p) { var k = zones.indexOf(p.z); counts[k] = (counts[k] || 0) + 1; });
+    var zi = Math.floor(Math.random() * zones.length), tries = 0;
+    while ((counts[zi] || 0) >= 3 && tries++ < 6) zi = Math.floor(Math.random() * zones.length);
+    var z = zones[zi], type = MIX[Math.floor(Math.random() * MIX.length)], T = TYPES[type];
+    var el = document.createElement('button'); el.type = 'button'; el.className = 'plg-pest plg-' + type; el.setAttribute('aria-label', 'Plaga: ' + T.label); el.dataset.type = type; el.dataset.f = '0';
+    var n = T.cluster || 1; for (var i = 0; i < n; i++) { var s = sprEl(T.spr, T.px - i * 3); if (i) { s.style.left = (i === 1 ? 12 : 3) + 'px'; s.style.top = (i === 1 ? 6 : 14) + 'px'; } el.appendChild(s); }
+    var size = T.px + (n > 1 ? 14 : 0), ang = Math.random() * Math.PI * 2;
+    var p = { id: ++uid, type: type, T: T, el: el, el0: z.el, z: z, size: size, u: 0.1 + Math.random() * 0.8, v: 0.1 + Math.random() * 0.8, vx: Math.cos(ang), vy: Math.sin(ang), scale: T.grow ? 0.8 : 1, ph: Math.random() * 6.28, dead: false };
+    el.style.width = el.style.height = size + 'px';
+    el.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); squish(p); });
+    el.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); el.classList.add('press'); });
+    layer.appendChild(el); pests.push(p); place(p);
+  }
+  function place(p) {
+    var r = p.z.r, s = p.size * p.scale, x = r.left + p.u * Math.max(0, r.width - s), y = r.top + p.v * Math.max(0, r.height - s);
+    p.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + p.scale.toFixed(3) + ')';
+    p.x = x; p.y = y;
+  }
+  function gone(p) { if (p.dead) return; p.dead = true; p.el.classList.add('out'); setTimeout(function () { p.el.remove(); }, 260); pests = pests.filter(function (q) { return q !== p; }); }
+  function squish(p) {
+    if (p.dead || !on) return;
+    p.dead = true; pests = pests.filter(function (q) { return q !== p; });
+    score++; if (score > best) { best = score; LS.set(KEY_BEST, String(best)); }
+    p.el.classList.add('pop'); p.el.style.pointerEvents = 'none';
+    var tag = document.createElement('span'); tag.className = 'plg-plus'; tag.textContent = '+1'; tag.style.transform = 'translate(' + (p.x + p.size / 2 - 8).toFixed(0) + 'px,' + p.y.toFixed(0) + 'px)'; layer.appendChild(tag);
+    setTimeout(function () { p.el.remove(); tag.remove(); }, 420);
+    nextSpawn = performance.now() + RESPAWN_MS;
+    paintHud();
+  }
+  /* loop */
+  function tick(t) {
+    raf = 0; if (!on || paused || document.hidden) return;
+    var dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t;
+    if (dirty) scan();
+    var slow = calm() ? 0.5 : 1;
+    if (!calm()) { frameT += dt; if (frameT > 0.38) { frameT = 0; frame = 1 - frame; for (var j = 0; j < pests.length; j++) pests[j].el.dataset.f = String(frame); } }
+    for (var i = 0; i < pests.length; i++) {
+      var p = pests[i], r = p.z.r, T = p.T; if (!r) continue;
+      var w = Math.max(1, r.width - p.size * p.scale), h = Math.max(1, r.height - p.size * p.scale);
+      if (Math.random() < dt * 0.6) { var a = Math.atan2(p.vy, p.vx) + (Math.random() - 0.5) * 1.2; p.vx = Math.cos(a); p.vy = Math.sin(a); }
+      var sp = T.speed * slow; p.ph += dt * 3;
+      p.u += p.vx * sp * dt / w; p.v += (p.vy * sp + (T.fly ? Math.sin(p.ph * 2) * 22 * slow : 0)) * dt / h;
+      if (p.u < 0) { p.u = 0; p.vx = Math.abs(p.vx); } else if (p.u > 1) { p.u = 1; p.vx = -Math.abs(p.vx); }
+      if (p.v < 0) { p.v = 0; p.vy = Math.abs(p.vy); } else if (p.v > 1) { p.v = 1; p.vy = -Math.abs(p.vy); }
+      if (T.grow && p.scale < 2.2) p.scale = Math.min(2.2, p.scale + dt * 0.05);
+      place(p);
+    }
+    if (t >= nextSpawn && pests.length < CAP) { spawn(); nextSpawn = t + RESPAWN_MS * (0.7 + Math.random() * 0.6); }
+    raf = requestAnimationFrame(tick);
+  }
+  function kick() { if (!raf && on && !paused && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } }
+  function markDirty() { dirty = true; if (on && !paused) { if (zones.length) { zones.forEach(function (z) { z.r = z.el.getBoundingClientRect(); if (!z.el.isConnected || !inView(z.r)) dirty = true; }); } kick(); } }
+  function onScroll() { if (!on) return; zones.forEach(function (z) { z.r = z.el.getBoundingClientRect(); }); dirty = true; if (paused) { pests.forEach(function (p) { if (p.z) place(p); }); } kick(); }
+  /* HUD */
+  function paintHud() {
+    if (!hud) return;
+    hud.querySelector('.plg-score').textContent = String(score);
+    hud.querySelector('.plg-best').textContent = 'Récord ' + best;
+    var pb = hud.querySelector('[data-plg=pause]'); pb.textContent = paused ? '▶' : '❚❚'; pb.setAttribute('aria-label', paused ? 'Reanudar' : 'Pausar');
+    hud.classList.toggle('paused', paused);
+  }
+  function buildHud() {
+    hud = document.createElement('div'); hud.className = 'plg-hud'; hud.setAttribute('role', 'group'); hud.setAttribute('aria-label', 'Juego de plagas');
+    hud.innerHTML = '<span class="plg-ico" aria-hidden="true">🐛</span><b class="plg-score" aria-live="polite">0</b><small class="plg-best"></small>' +
+      '<button type="button" data-plg="pause" aria-label="Pausar">❚❚</button><button type="button" data-plg="close" aria-label="Cerrar el juego">✕</button>';
+    hud.addEventListener('click', function (ev) { var b = ev.target.closest('[data-plg]'); if (!b) return; ev.stopPropagation(); if (b.dataset.plg === 'pause') toggle_pause(); else stop(); });
+    document.body.appendChild(hud); paintHud();
+  }
+  function toggle_pause() { paused = !paused; paintHud(); layer.classList.toggle('paused', paused); if (!paused) kick(); }
+  /* start / stop */
+  function start() {
+    if (on) return; on = true; paused = false; score = 0; pests = []; zones = []; dirty = true;
+    layer = document.createElement('div'); layer.className = 'plg-layer'; layer.setAttribute('aria-label', 'Plagas'); document.body.appendChild(layer);
+    buildHud(); scan();
+    for (var i = 0; i < START; i++) spawn();
+    nextSpawn = performance.now() + RESPAWN_MS;
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', markDirty); addEventListener('hashchange', markDirty);
+    document.addEventListener('visibilitychange', kick);
+    mo = new MutationObserver(markDirty); mo.observe(document.getElementById('app'), { childList: true, subtree: true });
+    var ovEl = document.getElementById('ov'); if (ovEl) mo.observe(ovEl, { attributes: true, attributeFilter: ['class'] });
+    document.body.classList.add('plg-on'); toast('Plagas: toca los bichos para eliminarlos. El diario sigue funcionando.'); syncBtns(); kick();
+  }
+  function stop() {
+    if (!on) return; on = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+    removeEventListener('scroll', onScroll); removeEventListener('resize', markDirty); removeEventListener('hashchange', markDirty); document.removeEventListener('visibilitychange', kick);
+    if (mo) mo.disconnect(); mo = null;
+    if (layer) layer.remove(); if (hud) hud.remove(); layer = hud = null; pests = []; zones = [];
+    document.body.classList.remove('plg-on'); syncBtns();
+  }
+  function syncBtns() { [].forEach.call(document.querySelectorAll('[data-act=plagas], [data-s=plagas]'), function (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); var l = b.querySelector('.plg-lab'); if (l) l.textContent = on ? 'Detener plagas' : 'Jugar: plagas'; }); }
+  return { start: start, stop: stop, toggle: function () { if (on) stop(); else start(); }, isOn: function () { return on; }, sync: syncBtns,
+    state: function () { return { on: on, paused: paused, score: score, best: best, n: pests.length, cap: CAP, zones: zones.length }; } };
+})();
+window.PLG = PLG; /* handle for tests */
 /* ---------- sheets: stage, menu, tools ---------- */
 function stageSheet(p, k) {
   var s = STAGES[SI[k]], isCur = k === p.stage, d = isCur ? stageSince(p) : todayStr();
@@ -2715,9 +2878,10 @@ function menuSheet(p) {
     function (v) { if (featMenuCb(v, p)) return; if (v === 'del') { closeSheet(); deletePlant(p); } else if (v === 'copy') { closeSheet(); copySheet(p); } });
 }
 async function toolsSheet() {
-  openSheet('<h3>Respaldo y almacenamiento</h3><p class="kv" id="kv">Revisando el almacenamiento…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Efectos</h4><div class="seg" id="fxseg"><button data-s="fx:full">Completo</button><button data-s="fx:light">Ligero</button><button data-s="fx:off">Apagado</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack">' + featTools() + '<button class="btn" data-s="rooms">Administrar salas…</button><button class="btn" data-s="export">' + ico('down') + ' Exportar respaldo (JSON)</button><button class="btn" data-s="import">Importar respaldo…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist"><button class="btn" data-s="demoreset">Restablecer demo</button>Pedir al navegador que conserve mis datos</button><button class="btn" data-s="no">Cerrar</button></div>', async function (v) {
+  openSheet('<h3>Respaldo y almacenamiento</h3><p class="kv" id="kv">Revisando el almacenamiento…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Efectos</h4><div class="seg" id="fxseg"><button data-s="fx:full">Completo</button><button data-s="fx:light">Ligero</button><button data-s="fx:off">Apagado</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack">' + featTools() + '<button class="btn" data-s="rooms">Administrar salas…</button><button class="btn" data-s="export">' + ico('down') + ' Exportar respaldo (JSON)</button><button class="btn" data-s="import">Importar respaldo…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Pedir al navegador que conserve mis datos</button><button class="btn" data-s="plagas"><span class="plg-lab">' + (PLG.isOn() ? 'Detener plagas' : 'Jugar: plagas') + '</span></button><button class="btn" data-s="demoreset">Restablecer demo</button><button class="btn" data-s="no">Cerrar</button></div>', async function (v) {
     if (/^fx:/.test(v)) { if (window.GDFX) { GDFX.set(v.slice(3)); fxInfo(); } }
     else if (/^go:/.test(v)) { closeSheet(); location.hash = v.slice(3); }
+    else if (v === 'plagas') { closeSheet(); PLG.toggle(); }
     else if (v === 'demoreset') { closeSheet(); demoReset(); }
     else if (v === 'rooms') { closeSheet(); roomSheet(); }
     else if (v === 'export') { try { await exportAll(); } catch (e) { toast('Error al exportar: ' + (e.message || e), true); } }
@@ -2794,6 +2958,7 @@ document.addEventListener('click', function (ev) {
   if (act === 'back') { ev.preventDefault(); goBack(el.getAttribute('data-fb') || '#/'); }
   else if (act === 'tab') { ev.preventDefault(); goReplace(el.getAttribute('href')); }
   else if (act === 'tools') toolsSheet();
+  else if (act === 'plagas') { ev.preventDefault(); PLG.toggle(); }
   else if (featAct(act, el, id)) {}
   else if (act === 'selstart') selStart(null);
   else if (act === 'selall') selAll();
