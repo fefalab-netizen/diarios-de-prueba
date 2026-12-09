@@ -535,7 +535,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-dd{min-height:44px;border:3px solid #000;background:#3b3946;color:#f1f5ea;font:900 13px/1 var(--mono);text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
 .gm-dd.on{background:#c4f02e;color:#1b1530;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 2px #fff3a0}
 .gm-dnote{margin:6px 0 2px;font:600 12px/1.35 var(--mono);color:#d8dde6;min-height:16px}
-.gm-coin{display:inline-block;width:12px;height:12px;margin:0 4px -1px 0;background:#f2d33b;border:2px solid #000;box-shadow:inset -2px -2px 0 #b58a1c,inset 2px 2px 0 #fff3a0;border-radius:0;image-rendering:pixelated;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.gm-coin-old{display:inline-block;width:12px;height:12px;margin:0 4px -1px 0;background:#f2d33b;border:2px solid #000;box-shadow:inset -2px -2px 0 #b58a1c,inset 2px 2px 0 #fff3a0;border-radius:0;image-rendering:pixelated;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
 .gm-coins{margin:8px 0;font:700 14px/1.2 var(--mono);color:#fff3a0}.gm-coins b{color:#fff3a0;font-size:17px}
 .gm-perf{margin:6px 0;font:800 13px/1.3 var(--mono);color:#fff3a0}
 .gm-stage b,.gm-ok{color:#c4f02e}
@@ -553,7 +553,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-pur{font-style:normal;color:#d9a0ff!important}
 .gm-lv{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}.gm-lv i{width:8px;height:8px;background:#3b3946;border:1px solid #000}.gm-lv i.on{background:#c4f02e}
 .gm-buy{flex:none;min-width:76px;min-height:40px;padding:0 8px;border:3px solid #000;background:#c4f02e;color:#1b1530;font:900 12px/1 var(--mono);cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center}
-.gm-buy.no{background:#3b3946;color:#8a8f99;cursor:not-allowed}.gm-buy.no .gm-coin{filter:grayscale(1) brightness(.7)}
+.gm-buy.no{background:#3b3946;color:#8a8f99;cursor:not-allowed}.gm-buy.no .gm-coin-old{filter:grayscale(1) brightness(.7)}
 .gm-note{margin:8px 0 0;font:600 11px/1.35 var(--mono);color:#9fb3c8}
 .gm-msg{min-height:16px;margin:8px 0 0;font:800 12px/1.3 var(--mono);color:#fff3a0;text-align:center}
 .gm-tray{position:absolute;left:0;right:0;bottom:0;height:40px;display:none;align-items:center;gap:6px;padding:0 max(10px,env(safe-area-inset-left));background:#120f18;border-top:3px solid #000;box-shadow:inset 0 2px 0 #2a2733;z-index:2}
@@ -564,6 +564,12 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-tool b{position:absolute;right:-5px;top:-7px;min-width:16px;height:16px;padding:0 3px;background:#ff8a1f;color:#1b1530;border:2px solid #000;font:900 10px/12px var(--mono)}
 .gm-tool.on{background:#c4f02e;box-shadow:0 0 0 2px #fff3a0}
 .gm-tnone{font:600 11px/1.2 var(--mono);color:#8a8f99}
+/* v6: cupones de mejora, secadero, entregar al club */
+.gm-tk{display:inline-block;width:16px;height:11px;margin:0 4px -1px 0;background:linear-gradient(90deg,transparent 0 4px,rgba(27,21,48,.55) 4px 5px,transparent 5px),#ff8a1f;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25);image-rendering:pixelated;clip-path:polygon(0 0,100% 0,100% 28%,calc(100% - 3px) 50%,100% 72%,100% 100%,0 100%,0 72%,3px 50%,0 28%)}
+.gm-buy.no .gm-tk{filter:grayscale(1) brightness(.7)}
+.gm-bad{color:#ff7a6a}
+.gm-buy.gm-give{flex-direction:column;gap:4px;min-width:104px;min-height:46px;padding:4px 6px}.gm-give span:first-child{font:900 9px/1.1 var(--mono);text-transform:uppercase;letter-spacing:.02em}.gm-give b{font:900 12px/1 var(--mono);display:inline-flex;align-items:center}
+.gm-tabs{grid-template-columns:1.7fr 1.35fr 1fr}.gm-tab{font-size:10px;line-height:1.1;padding:0 3px}
 </style>
 </head>
 <body>
@@ -2789,9 +2795,10 @@ var GSP = window.GSP = {PW: 72, B: {"frames":[{"x":0,"y":0,"w":79,"h":90,"ax":38
    requestAnimationFrame loop that stops when the screen is closed, paused or the tab is hidden.
    Level N has min(N,4) plants in pots; 4-5 waves of pests (Reference sprites) crawl/fly in from the walls,
    floor and light; tap them. Each cleared wave grows the plants one stage. After the last wave you cut the
-   plants (tap or swipe) and the nugs drop into a curing jar on the bottom shelf. Jars stay on the shelf in later
-   levels: their humidity rises, tap to burp in the green zone; too late = mold, quality drops.
-   Saved (localStorage, .prueba keys): best score, best level, progress (level start + jars), theme, tips seen. */
+   plants (tap or swipe) and the nugs go to the drying rack (secadero: a security-camera feed at the top-left, under the HUD): for 2 waves tap the mini fan and the
+   dehumidifier when their meters are green; then they become a jar on the curing shelf. Jars stay on the shelf in later
+   levels: their humidity rises, tap to burp in the green zone; too late = mold, quality drops. Cured jars are handed to the Club for upgrade coupons (cupones).
+   Saved (localStorage, .prueba keys): best score, best level, progress (level start + jars + drying batch + cupones/tools/upgrades), theme, tips seen. */
 var GAME = window.GAME = (function () {
   var K = { best: 'growDiary.juegoBest.prueba', lvl: 'growDiary.juegoNivel.prueba', save: 'growDiary.juegoSave.prueba', tips: 'growDiary.juegoTips.prueba', theme: 'growDiary.juegoTema.prueba', diff: 'growDiary.juegoDificultad.prueba', recs: 'growDiary.juegoRecords.prueba' };
   var STAGES = ['Pl\u00e1ntula', 'Vegetativo', 'Prefloraci\u00f3n', 'Floraci\u00f3n', 'Lista para cosechar'];
@@ -2810,13 +2817,13 @@ var GAME = window.GAME = (function () {
     normal:  { n: 'Normal',       spawn: 0.78, cap: 0.85, rate: 0.86, speed: 0.92, hit: 0.9,  note: 'Un poco m\u00e1s f\u00e1cil que Dif\u00edcil.' },
     dificil: { n: 'Dif\u00edcil', spawn: 1,    cap: 1,    rate: 1,    speed: 1,    hit: 1,    note: 'El reto completo: muchos bichos y r\u00e1pidos.' }
   };
-  /* Club economy: coins only come from selling cured jars (+1 for a perfect wave). Price = grams x quality factor (x1.3 purple) / 9: typical jar about 5-7 coins at level 1, 9-12 at level 2, 12-18 at level 3+. */
+  /* Club economy: cupones de mejora only come from handing cured jars to the club (+1 for a perfect wave). Consumables cost 3-4 (v6 sim: a level pays about 5 / 9 / 12 cupones at levels 2 / 3 / 4, so ~1-3 tools per level; upgrades 8-40 need saving up). Price = grams x quality factor (x1.3 purple) / 9: typical jar about 5-7 coins at level 1, 9-12 at level 2, 12-18 at level 3+. */
   var TOOLS = {
-    tijeras:    { n: 'Tijeras',             p: 4, d: 'Poda al instante todas las hojas da\u00f1adas.' },
-    neem:       { n: 'Spray de neem',       p: 6, d: 'Toca la pantalla: elimina los bichos alrededor.' },
-    trampas:    { n: 'Trampas adhesivas',   p: 7, d: 'Atrapan mosquitos durante 20 s.' },
-    regadera:   { n: 'Regadera autom\u00e1tica', p: 8, d: 'Toca una planta: su agua queda en verde toda la oleada.' },
-    mariquitas: { n: 'Mariquitas',          p: 9, d: 'Se comen pulgones y \u00e1caros durante 15 s.' }
+    tijeras:    { n: 'Tijeras',             p: 3, d: 'Poda al instante todas las hojas da\u00f1adas.' },
+    neem:       { n: 'Spray de neem',       p: 4, d: 'Toca la pantalla: elimina los bichos alrededor.' },
+    trampas:    { n: 'Trampas adhesivas',   p: 4, d: 'Atrapan mosquitos durante 20 s.' },
+    regadera:   { n: 'Regadera autom\u00e1tica', p: 4, d: 'Toca una planta: su agua queda en verde toda la oleada.' },
+    mariquitas: { n: 'Mariquitas',          p: 4, d: 'Se comen pulgones y \u00e1caros durante 15 s.' }
   };
   var UPS = {
     luz:     { n: 'Mejor luz',          c: [12, 24, 40], d: '+8% de gramos por cosecha (por nivel).' },
@@ -2826,6 +2833,9 @@ var GAME = window.GAME = (function () {
     maceta:  { n: 'Maceta grande',      c: [10, 20, 34], d: 'El agua dura 12% m\u00e1s (por nivel).' }
   };
   var TOOLMAX = 3, CURE = 2;
+  /* Drying rack (secadero): 2 waves. Two meters (mini fan, deshumidificador) work like the jar burp meter: tap in the green zone (70-90).
+     good +2, ok (50-70) +0.8, too early (<50) -1 and no reset, late (>=90) -3, a meter left at 100 costs 2/s. Total drying delta is kept in -30..+10 and is added to the batch quality. */
+  var DRYW = 2, DRY_FAN = 3.0, DRY_DH = 2.4, DRY_MIN = -30, DRY_MAX = 10;
   var dbg = { feed: 0.35, manual: false, quiet: false, legacy: false, dmg: 1, strains: null };
   var DROP = ['................', '.......kk.......', '......kcuk......', '......kcuk......', '.....kcuuuk.....', '.....kcuuuk.....', '....kcuuuuuk....', '....kcuuuuuk....', '...kcuuuuuuUk...', '...kcuuuuuuUk...', '...kuuuuuuUUk...', '...kuuuuuuUUk...', '....kuuuuUUk....', '.....kUUUUk.....', '......kkkk......', '................'];
   var root, cv, ctx, hudEl, cardEl, bannerEl, tipEl, probe, W = 0, H = 0, DPR = 1, bg = null, L = {};
@@ -2845,6 +2855,8 @@ var GAME = window.GAME = (function () {
   function qm(q) { return clamp((q - 30) / 60, 0.1, 1.25); }
   function price(j) { return Math.max(1, Math.round(j.grams * qm(j.q) * (j.purple ? 1.3 : 1) / 9)); }
   function sellable(j) { return j !== newJar && (j.cw || 0) >= CURE; }
+  var dry = null;
+  function cup(n) { return n + ' ' + (n === 1 ? 'cup\u00f3n' : 'cupones'); }
   var scroll0 = 0, ovf0 = '', hudCache = '', swipe = null, tipsQ = [], tipT = 0, focusBack = null;
   var cache = {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -2916,7 +2928,8 @@ var GAME = window.GAME = (function () {
   function saveProgress() {
     var sm = st === 'summary';
     LS.set(K.save, JSON.stringify({ level: sm ? level + 1 : level, score: sm ? score : levelScore0, coins: coins, inv: inv, up: up, diff: diff,
-      jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: sm && j === newJar ? 30 : j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0 }; }) }));
+      dry: dry ? { strain: dry.strain, purple: dry.purple, nugs: dry.nugs, grams: dry.grams, q: dry.q, qs: dry.qs, qn: dry.qn, dw: dry.dw, dq: dry.dq, fan: dry.fan, dh: dry.dh } : null,
+      jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0, dq: j.dq || 0 }; }) }));
   }
   function bests() { if (score > best) { best = score; LS.set(K.best, String(best)); } if (level > bestLvl) { bestLvl = level; LS.set(K.lvl, String(bestLvl)); }
     var r = recs[diff] || { s: 0, l: 0 }; if (score > r.s) r.s = score; if (level > r.l) r.l = level; recs[diff] = r; LS.set(K.recs, JSON.stringify(recs)); }
@@ -2962,7 +2975,7 @@ var GAME = window.GAME = (function () {
     scroll0 = window.scrollY || 0; ovf0 = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     isOpen = true; window.GAME_ON = true; root.classList.add('open'); fxNotify();
-    paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null;
+    paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null; dry = null;
     var s = loadSave(); jars = []; level = s ? s.level : 1;
     layout(); showStart(); render(); renderTray();
   }
@@ -2984,11 +2997,11 @@ var GAME = window.GAME = (function () {
       return '<button type="button" role="radio" aria-checked="' + (k === diff) + '" class="gm-dd' + (k === diff ? ' on' : '') + '" data-g="diff" data-d="' + k + '">' + DIFFS[k].n + '</button>'; }).join('') +
       '</div><p class="gm-dnote">' + DIFFS[diff].note + '</p>';
   }
-  function coinH(n) { return '<span class="gm-coin" aria-hidden="true"></span><b>' + n + '</b> ' + (n === 1 ? 'moneda' : 'monedas'); }
+  function coinH(n) { return '<span class="gm-tk" aria-hidden="true"></span><b>' + n + '</b> ' + (n === 1 ? 'cup\u00f3n de mejora' : 'cupones de mejora'); }
   function showStart() {
     var s = loadSave(), first = !seen('intro');
     card('<div class="gm-logo"><img alt="" src="' + icon() + '"></div><h2>Plagas en la carpa</h2>' +
-      (first ? '<ul class="gm-how"><li>Toca los bichos antes de que lleguen a tus plantas.</li><li>Cada oleada superada, la planta crece. Al final, \u00a1cosecha!</li><li>Los cogollos van a frascos: \u00e1brelos (burp) en verde. Tras 2 oleadas los vendes en el Club.</li></ul>' : '<p class="gm-sub">Defiende la carpa, cosecha y cura tus frascos.</p>') +
+      (first ? '<ul class="gm-how"><li>Toca los bichos antes de que lleguen a tus plantas.</li><li>Cada oleada superada, la planta crece. Al final, \u00a1cosecha!</li><li>Los cogollos van a frascos: \u00e1brelos (burp) en verde. Se secan 2 oleadas, se curan otras 2 y los entregas al Club por cupones.</li></ul>' : '<p class="gm-sub">Defiende la carpa, cosecha y cura tus frascos.</p>') +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar \u00b7 Nivel ' + s.level + '</button><button type="button" class="gm-alt" data-g="new">Nueva partida</button>' : '<button type="button" class="gm-go" data-g="new">Jugar</button>') +
       '<button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
@@ -3003,18 +3016,24 @@ var GAME = window.GAME = (function () {
   }
   function live() { return st === 'intro' || st === 'play' || st === 'clear' || st === 'harvest'; }
   /* ---- game flow ---- */
-  function newGame() { score = 0; kills = 0; jars = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); startLevel(1); }
+  function newGame() { score = 0; kills = 0; jars = []; dry = null; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); startLevel(1); }
   function contGame() {
     var s = loadSave(); if (!s) return newGame();
     score = s.score || 0; kills = 0; markSeen('intro'); coins = s.coins || 0; inv = s.inv || {}; up = s.up || {}; armed = null;
-    jars = (s.jars || []).map(function (j) { return mkJar(j); });
+    jars = (s.jars || []).map(function (j) { return mkJar(j); }); dry = s.dry ? mkDry(s.dry) : null;
     startLevel(s.level);
   }
-  function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
+  function mkDry(o) {
+    var n = o.nugs || 0, q = o.q == null ? 80 : o.q;
+    return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: n, grams: o.grams || 0, q: q, qs: o.qs != null ? o.qs : q * Math.max(1, n), qn: o.qn || Math.max(1, n),
+      dw: o.dw || 0, dq: o.dq || 0, fan: o.fan == null ? 24 : o.fan, dh: o.dh == null ? 8 : o.dh, bob: 0, moldT: 0, good: 0, early: 0, late: 0 };
+  }
+  function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, dq: o.dq || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
     hideCard(); paused = false; hudEl.classList.remove('paused'); armed = null; fx.trap = fx.lady = 0;
     level = n; waves = n === 1 ? 4 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
+    if (dry) tip('dry', 'Secadero: durante 2 oleadas toca el mini fan y el deshumidificador cuando su medidor est\u00e9 en verde. Si fallas, baja la calidad.');
     var np = Math.min(n, 4); plants = [];
     for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
@@ -3084,9 +3103,10 @@ var GAME = window.GAME = (function () {
       if (j.cw > CURE && !j.bad && (j.good || j.hum < 70) && (j.cb || 0) < 15 && j.q < 100) { var g = Math.min(Math.max(0.5, 4 * Math.pow(0.7, j.cw - CURE - 1)), 15 - (j.cb || 0), 100 - j.q); j.q += g; j.cb = (j.cb || 0) + g; j.gain = g; }
       j.good = false; j.bad = false;
     });
-    if (waveHits === 0 && !dbg.legacy) { coins += 1; waveCoins = 1; pop(W / 2, L.top + 150, '\u00a1Oleada perfecta! +1 moneda', '#fff3a0', 14); }
+    if (waveHits === 0 && !dbg.legacy) { coins += 1; waveCoins = 1; pop(W / 2, L.top + 150, '\u00a1Oleada perfecta! +1 cup\u00f3n', '#fff3a0', 14); }
     plants.forEach(function (p) { p.autoW = false; }); armed = null; fx.trap = 0; fx.lady = 0;
     brk = { from: os, to: plants.length ? plants[0].stage : 0, kills: waveKills, hits: waveHits, coin: waveCoins };
+    if (dry) { dry.dw++; if (dry.dw >= DRYW) finishDry(brk); }
     banner('\u00a1Oleada superada!', STAGES[ns]);
     if (wave === 1) tip('grow', 'Cada oleada superada, la planta crece una etapa.');
   }
@@ -3100,7 +3120,14 @@ var GAME = window.GAME = (function () {
   function jarLine() {
     if (!jars.length) return '';
     var r = jars.filter(sellable).length, c = jars.length - r;
-    return '<p class="gm-sub">Frascos: ' + (r ? '<b class="gm-ok">' + r + ' listo' + (r > 1 ? 's' : '') + ' para vender</b>' : '') + (r && c ? ' \u00b7 ' : '') + (c ? c + ' curando' : '') + '</p>';
+    return '<p class="gm-sub">Frascos: ' + (r ? '<b class="gm-ok">' + r + ' listo' + (r > 1 ? 's' : '') + ' para entregar</b>' : '') + (r && c ? ' \u00b7 ' : '') + (c ? c + ' curando' : '') + '</p>';
+  }
+  function sg(x) { return (x > 0 ? '+' : x < 0 ? '\u2212' : '\u00b1') + Math.abs(Math.round(x * 10) / 10); }
+  function dryLine() {
+    var b = brk || {}, h = '';
+    if (b.dried) h += '<p class="gm-perf">\u00a1Secado listo! Frasco nuevo: ' + b.dried.strain + ' \u00b7 ' + Math.round(b.dried.q) + '% (secado ' + sg(b.dried.dq) + ')</p>';
+    if (dry) h += '<p class="gm-sub">Secadero: oleada <b class="gm-ok">' + dry.dw + '/' + DRYW + '</b> \u00b7 calidad de secado <b class="' + (dry.dq >= 0 ? 'gm-ok' : 'gm-bad') + '">' + sg(dry.dq) + '</b></p>';
+    return h;
   }
   function showBreak() {
     var b = brk || { from: 0, to: 0, kills: 0, hits: 0, coin: 0 }, al = plants.filter(function (p) { return p.alive; });
@@ -3108,8 +3135,8 @@ var GAME = window.GAME = (function () {
     card('<h2>\u00a1Oleada ' + wave + ' superada!</h2>' +
       '<p class="gm-sub gm-stage">' + (b.to > b.from ? STAGES[b.from] + ' \u2192 <b>' + STAGES[b.to] + '</b>' : 'Etapa: <b>' + STAGES[b.to] + '</b>') + '</p>' +
       '<div class="gm-sum"><div><span>Bichos</span><b>' + b.kills + '</b></div><div><span>Golpes recibidos</span><b>' + b.hits + '</b></div><div><span>Salud</span><b>' + Math.round(hp) + '%</b></div></div>' +
-      (b.coin ? '<p class="gm-perf">\u00a1Oleada perfecta! +1 moneda</p>' : '') + jarLine() +
-      '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">Juego en pausa: nada se seca ni se cura hasta que contin\u00faes.</p>' +
+      (b.coin ? '<p class="gm-perf">\u00a1Oleada perfecta! +1 cup\u00f3n de mejora</p>' : '') + jarLine() +
+      dryLine() + '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">Juego en pausa: nada se seca ni se cura hasta que contin\u00faes.</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="nextwave">' + (wave < waves ? 'Continuar \u00b7 Oleada ' + (wave + 1) : 'Continuar \u00b7 \u00a1A cosechar!') + '</button>' +
       '<button type="button" class="gm-alt gm-clubb" data-g="club">Club y Herramientas</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>');
   }
@@ -3118,7 +3145,7 @@ var GAME = window.GAME = (function () {
     tip('harvest', 'Toca o desliza el dedo sobre la planta para cortarla. Los cogollos van al frasco.');
   }
   function gameOver() {
-    st = 'over'; bests(); LS.del(K.save); stop();
+    st = 'over'; bests(); LS.del(K.save); dry = null; stop();
     banner('', '');
     setTimeout(function () {
       if (!isOpen || st !== 'over') return;
@@ -3131,26 +3158,26 @@ var GAME = window.GAME = (function () {
     st = 'summary';
     var alive = plants.filter(function (p) { return p.alive; }), avgHp = plants.reduce(function (a, p) { return a + (p.alive ? p.hp : 0); }, 0) / plants.length;
     var plantB = Math.round(alive.reduce(function (a, p) { return a + p.hp * 3; }, 0));
-    var old = jars.filter(function (j) { return j !== newJar; });
+    var old = jars.slice();
     var jarAvg = old.length ? old.reduce(function (a, j) { return a + j.q; }, 0) / old.length : null;
     var jarB = Math.round(old.reduce(function (a, j) { return a + j.q * 1.5; }, 0));
     var killPts = score - levelScore0;
     score += plantB + jarB;
     var rate = jarAvg == null ? avgHp : avgHp * 0.6 + jarAvg * 0.4, stars = rate >= 85 ? 3 : rate >= 60 ? 2 : 1;
-    jars.forEach(function (j) { if (j !== newJar) j.age++; });
-    var nj = newJar || { grams: 0, nugs: 0, q: 0, strain: '' };
+    jars.forEach(function (j) { j.age++; });
+    var nj = dry || { grams: 0, nugs: 0, q: 0, strain: '' };
     bests();
     saveProgress();
-    sumData = { stars: stars, nj: nj, jarAvg: jarAvg, old: old.length, killPts: killPts, plantB: plantB, jarB: jarB };
+    sumData = { stars: stars, nj: { grams: nj.grams, nugs: nj.nugs, q: nj.q, strain: nj.strain, purple: nj.purple }, jarAvg: jarAvg, old: old.length, killPts: killPts, plantB: plantB, jarB: jarB };
     showSummary();
     render();
   }
   function showSummary() {
     var d = sumData, stars = d.stars, nj = d.nj, jarAvg = d.jarAvg, killPts = d.killPts, plantB = d.plantB, jarB = d.jarB, old = { length: d.old };
     card('<div class="gm-stars" aria-label="' + stars + ' de 3 estrellas">' + '\u2605\u2605\u2605'.slice(0, stars) + '<span>' + '\u2605\u2605\u2605'.slice(0, 3 - stars) + '</span></div><h2>Nivel ' + level + ' completado</h2>' +
-      '<p class="gm-sub">Frasco nuevo: ' + nj.strain + (nj.purple ? ' \u00b7 p\u00farpura \u2605' : '') + '</p><div class="gm-sum">' +
+      '<p class="gm-sub">Al secadero: ' + nj.strain + (nj.purple ? ' \u00b7 p\u00farpura \u2605' : '') + ' \u00b7 2 oleadas</p><div class="gm-sum">' +
       '<div><span>Cosechado</span><b>' + nj.grams + ' g</b><small>' + nj.nugs + ' cogollos</small></div>' +
-      '<div><span>Calidad del frasco</span><b>' + Math.round(nj.q) + '%</b></div>' +
+      '<div><span>Calidad base</span><b>' + Math.round(nj.q) + '%</b><small>secado y curado la cambian</small></div>' +
       '<div><span>Frascos curando</span><b>' + (jarAvg == null ? '\u2013' : Math.round(jarAvg) + '%') + '</b><small>' + old.length + ' en la estanter\u00eda</small></div></div>' +
       '<div class="gm-pts"><div><span>Bichos</span><b>' + killPts + '</b></div><div><span>Salud de las plantas</span><b>+' + plantB + '</b></div><div><span>Calidad de los frascos</span><b>+' + jarB + '</b></div><div class="tot"><span>Total</span><b>' + score + '</b></div></div>' +
       jarLine() + '<p class="gm-coins">' + coinH(coins) + '</p>' +
@@ -3162,43 +3189,44 @@ var GAME = window.GAME = (function () {
   function sellJar(id) {
     var j = jars.filter(function (x) { return x.id === id; })[0]; if (!j) return false;
     if (!sellable(j)) { clubMsg = 'Ese frasco sigue curando (' + (j.cw || 0) + '/' + CURE + ' oleadas).'; return false; }
-    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Vendiste ' + j.strain + ' por ' + c + ' monedas.'; saveProgress(); renderTray(); return true;
+    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Entregaste ' + j.strain + ' al club: +' + cup(c) + '.'; saveProgress(); renderTray(); return true;
   }
   function buyTool(t) {
     var T = TOOLS[t]; if (!T) return false;
     if ((inv[t] || 0) >= TOOLMAX) { clubMsg = 'Puedes llevar como m\u00e1ximo ' + TOOLMAX + '.'; return false; }
-    if (coins < T.p) { clubMsg = 'Te faltan ' + (T.p - coins) + ' monedas para ' + T.n + '.'; return false; }
+    if (coins < T.p) { clubMsg = 'Te faltan ' + cup(T.p - coins) + ' para ' + T.n + '.'; return false; }
     coins -= T.p; inv[t] = (inv[t] || 0) + 1; clubMsg = 'Compraste ' + T.n + '.'; saveProgress(); renderTray(); return true;
   }
   function buyUp(k) {
     var u = UPS[k], lv = UL(k); if (!u) return false;
     if (lv >= u.c.length) { clubMsg = u.n + ' ya est\u00e1 al m\u00e1ximo.'; return false; }
-    if (coins < u.c[lv]) { clubMsg = 'Te faltan ' + (u.c[lv] - coins) + ' monedas para ' + u.n + '.'; return false; }
+    if (coins < u.c[lv]) { clubMsg = 'Te faltan ' + cup(u.c[lv] - coins) + ' para ' + u.n + '.'; return false; }
     coins -= u.c[lv]; up[k] = lv + 1; clubMsg = u.n + ' nivel ' + (lv + 1) + '.'; if (k === 'estante') placeJars(); saveProgress(); renderTray(); return true;
   }
   function showClub() {
-    var tabs = [['sell', 'Vender'], ['tools', 'Herramientas'], ['ups', 'Mejoras']], h = '';
+    var tabs = [['sell', 'Entregar al club'], ['tools', 'Herramientas'], ['ups', 'Mejoras']], h = '';
     if (clubTab === 'sell') {
       var js = jars.filter(function (j) { return j !== newJar || st !== 'harvest'; });
-      h = js.length ? js.map(function (j) {
+      if (dry) h += '<div class="gm-row"><div class="gm-ri"><b>' + dry.strain + (dry.purple ? ' <i class="gm-pur">\u2605 p\u00farpura</i>' : '') + '</b><small>' + (Math.round(dry.grams) || 0) + ' g \u00b7 en el secadero ' + dry.dw + '/' + DRYW + ' oleadas \u00b7 secado ' + sg(dry.dq) + '</small></div><button type="button" class="gm-buy no" aria-disabled="true" disabled>Secando</button></div>';
+      h += js.length ? js.map(function (j) {
         var ok = sellable(j), cw = j.cw || 0;
-        return '<div class="gm-row"><div class="gm-ri"><b>' + j.strain + (j.purple ? ' <i class="gm-pur">\u2605 p\u00farpura</i>' : '') + '</b><small>' + (Math.round(j.grams) || 0) + ' g \u00b7 calidad ' + Math.round(j.q) + '% \u00b7 ' +
+        return '<div class="gm-row"><div class="gm-ri"><b>' + j.strain + (j.purple ? ' <i class="gm-pur">\u2605 p\u00farpura</i>' : '') + '</b><small>' + (Math.round(j.grams) || 0) + ' g \u00b7 calidad ' + Math.round(j.q) + '%' + (j.dq ? ' (secado ' + sg(j.dq) + ')' : '') + ' \u00b7 ' +
           (ok ? 'curado ' + cw + ' oleadas' + (j.cb ? ' (+' + Math.round(j.cb) + '%)' : '') : 'curando ' + cw + '/' + CURE + ' oleadas') + '</small></div>' +
-          (ok ? '<button type="button" class="gm-buy" data-g="sell" data-j="' + j.id + '">Vender \u00b7 ' + price(j) + '</button>' : '<button type="button" class="gm-buy no" aria-disabled="true" disabled>Curando ' + cw + '/' + CURE + '</button>') + '</div>';
-      }).join('') : '<p class="gm-sub">No tienes frascos. Cosecha y d\u00e9jalos curar 2 oleadas.</p>';
-      h += '<p class="gm-note">Precio = gramos \u00d7 calidad (p\u00farpura vale m\u00e1s). Si lo dejas curar m\u00e1s y lo abres a tiempo, sube la calidad (hasta +15%).</p>';
+          (ok ? '<button type="button" class="gm-buy gm-give" data-g="sell" data-j="' + j.id + '"><span>Entregar al club</span><b><span class="gm-tk" aria-hidden="true"></span>+' + price(j) + '</b></button>' : '<button type="button" class="gm-buy no" aria-disabled="true" disabled>Curando ' + cw + '/' + CURE + '</button>') + '</div>';
+      }).join('') : '<p class="gm-sub">No tienes frascos. Cosecha, seca 2 oleadas y cura otras 2 antes de entregarlos al club.</p>';
+      h += '<p class="gm-note">Cupones = gramos \u00d7 calidad (p\u00farpura vale m\u00e1s). La calidad final suma el secado (fan y deshumidificador) y el curado (burp a tiempo, hasta +15%).</p>';
     } else if (clubTab === 'tools') {
       h = Object.keys(TOOLS).map(function (t) {
         var T = TOOLS[t], n = inv[t] || 0, can = coins >= T.p && n < TOOLMAX;
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(t) + '"><div class="gm-ri"><b>' + T.n + (n ? ' <i>\u00d7' + n + '</i>' : '') + '</b><small>' + T.d + ' Un uso.</small></div>' +
-          '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-coin" aria-hidden="true"></span>' + T.p + '</button></div>';
+          '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-tk" aria-hidden="true"></span>' + T.p + '</button></div>';
       }).join('') + '<p class="gm-note">Se usan en la bandeja de abajo durante una oleada.</p>';
     } else {
       h = Object.keys(UPS).map(function (k) {
         var u = UPS[k], lv = UL(k), mx = lv >= u.c.length, can = !mx && coins >= u.c[lv], dots = '';
         for (var i = 0; i < u.c.length; i++) dots += '<i class="' + (i < lv ? 'on' : '') + '"></i>';
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(k) + '"><div class="gm-ri"><b>' + u.n + ' <span class="gm-lv" aria-label="nivel ' + lv + ' de 3">' + dots + '</span></b><small>' + u.d + '</small></div>' +
-          (mx ? '<button type="button" class="gm-buy no" disabled>M\u00e1x.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-coin" aria-hidden="true"></span>' + u.c[lv] + '</button>') + '</div>';
+          (mx ? '<button type="button" class="gm-buy no" disabled>M\u00e1x.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-tk" aria-hidden="true"></span>' + u.c[lv] + '</button>') + '</div>';
       }).join('') + '<p class="gm-note">Mejoras permanentes para esta partida.</p>';
     }
     var html = '<h2>Club</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs" role="tablist">' + tabs.map(function (t) {
@@ -3217,13 +3245,16 @@ var GAME = window.GAME = (function () {
     L.top = Math.round(hudEl.getBoundingClientRect().bottom - r.top + 4);
     L.shelfH = 100; L.trayH = 40; L.shelfTop = Math.round(H - sb - L.trayH - L.shelfH); if (trayEl) trayEl.style.bottom = sb + 'px';
     L.plank = L.shelfTop + 72;
+    L.dry = { x: 10, y: L.top + 5, w: 112, h: 112 }; /* square CCTV feed of the drying rack, top-left under the HUD: plant / pest-area layout is not touched; pests never spawn behind it (see edge()) */
     L.floor = Math.round(L.top + (L.shelfTop + L.trayH - L.top) * 0.74); /* plants stay where they were before the tray (v3 position) */
     var n = plants.length, pd = n <= 1 ? 88 : n === 2 ? 66 : n === 3 ? 52 : 44;
     plants.forEach(function (p, i) { p.k = pd / GSP.PW; p.x = Math.round(W * (i + 1) / (n + 1)); p.base = L.floor - (n >= 3 && i % 2 === 1 ? 46 : 0); });
     placeJars();
     bg = drawBg();
   }
-  function placeJars() { var n = jars.length, sw = Math.min(76, (W - 16) / Math.max(5, maxJ())); jars.forEach(function (j, i) { j.x = Math.round(W / 2 + (i - (n - 1) / 2) * sw); }); }
+  function jarReg() { return [8, W - 8]; }
+  function jarSw() { return Math.min(76, (W - 16) / Math.max(5, maxJ(), jars.length)); }
+  function placeJars() { var n = jars.length, g = jarReg(), sw = jarSw(), cx = (g[0] + g[1]) / 2; jars.forEach(function (j, i) { j.x = Math.round(cx + (i - (n - 1) / 2) * sw); }); }
   function drawBg() {
     var bw = Math.ceil(W / U), bh = Math.ceil(H / U), c = document.createElement('canvas'); c.width = bw; c.height = bh; var x = c.getContext('2d');
     var top = Math.round(L.top / U), fl = Math.round(L.floor / U), hz = fl - 22, sh = Math.round(L.shelfTop / U), pk = Math.round(L.plank / U);
@@ -3294,10 +3325,11 @@ var GAME = window.GAME = (function () {
   }
   function edge(type) {
     var side = type === 'gnat' ? (Math.random() < 0.5 ? 3 : Math.floor(Math.random() * 3)) : type === 'aphid' ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3);
-    if (side === 0) return [-14, rnd(L.top + 60, L.floor + 40)];
+    var fb = L.dry.y + L.dry.h + 11, fr = L.dry.x + L.dry.w + 19; /* the CCTV feed covers x < fr, y < fb: nothing spawns hidden behind it */
+    if (side === 0) return [-14, rnd(Math.max(L.top + 60, fb), L.floor + 40)];
     if (side === 1) return [W + 14, rnd(L.top + 60, L.floor + 40)];
     if (side === 2) return [rnd(20, W - 20), L.shelfTop + L.trayH - 6]; /* same start distance as v3 (they climb out from behind the shelf) */
-    return [rnd(W * 0.25, W * 0.75), L.top + 14];
+    return [rnd(Math.max(W * 0.25, fr), W * 0.75), L.top + 14];
   }
   function pestScale() { return plants.length <= 2 ? 2.1 : 1.75; }
   function addPest(type, x, y, pl, pt) {
@@ -3333,6 +3365,8 @@ var GAME = window.GAME = (function () {
     }
     pests.slice().forEach(function (p) { stepPest(p, dt); });
     if (st === 'play') toolFx(dt);
+    if (dry && (st === 'intro' || st === 'play')) dryTick(dt);
+    if (dry && dry.bob > 0) dry.bob = Math.max(0, dry.bob - dt);
     plants.forEach(function (p) {
       if (p.alive && !p.harvested && (st === 'intro' || st === 'play')) {
         p.water = Math.max(0, p.water - drain(p) * dt);
@@ -3363,11 +3397,38 @@ var GAME = window.GAME = (function () {
     nugs = nugs.filter(function (n) {
       if (n.delay > 0) { n.delay -= dt; return true; }
       n.t += dt / 0.65; if (n.t < 1) return true;
-      var j = n.jar; j.nugs++; j.grams = Math.round((j.grams + n.g) * 10) / 10; j.bob = 0.25; return false;
+      var j = n.tgt; j.nugs++; j.grams = Math.round((j.grams + n.g) * 10) / 10; j.bob = 0.25; return false;
     });
     parts = parts.filter(function (q) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; return q.t < q.life; });
     pops = pops.filter(function (q) { q.t += dt; return q.t < 1; });
     if (tipT > 0) { tipT -= dt; if (tipT <= 0) { tipEl.classList.remove('show'); setTimeout(nextTip, 400); } }
+  }
+  function dryTick(dt) {
+    dry.fan = Math.min(100, dry.fan + DRY_FAN * dt); dry.dh = Math.min(100, dry.dh + DRY_DH * dt);
+    if (dry.fan >= 100 || dry.dh >= 100) {
+      dry.dq = Math.max(DRY_MIN, dry.dq - 2 * dt * ((dry.fan >= 100 ? 1 : 0) + (dry.dh >= 100 ? 1 : 0)));
+      dry.moldT += dt; if (dry.moldT > 1.5) { dry.moldT = 0; var q = dryPts(); pop(L.dry.x + L.dry.w / 2 + 40, L.dry.y + L.dry.h + 20, dry.fan >= 100 ? '\u00a1Fan sin tocar!' : '\u00a1Deshum. sin tocar!', '#ff5a4a', 12); }
+    }
+  }
+  function dryPts() { var r = L.dry; return { fan: [r.x + 30, r.y + 85], dh: [r.x + 82, r.y + 85] }; }
+  function dryTap(which) {
+    if (!dry) return false; var h = dry[which], r = L.dry, pt = dryPts()[which], nm = which === 'fan' ? 'Fan' : 'Deshum.', msg, col;
+    if (h < 50) { score = Math.max(0, score - 10); dry.dq = Math.max(DRY_MIN, dry.dq - 1); dry.early++; msg = 'Muy pronto \u221210'; col = '#9fb3c8'; }
+    else {
+      if (h < 70) { score += 10; dry.dq += 0.8; msg = nm + ' bien +10'; col = '#f2d33b'; }
+      else if (h < 90) { score += 40; dry.dq += 2; dry.good++; msg = '\u00a1' + nm + ' justo! +40'; col = '#c4f02e'; }
+      else { dry.dq -= 3; dry.late++; msg = 'Tarde: secado \u2212'; col = '#e8483b'; }
+      dry.dq = clamp(dry.dq, DRY_MIN, DRY_MAX); dry[which] = 20; dry.moldT = 0;
+      if (!calm()) for (var i = 0; i < 9; i++) parts.push({ x: pt[0] + rnd(-12, 12), y: pt[1] - 22, vx: rnd(-30, 30), vy: rnd(-70, -25), g: -8, t: 0, life: rnd(0.5, 0.9), c: h >= 90 ? 'rgba(200,210,170,.8)' : 'rgba(255,255,255,.85)', z: rnd(3, 6), puff: 1 });
+    }
+    dry.tapT = { w: which, t: 0.35 };
+    pop(pt[0] + 36, r.y + r.h + 20, msg, col, 12); return true;
+  }
+  function finishDry(info) {
+    var j = mkJar({ strain: dry.strain, purple: dry.purple, nugs: dry.nugs, grams: dry.grams, q: clamp(Math.round(dry.q + dry.dq), 0, 100), hum: 30, age: 0 });
+    j.dq = Math.round(dry.dq * 10) / 10; j.baseQ = dry.q; j.cw = 0; j.cb = 0; j.bob = 0.4;
+    if (jars.length >= maxJ()) { var oj = jars.filter(sellable)[0]; if (oj) quickSell(oj); else bankJar(jars[0]); }
+    jars.push(j); placeJars(); info.dried = { strain: j.strain, q: j.q, base: j.baseQ, dq: j.dq, purple: j.purple, good: dry.good, late: dry.late, early: dry.early }; dry = null;
   }
   function jarRate(j) { return 3.2 * Math.pow(0.85, j.age) * (1 - 0.15 * UL('boveda')); }
   function stepPest(p, dt) {
@@ -3431,6 +3492,7 @@ var GAME = window.GAME = (function () {
     trampas: ['................', '...kkkkkkkkkk...', '...kyyyyyyyyk...', '...kyykyyyyyk...', '...kyyyyykyyk...', '...kykyyyyyyk...', '...kyyyyyyyyk...', '...kyyykyykyk...', '...kyyyyyyyyk...', '...kkkkkkkkkk...', '.......kk.......', '.......kk.......', '.......kk.......', '.......kk.......', '......kkkk......', '................'],
     regadera: ['................', '................', '..........kkk...', '.........kbbbk..', '.kk.....kbbbbbk.', 'kbbk...kbbbbbbbk', '.kbbk..kbBBBBBbk', '..kbbkkkbBBBBBbk', '...kbbbbbBBBBBbk', '....kbbbbbbbbbk.', '.....kkkkkkkkk..', '................', '..w...w.........', '.w...w..........', '................', '................'],
     mariquitas: ['................', '......k..k......', '.......kk.......', '.....kkkkkk.....', '....krrkkrrk....', '...krrrkkrrrk...', '...krkrkkrkrk...', '...krrrkkrrrk...', '...krrrkkrrrk...', '...krkrkkrkrk...', '....krrkkrrk....', '.....kkkkkk.....', '....k......k....', '................', '................', '................'],
+    deh: ['................', '..kkkkkkkkkkkk..', '..kssssssssssk..', '..kskkkkkkkksk..', '..kskkkkkkkksk..', '..kssssssssssk..', '..kssssbbssssk..', '..ksssbbbbsssk..', '..kssbbbbbbssk..', '..kssbbbbbbssk..', '..ksssbbbbsssk..', '..kssssssssssk..', '..kkkkkkkkkkkk..', '...kk......kk...', '................', '................'],
     luz: ['................', '..kkkkkkkkkkkk..', '..kssssssssssk..', '..kkkkkkkkkkkk..', '..kyykyykyykyk..', '..kkkkkkkkkkkk..', '................', '...y...y...y....', '..y...y...y.....', '.y...y...y......', '................', '................', '................', '................', '................', '................'],
     vent: ['................', '....kkkkkkkk....', '...kssssssssk...', '..kss.kkk..ssk..', '..ks.kbbbk..sk..', '..ks.kbbk...sk..', '..ks..kkkkk.sk..', '..ks...kbbk.sk..', '..ks..kbbbk.sk..', '..kss.kkk..ssk..', '...kssssssssk...', '....kkkkkkkk....', '......kssk......', '.....kkkkkk.....', '................', '................'],
     estante: ['................', '................', '..kk..kk..kk....', '.kwwkkwwkkwwk...', '.kgwkkgwkkpwk...', '.kgwkkgwkkpwk...', '.kkkkkkkkkkkk...', 'kooooooooooooook', 'kddddddddddddddk', '.kk..........kk.', '.kk..........kk.', '................', '................', '................', '................', '................'],
@@ -3446,7 +3508,7 @@ var GAME = window.GAME = (function () {
     var sig = coins + '|' + on + '|' + armed + '|' + keys.map(function (t) { return t + inv[t]; }).join(',') + '|' + st;
     if (sig === trayCache) return; trayCache = sig;
     trayEl.classList.toggle('dim', !on); trayEl.classList.toggle('show', isOpen && st !== 'start');
-    trayEl.innerHTML = '<span class="gm-cn" aria-label="' + coins + ' monedas"><span class="gm-coin" aria-hidden="true"></span>' + coins + '</span>' +
+    trayEl.innerHTML = '<span class="gm-cn" aria-label="' + cup(coins) + ' de mejora"><span class="gm-tk" aria-hidden="true"></span>' + coins + '</span>' +
       (keys.length ? keys.map(function (t) { return '<button type="button" class="gm-tool' + (armed === t ? ' on' : '') + '" data-g="tool" data-t="' + t + '" aria-label="' + TOOLS[t].n + ' (' + inv[t] + ')"' + (on ? '' : ' disabled') + '><img alt="" src="' + toolIcon(t) + '"><b>' + inv[t] + '</b></button>'; }).join('')
         : '<span class="gm-tnone">Sin herramientas \u00b7 c\u00f3mpralas en el Club</span>');
   }
@@ -3511,6 +3573,10 @@ var GAME = window.GAME = (function () {
   function handleTap(x, y) {
     if (!isOpen || paused || !live()) return;
     if (armed && (st === 'play' || st === 'intro') && y < L.shelfTop) { applyArmed(x, y); return; }
+    var dr = L.dry; if (dr && x >= dr.x && x <= dr.x + dr.w && y >= dr.y && y <= dr.y + dr.h) {
+      if (y >= dr.y + 58 && (st === 'play' || st === 'intro')) { if (dry) dryTap(x < dr.x + dr.w / 2 ? 'fan' : 'dh'); else pop(dr.x + dr.w / 2 + 40, dr.y + dr.h + 20, 'Secadero vac\u00edo', '#9fb3c8', 12); }
+      return;
+    }
     if (y >= L.shelfTop) { var j = jarAt(x, y); if (j) { burp(j); return; } }
     if (watering() && !pests.some(function (p) { return Math.hypot(p.x - x, p.y - y) < 20; })) {
       var lh = leafHit(x, y); if (lh) { trim(lh); return; }
@@ -3534,18 +3600,15 @@ var GAME = window.GAME = (function () {
   }
   function cut(p) {
     p.harvested = true; p.cutT = 0;
-    if (!newJar) {
-      if (jars.length >= maxJ()) { var oj = jars.filter(sellable)[0]; if (oj) quickSell(oj); else bankJar(jars[0]); }
-      newJar = mkJar({ hum: 30, q: 0, nugs: 0, grams: 0, purple: p.strain === 'C' }); newJar.qs = 0; newJar.qn = 0; newJar.bob = 0.4; jars.push(newJar); placeJars();
-    }
-    var n = Math.round(3 + 9 * p.hp / 100), j = newJar, pur = p.strain === 'C'; if (pur) j.purple = true;
-    j.qs += Math.min(100, 45 + 0.55 * p.hp + (pur ? 4 : 0) + UL('luz')) * n; j.qn += n; j.q = Math.round(j.qs / j.qn);
-    for (var i = 0; i < n; i++) nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), jar: j, t: 0, delay: 0.25 + i * 0.07, g: rnd(2.6, 4.2) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1) * (1 + 0.08 * UL('luz')), r: rnd(-1, 1) });
+    if (!dry) { dry = mkDry({ q: 0, nugs: 0, grams: 0, purple: p.strain === 'C' }); dry.qs = 0; dry.qn = 0; dry.bob = 0.4; dry.nugs = 0; }
+    var n = Math.round(3 + 9 * p.hp / 100), j = dry, pur = p.strain === 'C'; if (pur) j.purple = true;
+    j.qs += Math.min(100, 40 + 0.45 * p.hp + (pur ? 4 : 0) + UL('luz')) * n; j.qn += n; j.q = Math.round(j.qs / j.qn);
+    for (var i = 0; i < n; i++) nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), tgt: j, pur: pur, tx: L.dry.x + L.dry.w / 2 + rnd(-24, 24), ty: L.dry.y + 30, t: 0, delay: 0.25 + i * 0.07, g: rnd(2.6, 4.2) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1) * (1 + 0.08 * UL('luz')), r: rnd(-1, 1) });
     phaseT = 0.9;
     for (var k = 0; k < 10; k++) parts.push({ x: p.x + rnd(-0.2, 0.2) * FM(p).w * p.k, y: pty(p) - 0.2 * ht(p), vx: rnd(-90, 90), vy: rnd(-90, 10), g: 260, t: 0, life: 0.6, c: k % 2 ? '#5bbf3a' : '#a6e36b', z: 3 });
     pop(p.x, ptop(p) - 4, '\u00a1Corte! ' + n + ' cogollos', '#fff3a0', 15);
   }
-  function quickSell(j) { var c = Math.max(1, Math.floor(price(j) / 2)); coins += c; pop(j.x, L.shelfTop - 6, 'Estante lleno: venta r\u00e1pida +' + c, '#fff3a0', 12); jars.splice(jars.indexOf(j), 1); placeJars(); }
+  function quickSell(j) { var c = Math.max(1, Math.floor(price(j) / 2)); coins += c; pop(j.x, L.shelfTop - 6, 'Estante lleno: entrega r\u00e1pida +' + cup(c), '#fff3a0', 12); jars.splice(jars.indexOf(j), 1); placeJars(); }
   function bankJar(j) {
     var pts = Math.round(j.grams * j.q / 10); score += pts;
     pop(j.x, L.shelfTop - 6, 'Frasco curado +' + pts, '#c4f02e', 13);
@@ -3594,11 +3657,12 @@ var GAME = window.GAME = (function () {
       ctx.globalAlpha = 1;
     });
     drawFx();
+    drawDry();
     drawJars();
     nugs.forEach(function (n) {
-      if (n.delay > 0) return; var t = n.t, x1 = n.jar.x, y1 = L.plank - 24;
+      if (n.delay > 0) return; var t = n.t, x1 = n.tx, y1 = n.ty;
       var x = n.x0 + (x1 - n.x0) * t, y = n.y0 + (y1 - n.y0) * t - Math.sin(t * Math.PI) * 90;
-      drawNug(x, y, 3, n.jar.purple);
+      drawNug(x, y, 3, n.pur);
     });
     parts.forEach(function (q) {
       var k = 1 - q.t / q.life;
@@ -3718,6 +3782,57 @@ var GAME = window.GAME = (function () {
     ctx.globalAlpha = z === 'seca' ? 0.55 + 0.45 * pulse : 1; ctx.drawImage(dropC(z, lvl), p.x - SS / 2, y + (S - SS) / 2, SS, SS); ctx.globalAlpha = 1;
     if (p.autoW) { ctx.fillStyle = '#49a7ff'; ctx.font = '800 10px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('AUTO', p.x, y + S - 2); }
   }
+  function bud(x, y, u, pur, t) {
+    var g = pur ? ['#5a2a8a', '#b565e6'] : ['#2f7d22', '#5bbf3a'], d = pur ? ['#4a2a62', '#8a5aa8'] : ['#6f7a2a', '#a8a443'], c = t > 0.5 ? d : g;
+    ctx.fillStyle = '#3b2410'; ctx.fillRect(Math.round(x), Math.round(y - u * 2), 1, Math.round(u * 2));
+    ctx.fillStyle = c[0]; ctx.fillRect(Math.round(x - u), Math.round(y), 2 * u, 2.5 * u); ctx.fillStyle = c[1]; ctx.fillRect(Math.round(x - u), Math.round(y), u, 1.5 * u); ctx.fillStyle = pur ? '#ffd0f0' : '#ff9a3c'; ctx.fillRect(Math.round(x), Math.round(y + u), 1, 1);
+  }
+  /* The drying rack as a security-camera feed (CAM 1, REC dot, scanlines, timestamp) with the two meters as on-screen display. */
+  function clk() { var t = Math.floor(9 * 3600 + 41 * 60 + gt) % 86400, f = function (n) { return (n < 10 ? '0' : '') + n; }; return f(Math.floor(t / 3600)) + ':' + f(Math.floor(t / 60) % 60) + ':' + f(t % 60); }
+  function drawDry() {
+    var r = L.dry; if (!r || st === 'start') return; var x = r.x, y = r.y, w = r.w, h = r.h, on = !!dry && (st === 'play' || st === 'intro'), pulse = 0.5 + 0.5 * Math.sin(gt * 8);
+    var fz = dry ? (dry.fan >= 90 ? 3 : dry.fan >= 70 ? 2 : dry.fan >= 50 ? 1 : 0) : 0, dz = dry ? (dry.dh >= 90 ? 3 : dry.dh >= 70 ? 2 : dry.dh >= 50 ? 1 : 0) : 0, hot = on && (fz === 2 || dz === 2), bad = on && (fz === 3 || dz === 3);
+    /* monitor frame: black outline, grey plastic bezel with light/dark edges, corner screws, power LED */
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
+    ctx.fillStyle = '#7b808c'; ctx.fillRect(x - 5, y - 5, w + 10, h + 10);
+    ctx.fillStyle = '#a9aeb9'; ctx.fillRect(x - 5, y - 5, w + 10, 2); ctx.fillRect(x - 5, y - 5, 2, h + 10);
+    ctx.fillStyle = '#4a4e58'; ctx.fillRect(x - 5, y + h + 3, w + 10, 2); ctx.fillRect(x + w + 3, y - 5, 2, h + 10);
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.fillStyle = '#2d3036'; [[x - 4, y - 4], [x + w + 2, y - 4], [x - 4, y + h + 2], [x + w + 2, y + h + 2]].forEach(function (c) { ctx.fillRect(c[0], c[1], 2, 2); });
+    ctx.fillStyle = on ? '#3ddc5a' : '#5a5f68'; ctx.fillRect(x + w - 8, y + h + 1, 4, 2);
+    ctx.fillStyle = hot ? '#c4f02e' : bad ? '#e8483b' : '#1e2125'; ctx.globalAlpha = hot || bad ? 0.55 + 0.45 * pulse : 1; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#14171a'; ctx.fillRect(x, y, w, h);
+    /* picture: greenish night-vision tint, rack, hanging buds */
+    var vx = x + 3, vy = y + 16, vw = w - 6, vh = 40, g = ctx.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, '#2c3a33'); g.addColorStop(1, '#18211d'); ctx.fillStyle = g; ctx.fillRect(vx, vy, vw, vh);
+    ctx.fillStyle = 'rgba(170,200,185,.28)'; ctx.fillRect(vx, vy + 7, vw, 1); ctx.fillStyle = '#7c8a82'; ctx.fillRect(vx + 3, vy + 7, vw - 6, 2); ctx.fillStyle = '#b9c7bd'; for (var pn = 0; pn < 5; pn++) ctx.fillRect(vx + 11 + pn * 20, vy + 6, 3, 5);
+    if (dry && dry.nugs) { var nb = Math.min(5, Math.max(1, Math.ceil(dry.nugs / 4))), tt = dry.dw / DRYW; for (var bi = 0; bi < nb; bi++) bud(vx + 12 + bi * 20, vy + 12 + (bi % 2) * 3 + (dry.bob > 0 ? Math.sin(dry.bob * 20) * 1.5 : 0), 3, dry.purple, tt); }
+    else { ctx.font = '700 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(190,220,205,.55)'; ctx.fillText('SIN SE\u00d1AL \u00b7 VAC\u00cdO', vx + vw / 2, vy + 22); }
+    ctx.fillStyle = 'rgba(120,255,170,.10)'; ctx.fillRect(vx, vy, vw, vh);
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; for (var ly = vy; ly < vy + vh; ly += 2) ctx.fillRect(vx, ly, vw, 1);
+    var gy = vy + ((gt * 14) % (vh + 12)) - 6; if (gy < vy + vh - 3) { ctx.fillStyle = 'rgba(200,255,220,.10)'; ctx.fillRect(vx, Math.max(vy, gy), vw, 3); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(vx, vy, 4, vh); ctx.fillRect(vx + vw - 4, vy, 4, vh);
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x, y, w, 14);
+    ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#e8ece8'; ctx.fillText('CAM 1', x + 6, y + 8);
+    ctx.globalAlpha = Math.sin(gt * 3) > -0.2 ? 1 : 0.15; ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(x + 54, y + 8, 3.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#ff6a60'; ctx.fillText('REC', x + 61, y + 8);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#c4f02e'; ctx.fillText(dry ? Math.min(dry.dw, DRYW) + '/' + DRYW : '\u2013', x + w - 5, y + 8);
+    ctx.font = '700 8px ui-monospace,Menlo,monospace'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillText(clk(), vx + 3, vy + vh - 5); ctx.fillStyle = '#d8f0e0'; ctx.fillText(clk(), vx + 2, vy + vh - 6);
+    if (dry) { ctx.textAlign = 'right'; ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillText('cal ' + sg(dry.dq), vx + vw - 2, vy + vh - 5); ctx.fillStyle = dry.dq >= 0 ? '#c4f02e' : '#ff7a6a'; ctx.fillText('cal ' + sg(dry.dq), vx + vw - 3, vy + vh - 6); }
+    [['fan', 'vent', 30, fz, 'FAN'], ['dh', 'deh', 82, dz, 'DESH.']].forEach(function (b) {
+      var bw = 50, bh = 47, bx = x + b[2] - bw / 2, by = y + 61, v = dry ? dry[b[0]] : 0, zn = b[3], act = dry && dry.tapT && dry.tapT.w === b[0] && dry.tapT.t > 0;
+      ctx.globalAlpha = dry ? 1 : 0.45; ctx.fillStyle = '#000'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2); ctx.fillStyle = '#1b1f22'; ctx.fillRect(bx, by, bw, bh);
+      if (on && zn === 2) { ctx.globalAlpha = 0.25 + 0.3 * pulse; ctx.fillStyle = '#c4f02e'; ctx.fillRect(bx, by, bw, bh); ctx.globalAlpha = 1; }
+      if (on && zn === 3) { ctx.globalAlpha = 0.25 + 0.3 * pulse; ctx.fillStyle = '#e8483b'; ctx.fillRect(bx, by, bw, bh); ctx.globalAlpha = dry ? 1 : 0.45; }
+      var ic = icoC(b[1] === 'vent' ? 'vent' : 'deh'); ctx.save(); ctx.translate(bx + bw / 2, by + 13); if (b[1] === 'vent' && dry && on) ctx.rotate(gt * (zn >= 2 ? 9 : 3)); ctx.drawImage(ic, -10, -10, 20, 20); ctx.restore();
+      var mw = 42, mx = bx + 4, my = by + 27; ctx.fillStyle = '#000'; ctx.fillRect(mx - 1, my - 1, mw + 2, 9);
+      [[0, 50, '#2a5d8f'], [50, 70, '#8f7a1f'], [70, 90, '#3f8f2a'], [90, 100, '#8f2a2a']].forEach(function (z) { ctx.fillStyle = z[2]; ctx.fillRect(mx + mw * z[0] / 100, my, Math.ceil(mw * (z[1] - z[0]) / 100), 7); });
+      ctx.fillStyle = ['#49a7ff', '#f2d33b', '#c4f02e', '#ff5a4a'][zn]; ctx.fillRect(mx, my + 1, Math.round(mw * v / 100), 5); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(mx + mw * v / 100) - 1, my - 2, 2, 11);
+      ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = on && zn === 2 ? '#c4f02e' : on && zn === 3 ? '#ff7a6a' : '#d8dde6'; ctx.fillText(on && zn === 2 ? '\u00a1TOCA!' : on && zn === 3 ? '\u00a1YA!' : b[4], bx + bw / 2, by + 39);
+      if (act) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2); }
+      ctx.globalAlpha = 1;
+    });
+    if (dry && dry.tapT && dry.tapT.t > 0) dry.tapT.t = Math.max(0, dry.tapT.t - 0.016);
+  }
   function drawNug(x, y, u, pur) {
     ctx.fillStyle = pur ? '#5a2a8a' : '#2f7d22'; ctx.fillRect(Math.round(x - u), Math.round(y - u), 2 * u, 2 * u);
     ctx.fillStyle = pur ? '#b565e6' : '#5bbf3a'; ctx.fillRect(Math.round(x - u), Math.round(y - u), u, u);
@@ -3741,20 +3856,20 @@ var GAME = window.GAME = (function () {
       ctx.save(); ctx.translate(cx, y0 - 2 * u - lift); ctx.rotate(tilt);
       ctx.fillStyle = '#5b5f6b'; ctx.fillRect(-6 * u, 0, 12 * u, 2 * u); ctx.fillStyle = '#c9c9c9'; ctx.fillRect(-6 * u, 0, 12 * u, u); ctx.restore();
       /* humidity meter */
-      var mw = 52, mx = cx - mw / 2, my = base + 6;
+      var sw = jarSw(), mw = Math.min(52, sw - 4), mx = cx - mw / 2, my = base + 6;
       ctx.fillStyle = 'rgba(10,8,20,.85)'; ctx.fillRect(mx - 2, my - 2, mw + 4, 10);
       [[0, 50, '#2a5d8f'], [50, 70, '#8f7a1f'], [70, 90, '#3f8f2a'], [90, 100, '#8f2a2a']].forEach(function (zn) { ctx.fillStyle = zn[2]; ctx.fillRect(mx + mw * zn[0] / 100, my, mw * (zn[1] - zn[0]) / 100, 6); });
       ctx.fillStyle = ['#49a7ff', '#f2d33b', '#c4f02e', '#ff5a4a'][zone]; ctx.fillRect(mx, my + 1, Math.round(mw * j.hum / 100), 4);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(mx + mw * j.hum / 100) - 1, my - 2, 2, 10);
       ctx.font = '700 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(241,245,234,.85)';
-      ctx.fillText(Math.round(j.q) + '% \u00b7 ' + (Math.round(j.grams) || 0) + 'g', cx, my + 11);
+      ctx.fillText(Math.round(j.q) + '%' + (sw >= 56 ? ' \u00b7 ' + (Math.round(j.grams) || 0) + 'g' : ''), cx, my + 11);
       if (j !== newJar || st !== 'harvest') { /* curing badge on the jar: 'n/2' while locked, check + price when it can be sold */
         var ok = sellable(j), bt = ok ? '\u2713' + price(j) : (j.cw || 0) + '/' + CURE; ctx.font = '800 9px ui-monospace,Menlo,monospace'; var bw2 = Math.ceil(ctx.measureText(bt).width) + 6, bx = cx + 7 * u - bw2 + 4, byy = y0 + 1;
         ctx.fillStyle = '#000'; ctx.fillRect(bx - 1, byy - 1, bw2 + 2, 13); ctx.fillStyle = ok ? '#f2d33b' : '#3b3946'; ctx.fillRect(bx, byy, bw2, 11); ctx.fillStyle = ok ? '#1b1530' : '#d8dde6'; ctx.textBaseline = 'middle'; ctx.fillText(bt, bx + bw2 / 2, byy + 6); ctx.textBaseline = 'top'; }
       if (zone === 2 && j !== newJar) { ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.fillStyle = '#c4f02e'; ctx.textBaseline = 'middle'; ctx.fillText('\u00a1BURP!', cx, y0 - 9 * u - Math.abs(Math.sin(gt * 5)) * 4); }
       if (zone === 3 && j !== newJar) { ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.fillStyle = '#ff5a4a'; ctx.textBaseline = 'middle'; ctx.fillText(j.hum >= 100 ? 'MOHO' : '\u00a1YA!', cx, y0 - 9 * u); }
     });
-    if (!jars.length && level === 1 && st !== 'start') { ctx.font = '700 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(241,245,234,.45)'; ctx.fillText('Estanter\u00eda de curado: aqu\u00ed van tus frascos', W / 2, L.plank - 22); }
+    if (!jars.length && level === 1 && st !== 'start') { ctx.font = '700 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(241,245,234,.45)'; ctx.fillText('Curado: aqu\u00ed van tus frascos', W / 2, L.plank - 22); }
   }
   function hud() {
     renderTray();
@@ -3777,17 +3892,20 @@ var GAME = window.GAME = (function () {
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+      return { ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: dry ? { x: L.dry.x, y: L.dry.y, w: L.dry.w, h: L.dry.h, fan: Math.round(dry.fan * 10) / 10, dh: Math.round(dry.dh * 10) / 10, dw: dry.dw, dq: Math.round(dry.dq * 10) / 10, q: dry.q, grams: dry.grams, nugs: dry.nugs, purple: dry.purple, strain: dry.strain, fanPt: dryPts().fan, dhPt: dryPts().dh, good: dry.good, early: dry.early, late: dry.late } : null, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
         plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
-        jars: jars.map(function (j) { return { id: j.id, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
+        jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
     },
     debug: {
       speed: function (v) { ts = v; }, peaceful: function (v) { peaceful = !!v; },
       spawn: function (t, n) { for (var i = 0; i < (n || 1); i++) spawn(t); kick(); },
       clearWave: function () { pests = []; spawned = quota; },
       toHarvest: function () { pests = []; wave = waves; quota = 0; spawned = 0; st = 'play'; dbg.autoOnce = true; kick(); },
-      cont: function () { contWave(); }, clearLeaves: function () { plants.forEach(function (p) { p.leaves = []; }); }, setWave: function (n) { wave = n; }, autoCont: function (v) { dbg.autoCont = !!v; }, diff: function (k) { setDiff(k); },
+      cont: function () { contWave(); },
+      addDry: function (o) { dry = mkDry(o || {}); if (o && o.nugs == null) { dry.nugs = 12; dry.qs = dry.q * 12; dry.qn = 12; } return true; }, setDry: function (k, v) { if (dry) dry[k] = v; }, dryTap: function (w) { return dryTap(w); }, clearDry: function () { dry = null; },
+      dryFinish: function () { if (dry) { var b = {}; finishDry(b); return b.dried; } return null; },
+      jarSw: function () { return jarSw(); }, clearLeaves: function () { plants.forEach(function (p) { p.leaves = []; }); }, setWave: function (n) { wave = n; }, autoCont: function (v) { dbg.autoCont = !!v; }, diff: function (k) { setDiff(k); },
       tuningFor: function (k, w, l) { var od = diff, ow = wave, ol = level; diff = k; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap(), hit: DMG() }; diff = od; wave = ow; level = ol; cfg(); return r; },
       coins: function (n) { coins = n; renderTray(); }, give: function (t, n) { inv[t] = n; if (!n) delete inv[t]; renderTray(); }, setUp: function (k, n) { up[k] = n; placeJars(); },
       useTool: function (t) { return useTool(t); }, sell: function (i) { return jars[i] ? sellJar(jars[i].id) : false; }, buy: function (t) { return buyTool(t); }, buyUp: function (k) { return buyUp(k); }, club: function (t) { openClub(st === 'summary' ? 'summary' : 'break'); if (t) { clubTab = t; showClub(); } },
@@ -3806,7 +3924,7 @@ var GAME = window.GAME = (function () {
       setGrow: function (g) { plants.forEach(function (p) { p.fr = frameAt(g); p.prev = p.fr; p.fadeT = 0; p.stage = stageOf(p.fr); }); render(); },
       strains: function (a) { dbg.strains = a; }, feed: function (v) { dbg.feed = v; }, addLeaf: function (i, c) { return !!addLeaf(plants[i], c); }, setPhBad: function (i, v) { if (plants[i]) plants[i].phBad = !!v; },
       pestAtPlant: function (t, i) { var pl = plants[i || 0], q = plantPt(pl, 0); return !!addPest(t, q[0], q[1], pl, 0); },
-      goLevel: function (n) { score = 0; jars = []; startLevel(n); },
+      goLevel: function (n) { score = 0; jars = []; dry = null; startLevel(n); },
       tapAt: function (x, y) { handleTap(x, y); }, tapTool: function (t) { var b = trayEl.querySelector('[data-t=' + t + ']'); if (b) b.click(); return !!b; }, render: function () { render(); },
       tuning: function (w, l) { var ow = wave, ol = level; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap() }; wave = ow; level = ol; return r; },
       rate: function (i) { return jars[i] ? jarRate(jars[i]) : 0; }
