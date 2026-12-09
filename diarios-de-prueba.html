@@ -3111,7 +3111,7 @@ var GAME = window.GAME = (function () {
       (b.coin ? '<p class="gm-perf">\u00a1Oleada perfecta! +1 moneda</p>' : '') + jarLine() +
       '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">Juego en pausa: nada se seca ni se cura hasta que contin\u00faes.</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="nextwave">' + (wave < waves ? 'Continuar \u00b7 Oleada ' + (wave + 1) : 'Continuar \u00b7 \u00a1A cosechar!') + '</button>' +
-      '<button type="button" class="gm-alt gm-clubb" data-g="club">Club: vender y comprar</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>');
+      '<button type="button" class="gm-alt gm-clubb" data-g="club">Club y Herramientas</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>');
   }
   function startHarvest() {
     plants.forEach(function (p) { p.leaves = []; }); st = 'harvest'; banner('\u00a1A cosechar!', 'Toca o desliza el dedo sobre la planta');
@@ -3154,7 +3154,7 @@ var GAME = window.GAME = (function () {
       '<div><span>Frascos curando</span><b>' + (jarAvg == null ? '\u2013' : Math.round(jarAvg) + '%') + '</b><small>' + old.length + ' en la estanter\u00eda</small></div></div>' +
       '<div class="gm-pts"><div><span>Bichos</span><b>' + killPts + '</b></div><div><span>Salud de las plantas</span><b>+' + plantB + '</b></div><div><span>Calidad de los frascos</span><b>+' + jarB + '</b></div><div class="tot"><span>Total</span><b>' + score + '</b></div></div>' +
       jarLine() + '<p class="gm-coins">' + coinH(coins) + '</p>' +
-      '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">Club: vender y comprar</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
+      '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">Club y Herramientas</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
   }
   /* ---- Club (dispensary): sell cured jars, buy single-use tools and permanent upgrades ---- */
   function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; showClub(); }
