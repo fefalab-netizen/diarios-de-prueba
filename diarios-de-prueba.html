@@ -503,7 +503,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-banner p{margin:10px 0 0;font:800 14px/1.2 var(--mono);color:#fff;text-shadow:2px 2px 0 #000}
 .gm-banner.show{animation:gmBan 1.7s ease-out forwards}
 @keyframes gmBan{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.15)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
-.gm-tip{position:absolute;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translate(-50%,10px);width:min(88vw,360px);padding:10px 12px;background:#fff3a0;color:#1b1530;border:2px solid #000;box-shadow:4px 4px 0 #000;font:700 13px/1.35 var(--mono);pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;z-index:2}
+.gm-tip{position:absolute;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translate(-50%,10px);width:min(88vw,360px);padding:10px 12px;background:#fff3a0;color:#1b1530;border:2px solid #000;box-shadow:4px 4px 0 #000;font:700 13px/1.35 var(--mono);pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;z-index:2}
 .gm-tip.show{opacity:1;transform:translate(-50%,0)}
 .gm-card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,16,.62);z-index:4}
 .gm-card.show{display:flex}
@@ -528,6 +528,42 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-pts{text-align:left;border-top:2px dashed #5b5f6b;padding-top:8px}
 .gm-pts div{display:flex;justify-content:space-between;align-items:center;padding:3px 0}.gm-pts b{font:800 14px/1 var(--mono);color:#fff}
 .gm-pts .tot b{color:#fff3a0;font-size:18px}
+
+/* v4: difficulty picker, between-waves screen, Club, tool tray */
+.gm-dlab{margin:12px 0 6px;font:800 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#a9b39a}
+.gm-diff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gm-dd{min-height:44px;border:3px solid #000;background:#3b3946;color:#f1f5ea;font:900 13px/1 var(--mono);text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+.gm-dd.on{background:#c4f02e;color:#1b1530;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 2px #fff3a0}
+.gm-dnote{margin:6px 0 2px;font:600 12px/1.35 var(--mono);color:#d8dde6;min-height:16px}
+.gm-coin{display:inline-block;width:12px;height:12px;margin:0 4px -1px 0;background:#f2d33b;border:2px solid #000;box-shadow:inset -2px -2px 0 #b58a1c,inset 2px 2px 0 #fff3a0;border-radius:0;image-rendering:pixelated;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.gm-coins{margin:8px 0;font:700 14px/1.2 var(--mono);color:#fff3a0}.gm-coins b{color:#fff3a0;font-size:17px}
+.gm-perf{margin:6px 0;font:800 13px/1.3 var(--mono);color:#fff3a0}
+.gm-stage b,.gm-ok{color:#c4f02e}
+.gm-paused{margin:4px 0 0;font:600 11px/1.35 var(--mono);color:#9fb3c8}
+.gm-clubb{background:#5a2a8a;color:#fff}
+.gm-panel.gm-club{width:min(100%,380px);text-align:left}.gm-club h2,.gm-club .gm-coins{text-align:center}
+.gm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}
+.gm-tab{min-height:40px;border:3px solid #000;background:#1b1a22;color:#d8dde6;font:900 11px/1 var(--mono);text-transform:uppercase;cursor:pointer}
+.gm-tab.on{background:#ff8a1f;color:#1b1530}
+.gm-list{display:flex;flex-direction:column;gap:6px}
+.gm-row{display:flex;align-items:center;gap:8px;padding:8px;background:#1b1a22;border:2px solid #000}
+.gm-ti{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.gm-ri{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gm-ri b{font:800 13px/1.2 var(--mono);color:#f1f5ea}.gm-ri b i{font-style:normal;color:#c4f02e}.gm-ri small{font:600 11px/1.3 var(--mono);color:#a9b39a}
+.gm-pur{font-style:normal;color:#d9a0ff!important}
+.gm-lv{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}.gm-lv i{width:8px;height:8px;background:#3b3946;border:1px solid #000}.gm-lv i.on{background:#c4f02e}
+.gm-buy{flex:none;min-width:76px;min-height:40px;padding:0 8px;border:3px solid #000;background:#c4f02e;color:#1b1530;font:900 12px/1 var(--mono);cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center}
+.gm-buy.no{background:#3b3946;color:#8a8f99;cursor:not-allowed}.gm-buy.no .gm-coin{filter:grayscale(1) brightness(.7)}
+.gm-note{margin:8px 0 0;font:600 11px/1.35 var(--mono);color:#9fb3c8}
+.gm-msg{min-height:16px;margin:8px 0 0;font:800 12px/1.3 var(--mono);color:#fff3a0;text-align:center}
+.gm-tray{position:absolute;left:0;right:0;bottom:0;height:40px;display:none;align-items:center;gap:6px;padding:0 max(10px,env(safe-area-inset-left));background:#120f18;border-top:3px solid #000;box-shadow:inset 0 2px 0 #2a2733;z-index:2}
+.gm-tray.show{display:flex}.gm-tray.dim .gm-tool{opacity:.45}
+.gm-cn{display:inline-flex;align-items:center;min-width:52px;font:900 15px/1 var(--mono);color:#fff3a0}
+.gm-tool{position:relative;width:40px;height:34px;padding:0;border:3px solid #000;background:#2a2733;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.gm-tool img{width:28px;height:28px;image-rendering:pixelated}
+.gm-tool b{position:absolute;right:-5px;top:-7px;min-width:16px;height:16px;padding:0 3px;background:#ff8a1f;color:#1b1530;border:2px solid #000;font:900 10px/12px var(--mono)}
+.gm-tool.on{background:#c4f02e;box-shadow:0 0 0 2px #fff3a0}
+.gm-tnone{font:600 11px/1.2 var(--mono);color:#8a8f99}
 </style>
 </head>
 <body>
@@ -2757,7 +2793,7 @@ var GSP = window.GSP = {PW: 72, B: {"frames":[{"x":0,"y":0,"w":79,"h":90,"ax":38
    levels: their humidity rises, tap to burp in the green zone; too late = mold, quality drops.
    Saved (localStorage, .prueba keys): best score, best level, progress (level start + jars), theme, tips seen. */
 var GAME = window.GAME = (function () {
-  var K = { best: 'growDiary.juegoBest.prueba', lvl: 'growDiary.juegoNivel.prueba', save: 'growDiary.juegoSave.prueba', tips: 'growDiary.juegoTips.prueba', theme: 'growDiary.juegoTema.prueba' };
+  var K = { best: 'growDiary.juegoBest.prueba', lvl: 'growDiary.juegoNivel.prueba', save: 'growDiary.juegoSave.prueba', tips: 'growDiary.juegoTips.prueba', theme: 'growDiary.juegoTema.prueba', diff: 'growDiary.juegoDificultad.prueba', recs: 'growDiary.juegoRecords.prueba' };
   var STAGES = ['Pl\u00e1ntula', 'Vegetativo', 'Prefloraci\u00f3n', 'Floraci\u00f3n', 'Lista para cosechar'];
   var TYPES = {
     mite:   { spr: 'mite',   speed: 58, dps: 3, hit: 2.5,   pts: 15, col: ['#e8483b', '#9b2335', '#ffffff'] },
@@ -2767,7 +2803,29 @@ var GAME = window.GAME = (function () {
   };
   var STRAINS = ['Gelato', 'Blue Dream', 'Mimosa', 'Wedding Cake', 'Zkittlez', 'Purple Punch', 'Gorilla Glue', 'Sour Diesel', 'Lemon Haze', 'Runtz'];
   var PURPLES = ['Granddaddy Purple', 'Grape Ape', 'Purple Haze', 'Purple Punch'];
-  var MAXJ = 5, U = 3, MAXP = 30;
+  var U = 3, MAXP = 30;
+  /* Difficulty presets. Dificil = the v3 tuning exactly. spawn = pests per wave, cap = max on screen, rate = spawn rate (gap / rate), speed = pest speed, hit = contact + feeding damage. */
+  var DIFFS = {
+    facil:   { n: 'F\u00e1cil',   spawn: 0.52, cap: 0.6,  rate: 0.6,  speed: 0.85, hit: 0.75, note: 'Muchos menos bichos y un poco m\u00e1s lentos.' },
+    normal:  { n: 'Normal',       spawn: 0.78, cap: 0.85, rate: 0.86, speed: 0.92, hit: 0.9,  note: 'Un poco m\u00e1s f\u00e1cil que Dif\u00edcil.' },
+    dificil: { n: 'Dif\u00edcil', spawn: 1,    cap: 1,    rate: 1,    speed: 1,    hit: 1,    note: 'El reto completo: muchos bichos y r\u00e1pidos.' }
+  };
+  /* Club economy: coins only come from selling cured jars (+1 for a perfect wave). Price = grams x quality factor (x1.3 purple) / 9: typical jar about 5-7 coins at level 1, 9-12 at level 2, 12-18 at level 3+. */
+  var TOOLS = {
+    tijeras:    { n: 'Tijeras',             p: 4, d: 'Poda al instante todas las hojas da\u00f1adas.' },
+    neem:       { n: 'Spray de neem',       p: 6, d: 'Toca la pantalla: elimina los bichos alrededor.' },
+    trampas:    { n: 'Trampas adhesivas',   p: 7, d: 'Atrapan mosquitos durante 20 s.' },
+    regadera:   { n: 'Regadera autom\u00e1tica', p: 8, d: 'Toca una planta: su agua queda en verde toda la oleada.' },
+    mariquitas: { n: 'Mariquitas',          p: 9, d: 'Se comen pulgones y \u00e1caros durante 15 s.' }
+  };
+  var UPS = {
+    luz:     { n: 'Mejor luz',          c: [12, 24, 40], d: '+8% de gramos por cosecha (por nivel).' },
+    vent:    { n: 'Ventilador',         c: [10, 20, 34], d: 'Mosquitos y moho 12% m\u00e1s lentos (por nivel).' },
+    estante: { n: 'Estante grande',     c: [8, 16, 28],  d: '+1 lugar para frascos (empiezas con 3).' },
+    boveda:  { n: 'B\u00f3veda de humedad', c: [8, 16, 28], d: 'Los frascos se humedecen 15% m\u00e1s lento (por nivel).' },
+    maceta:  { n: 'Maceta grande',      c: [10, 20, 34], d: 'El agua dura 12% m\u00e1s (por nivel).' }
+  };
+  var TOOLMAX = 3, CURE = 2;
   var dbg = { feed: 0.35, manual: false, quiet: false, legacy: false, dmg: 1, strains: null };
   var DROP = ['................', '.......kk.......', '......kcuk......', '......kcuk......', '.....kcuuuk.....', '.....kcuuuk.....', '....kcuuuuuk....', '....kcuuuuuk....', '...kcuuuuuuUk...', '...kcuuuuuuUk...', '...kuuuuuuUUk...', '...kuuuuuuUUk...', '....kuuuuUUk....', '.....kUUUUk.....', '......kkkk......', '................'];
   var root, cv, ctx, hudEl, cardEl, bannerEl, tipEl, probe, W = 0, H = 0, DPR = 1, bg = null, L = {};
@@ -2777,6 +2835,16 @@ var GAME = window.GAME = (function () {
   var spawned = 0, quota = 0, cap = 0, mult = 1, nextSpawn = 0, phaseT = 0, combo = 0, comboT = -9, uid = 0, gt = 0, moldT = 0;
   var theme = LS.get(K.theme) === 'out' ? 'out' : 'tent';
   var best = +LS.get(K.best) || 0, bestLvl = +LS.get(K.lvl) || 0;
+  var diff = DIFFS[LS.get(K.diff)] ? LS.get(K.diff) : 'normal';
+  var recs = (function () { try { return JSON.parse(LS.get(K.recs) || '{}') || {}; } catch (e) { return {}; } })();
+  var coins = 0, inv = {}, up = {}, armed = null, fx = { trap: 0, lady: 0, tt: 0, lt: 0, caught: 0 }, clubBack = 'break', clubTab = 'sell', clubMsg = '', sumData = null;
+  var waveHits = 0, waveKills = 0, waveCoins = 0, brk = null, trayEl = null, trayCache = '';
+  function UL(k) { return up[k] || 0; }
+  function maxJ() { return 3 + UL('estante'); }
+  function D() { return dbg.legacy ? DIFFS.dificil : DIFFS[diff]; }
+  function qm(q) { return clamp((q - 30) / 60, 0.1, 1.25); }
+  function price(j) { return Math.max(1, Math.round(j.grams * qm(j.q) * (j.purple ? 1.3 : 1) / 9)); }
+  function sellable(j) { return j !== newJar && (j.cw || 0) >= CURE; }
   var scroll0 = 0, ovf0 = '', hudCache = '', swipe = null, tipsQ = [], tipT = 0, focusBack = null;
   var cache = {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -2844,18 +2912,24 @@ var GAME = window.GAME = (function () {
   function seen(k) { try { return (JSON.parse(LS.get(K.tips) || '[]') || []).indexOf(k) >= 0; } catch (e) { return false; } }
   function markSeen(k) { var a; try { a = JSON.parse(LS.get(K.tips) || '[]') || []; } catch (e) { a = []; } if (a.indexOf(k) < 0) { a.push(k); LS.set(K.tips, JSON.stringify(a)); } }
   function loadSave() { try { var s = JSON.parse(LS.get(K.save) || 'null'); return s && s.level ? s : null; } catch (e) { return null; } }
-  function saveProgress() { LS.set(K.save, JSON.stringify({ level: level, score: score, jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age }; }) })); }
-  function bests() { if (score > best) { best = score; LS.set(K.best, String(best)); } if (level > bestLvl) { bestLvl = level; LS.set(K.lvl, String(bestLvl)); } }
+  /* one save (.prueba key): level to (re)start, score at that point, coins, tools, upgrades and the jars on the shelf */
+  function saveProgress() {
+    var sm = st === 'summary';
+    LS.set(K.save, JSON.stringify({ level: sm ? level + 1 : level, score: sm ? score : levelScore0, coins: coins, inv: inv, up: up, diff: diff,
+      jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: sm && j === newJar ? 30 : j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0 }; }) }));
+  }
+  function bests() { if (score > best) { best = score; LS.set(K.best, String(best)); } if (level > bestLvl) { bestLvl = level; LS.set(K.lvl, String(bestLvl)); }
+    var r = recs[diff] || { s: 0, l: 0 }; if (score > r.s) r.s = score; if (level > r.l) r.l = level; recs[diff] = r; LS.set(K.recs, JSON.stringify(recs)); }
   /* ---- DOM ---- */
   function build() {
     built = true;
     root = document.createElement('div'); root.id = 'gm'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Juego: Plagas en la carpa');
     root.innerHTML = '<canvas class="gm-cv"></canvas><div class="gm-hud"><div class="gm-st"><b>Nivel</b><i data-h="l">1</i></div><div class="gm-st"><b>Oleada</b><i data-h="w">0/4</i></div><div class="gm-st gm-sc"><b>Puntos</b><i data-h="s">0</i></div>' +
       '<button type="button" class="gm-b" data-g="pause" aria-label="Pausa"><span class="gm-pz"></span></button><button type="button" class="gm-b" data-g="exit" aria-label="Salir del juego">\u2715</button></div>' +
-      '<div class="gm-banner"><h2></h2><p></p></div><div class="gm-tip"></div><div class="gm-card"></div><div class="gm-probe"></div>';
+      '<div class="gm-banner"><h2></h2><p></p></div><div class="gm-tip"></div><div class="gm-card"></div><div class="gm-tray" aria-label="Herramientas"></div><div class="gm-probe"></div>';
     document.body.appendChild(root);
     cv = root.querySelector('.gm-cv'); ctx = cv.getContext('2d'); hudEl = root.querySelector('.gm-hud'); cardEl = root.querySelector('.gm-card');
-    bannerEl = root.querySelector('.gm-banner'); tipEl = root.querySelector('.gm-tip'); probe = root.querySelector('.gm-probe');
+    bannerEl = root.querySelector('.gm-banner'); tipEl = root.querySelector('.gm-tip'); probe = root.querySelector('.gm-probe'); trayEl = root.querySelector('.gm-tray');
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup', 'click', 'wheel'].forEach(function (t) {
       root.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
     });
@@ -2863,6 +2937,12 @@ var GAME = window.GAME = (function () {
       var b = e.target.closest('[data-g]'); if (!b) return; var g = b.getAttribute('data-g');
       if (g === 'exit') close(); else if (g === 'pause') setPause(!paused); else if (g === 'resume') setPause(false);
       else if (g === 'new') { LS.del(K.save); newGame(); } else if (g === 'cont') contGame(); else if (g === 'next') startLevel(level + 1);
+      else if (g === 'diff') { setDiff(b.getAttribute('data-d')); showStart(); var nb = cardEl.querySelector('[data-d=' + diff + ']'); if (nb) nb.focus(); }
+      else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
+      else if (g === 'ctab') { clubTab = b.getAttribute('data-t'); clubMsg = ''; showClub(); var cp = cardEl.querySelector('.gm-panel'); if (cp) cp.scrollTop = 0; }
+      else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
+      else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') clubClose();
+      else if (g === 'tool') useTool(b.getAttribute('data-t'));
       else if (g === 'theme') { theme = theme === 'tent' ? 'out' : 'tent'; LS.set(K.theme, theme); bg = drawBg(); render(); var tb = cardEl.querySelector('[data-g=theme]'); if (tb) tb.textContent = themeLabel(); }
     });
     cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove);
@@ -2884,12 +2964,12 @@ var GAME = window.GAME = (function () {
     isOpen = true; window.GAME_ON = true; root.classList.add('open'); fxNotify();
     paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null;
     var s = loadSave(); jars = []; level = s ? s.level : 1;
-    layout(); showStart(); render();
+    layout(); showStart(); render(); renderTray();
   }
   function close() {
     if (!isOpen) return;
     isOpen = false; stop(); root.classList.remove('open'); paused = false;
-    pests = []; parts = []; pops = []; nugs = []; plants = []; st = 'start';
+    pests = []; parts = []; pops = []; nugs = []; plants = []; st = 'start'; armed = null; trayCache = ''; if (trayEl) trayEl.classList.remove('show');
     document.documentElement.style.overflow = ovf0; window.scrollTo(0, scroll0);
     window.GAME_ON = false; fxNotify();
     if (focusBack && focusBack.focus && focusBack.isConnected) try { focusBack.focus({ preventScroll: true }); } catch (e) {}
@@ -2897,12 +2977,19 @@ var GAME = window.GAME = (function () {
   /* ---- cards ---- */
   function card(html) { tipEl.classList.remove('show'); tipT = 0; cardEl.innerHTML = '<div class="gm-panel">' + html + '</div>'; cardEl.classList.add('show'); }
   function hideCard() { cardEl.classList.remove('show'); cardEl.innerHTML = ''; }
-  function rec() { return '<p class="gm-rec">R\u00e9cord: <b>' + best + '</b> puntos \u00b7 Mejor nivel: <b>' + (bestLvl || '\u2013') + '</b></p>'; }
+  function rec() { var r = recs[diff] || { s: 0, l: 0 }; return '<p class="gm-rec">R\u00e9cord (' + DIFFS[diff].n + '): <b>' + r.s + '</b> puntos \u00b7 Mejor nivel: <b>' + (r.l || '\u2013') + '</b></p>'; }
+  function setDiff(k) { if (!DIFFS[k]) return; diff = k; LS.set(K.diff, k); }
+  function diffPick() {
+    return '<div class="gm-dlab">Dificultad</div><div class="gm-diff" role="radiogroup" aria-label="Dificultad">' + Object.keys(DIFFS).map(function (k) {
+      return '<button type="button" role="radio" aria-checked="' + (k === diff) + '" class="gm-dd' + (k === diff ? ' on' : '') + '" data-g="diff" data-d="' + k + '">' + DIFFS[k].n + '</button>'; }).join('') +
+      '</div><p class="gm-dnote">' + DIFFS[diff].note + '</p>';
+  }
+  function coinH(n) { return '<span class="gm-coin" aria-hidden="true"></span><b>' + n + '</b> ' + (n === 1 ? 'moneda' : 'monedas'); }
   function showStart() {
     var s = loadSave(), first = !seen('intro');
     card('<div class="gm-logo"><img alt="" src="' + icon() + '"></div><h2>Plagas en la carpa</h2>' +
-      (first ? '<ul class="gm-how"><li>Toca los bichos antes de que lleguen a tus plantas.</li><li>Cada oleada superada, la planta crece. Al final, \u00a1cosecha!</li><li>Los cogollos van a frascos: \u00e1brelos (burp) cuando el medidor est\u00e9 en verde.</li></ul>' : '<p class="gm-sub">Defiende la carpa, cosecha y cura tus frascos.</p>') +
-      rec() + '<div class="gm-btns">' +
+      (first ? '<ul class="gm-how"><li>Toca los bichos antes de que lleguen a tus plantas.</li><li>Cada oleada superada, la planta crece. Al final, \u00a1cosecha!</li><li>Los cogollos van a frascos: \u00e1brelos (burp) en verde. Tras 2 oleadas los vendes en el Club.</li></ul>' : '<p class="gm-sub">Defiende la carpa, cosecha y cura tus frascos.</p>') +
+      diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar \u00b7 Nivel ' + s.level + '</button><button type="button" class="gm-alt" data-g="new">Nueva partida</button>' : '<button type="button" class="gm-go" data-g="new">Jugar</button>') +
       '<button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
   }
@@ -2916,25 +3003,25 @@ var GAME = window.GAME = (function () {
   }
   function live() { return st === 'intro' || st === 'play' || st === 'clear' || st === 'harvest'; }
   /* ---- game flow ---- */
-  function newGame() { score = 0; kills = 0; jars = []; markSeen('intro'); startLevel(1); }
+  function newGame() { score = 0; kills = 0; jars = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); startLevel(1); }
   function contGame() {
     var s = loadSave(); if (!s) return newGame();
-    score = s.score || 0; kills = 0; markSeen('intro');
+    score = s.score || 0; kills = 0; markSeen('intro'); coins = s.coins || 0; inv = s.inv || {}; up = s.up || {}; armed = null;
     jars = (s.jars || []).map(function (j) { return mkJar(j); });
     startLevel(s.level);
   }
-  function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
+  function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
-    hideCard(); paused = false; hudEl.classList.remove('paused');
+    hideCard(); paused = false; hudEl.classList.remove('paused'); armed = null; fx.trap = fx.lady = 0;
     level = n; waves = n === 1 ? 4 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
     var np = Math.min(n, 4); plants = [];
-    for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
+    for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
     layout(); saveProgress();
     st = 'intro'; phaseT = 1.9;
     banner('Nivel ' + n, np === 1 ? '1 planta \u00b7 ' + waves + ' oleadas' : np + ' plantas \u00b7 ' + waves + ' oleadas');
-    if (n === 1) { tip('tap', 'Toca los bichos antes de que lleguen a la planta.'); tip('water', 'Toca la gota de cada planta para regarla. Hazlo en la zona verde del medidor: si est\u00e1 llena, se encharca; si se seca, se marchita.'); }
+    if (n === 1) { tip('tap', 'Toca los bichos antes de que lleguen a la planta.'); tip('water', 'Toca la gota de cada planta para regarla. Hazlo cuando se ponga verde (la maceta est\u00e1 liviana). Si est\u00e1 azul y llena, se encharca; si se vac\u00eda en rojo, se marchita.'); }
     if (n === 2) { tip('many', 'Ahora son 2 plantas: los bichos eligen a cu\u00e1l atacar.'); tip('burp', 'Toca el frasco cuando su medidor est\u00e9 en verde para airearlo (burp). Si llega al rojo, sale moho.'); }
     kick();
   }
@@ -2943,12 +3030,13 @@ var GAME = window.GAME = (function () {
   function pickStrain(i) { if (dbg.strains) return dbg.strains[i % dbg.strains.length]; return Math.random() < 0.2 ? 'C' : 'B'; }
   function cfg() {
     if (dbg.legacy) { quota = 6 + wave * 3 + (level - 1) * 4; cap = Math.min(24, 4 + wave * 2 + (level - 1) * 3); mult = 1 + 0.12 * (wave - 1) + 0.14 * (level - 1); return; }
-    quota = 12 + wave * 6 + (level - 1) * 4;
-    cap = Math.min(MAXP, 10 + wave * 3 + (level - 1) * 2);
-    mult = 1.5 * (1 + 0.12 * (wave - 1) + 0.09 * (level - 1));
+    var d = D();
+    quota = Math.max(4, Math.round((12 + wave * 6 + (level - 1) * 4) * d.spawn));
+    cap = Math.max(4, Math.min(MAXP, Math.round((10 + wave * 3 + (level - 1) * 2) * d.cap)));
+    mult = 1.5 * (1 + 0.12 * (wave - 1) + 0.09 * (level - 1)) * d.speed;
   }
-  function DMG() { return dbg.legacy ? 1 : dbg.dmg; }
-  function gap() { return dbg.legacy ? Math.max(0.35, 1.45 / mult - 0.04 * plants.length) : Math.max(0.22, 1.0 / mult - 0.03 * plants.length); }
+  function DMG() { return dbg.legacy ? 1 : dbg.dmg * D().hit; }
+  function gap() { return dbg.legacy ? Math.max(0.35, 1.45 / mult - 0.04 * plants.length) : Math.max(0.22, 1.0 / mult - 0.03 * plants.length) / D().rate; }
   /* Damaged leaves. Each has a cause; while any leaf is visible the plant loses LEAF_DRAIN hp/s per leaf. A leaf clears after its cause has been fixed for 5s, or when the player taps it (trim).
      Causes: agua_baja (yellow, deficiency), agua_alta (brown crispy, burn), ph (brown crispy; a future pH meter just sets plant.phBad = true/false). */
   var LEAF_DRAIN = 0.5, LEAF_FIX = 5;
@@ -2976,22 +3064,54 @@ var GAME = window.GAME = (function () {
     parts.push({ x: q[0], y: q[1], vx: 0, vy: 0, t: 0, life: 0.3, ring: 1, c: '#ffffff', z: 8 });
     parts.push({ x: q[0] - 10, y: q[1] - 6, vx: 80, vy: 40, g: 0, t: 0, life: 0.18, c: '#ffffff', z: 4 }); parts.push({ x: q[0] + 10, y: q[1] - 6, vx: -80, vy: 40, g: 0, t: 0, life: 0.18, c: '#ffffff', z: 4 });
   }
-  function drain(p) { return (1.3 + 0.35 * p.stage) * (1 + 0.12 * (plants.length - 1)); }
+  function drain(p) { return (1.3 + 0.35 * p.stage) * (1 + 0.12 * (plants.length - 1)) * (1 - 0.12 * UL('maceta')); }
   function startWave() {
-    wave++; cfg(); spawned = 0; nextSpawn = 0.5; st = 'play';
+    wave++; cfg(); spawned = 0; nextSpawn = 0.5; st = 'play'; waveHits = 0; waveKills = 0; waveCoins = 0; renderTray();
     banner('Oleada ' + wave, wave === waves ? '\u00a1\u00daltima oleada!' : 'Nivel ' + level);
   }
   function stageFor(w) { return stageOf(frameAt(w / waves)); }
   function waveClear() {
-    st = 'clear'; phaseT = 1.7; var ns = stageFor(wave), pts = 0;
+    st = 'clear'; phaseT = 1.2; var ns = stageFor(wave), pts = 0, os = plants.length ? plants[0].stage : 0;
     plants.forEach(function (p) {
       if (!p.alive) return; p.hp = Math.min(100, p.hp + 15);
       var nf = frameAt(wave / waves); if (nf !== p.fr) { p.prev = p.fr; p.fr = nf; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); } p.stage = stageOf(p.fr);
       pts += 25;
     });
     score += pts; pop(W / 2, L.top + 120, 'Oleada superada +' + pts, '#c4f02e', 16);
+    /* jar curing: every jar on the shelf cures one more wave. From the 3rd wave on, a well kept jar (burped in green, no mold, never left late) gains quality: 4, 2.8, 2, 1.4 ... up to +15 total. */
+    jars.forEach(function (j) {
+      if (j === newJar) return; j.cw = (j.cw || 0) + 1; j.gain = 0;
+      if (j.cw > CURE && !j.bad && (j.good || j.hum < 70) && (j.cb || 0) < 15 && j.q < 100) { var g = Math.min(Math.max(0.5, 4 * Math.pow(0.7, j.cw - CURE - 1)), 15 - (j.cb || 0), 100 - j.q); j.q += g; j.cb = (j.cb || 0) + g; j.gain = g; }
+      j.good = false; j.bad = false;
+    });
+    if (waveHits === 0 && !dbg.legacy) { coins += 1; waveCoins = 1; pop(W / 2, L.top + 150, '\u00a1Oleada perfecta! +1 moneda', '#fff3a0', 14); }
+    plants.forEach(function (p) { p.autoW = false; }); armed = null; fx.trap = 0; fx.lady = 0;
+    brk = { from: os, to: plants.length ? plants[0].stage : 0, kills: waveKills, hits: waveHits, coin: waveCoins };
     banner('\u00a1Oleada superada!', STAGES[ns]);
     if (wave === 1) tip('grow', 'Cada oleada superada, la planta crece una etapa.');
+  }
+  /* the game stops after every wave: nothing drains or ticks until the player taps Continuar */
+  function enterBreak() {
+    st = 'break'; banner('', ''); saveProgress(); renderTray();
+    if (dbg.autoOnce || dbg.autoCont) { dbg.autoOnce = false; contWave(); return; }
+    showBreak();
+  }
+  function contWave() { if (st !== 'break') return; hideCard(); if (wave < waves) startWave(); else startHarvest(); if (tipsQ.length && tipT <= 0) nextTip(); kick(); }
+  function jarLine() {
+    if (!jars.length) return '';
+    var r = jars.filter(sellable).length, c = jars.length - r;
+    return '<p class="gm-sub">Frascos: ' + (r ? '<b class="gm-ok">' + r + ' listo' + (r > 1 ? 's' : '') + ' para vender</b>' : '') + (r && c ? ' \u00b7 ' : '') + (c ? c + ' curando' : '') + '</p>';
+  }
+  function showBreak() {
+    var b = brk || { from: 0, to: 0, kills: 0, hits: 0, coin: 0 }, al = plants.filter(function (p) { return p.alive; });
+    var hp = al.length ? al.reduce(function (a, p) { return a + p.hp; }, 0) / al.length : 0;
+    card('<h2>\u00a1Oleada ' + wave + ' superada!</h2>' +
+      '<p class="gm-sub gm-stage">' + (b.to > b.from ? STAGES[b.from] + ' \u2192 <b>' + STAGES[b.to] + '</b>' : 'Etapa: <b>' + STAGES[b.to] + '</b>') + '</p>' +
+      '<div class="gm-sum"><div><span>Bichos</span><b>' + b.kills + '</b></div><div><span>Golpes recibidos</span><b>' + b.hits + '</b></div><div><span>Salud</span><b>' + Math.round(hp) + '%</b></div></div>' +
+      (b.coin ? '<p class="gm-perf">\u00a1Oleada perfecta! +1 moneda</p>' : '') + jarLine() +
+      '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">Juego en pausa: nada se seca ni se cura hasta que contin\u00faes.</p>' +
+      '<div class="gm-btns"><button type="button" class="gm-go" data-g="nextwave">' + (wave < waves ? 'Continuar \u00b7 Oleada ' + (wave + 1) : 'Continuar \u00b7 \u00a1A cosechar!') + '</button>' +
+      '<button type="button" class="gm-alt gm-clubb" data-g="club">Club: vender y comprar</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>');
   }
   function startHarvest() {
     plants.forEach(function (p) { p.leaves = []; }); st = 'harvest'; banner('\u00a1A cosechar!', 'Toca o desliza el dedo sobre la planta');
@@ -3020,15 +3140,74 @@ var GAME = window.GAME = (function () {
     jars.forEach(function (j) { if (j !== newJar) j.age++; });
     var nj = newJar || { grams: 0, nugs: 0, q: 0, strain: '' };
     bests();
-    LS.set(K.save, JSON.stringify({ level: level + 1, score: score, jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j === newJar ? 30 : j.hum, age: j.age }; }) }));
+    saveProgress();
+    sumData = { stars: stars, nj: nj, jarAvg: jarAvg, old: old.length, killPts: killPts, plantB: plantB, jarB: jarB };
+    showSummary();
+    render();
+  }
+  function showSummary() {
+    var d = sumData, stars = d.stars, nj = d.nj, jarAvg = d.jarAvg, killPts = d.killPts, plantB = d.plantB, jarB = d.jarB, old = { length: d.old };
     card('<div class="gm-stars" aria-label="' + stars + ' de 3 estrellas">' + '\u2605\u2605\u2605'.slice(0, stars) + '<span>' + '\u2605\u2605\u2605'.slice(0, 3 - stars) + '</span></div><h2>Nivel ' + level + ' completado</h2>' +
       '<p class="gm-sub">Frasco nuevo: ' + nj.strain + (nj.purple ? ' \u00b7 p\u00farpura \u2605' : '') + '</p><div class="gm-sum">' +
       '<div><span>Cosechado</span><b>' + nj.grams + ' g</b><small>' + nj.nugs + ' cogollos</small></div>' +
       '<div><span>Calidad del frasco</span><b>' + Math.round(nj.q) + '%</b></div>' +
       '<div><span>Frascos curando</span><b>' + (jarAvg == null ? '\u2013' : Math.round(jarAvg) + '%') + '</b><small>' + old.length + ' en la estanter\u00eda</small></div></div>' +
       '<div class="gm-pts"><div><span>Bichos</span><b>' + killPts + '</b></div><div><span>Salud de las plantas</span><b>+' + plantB + '</b></div><div><span>Calidad de los frascos</span><b>+' + jarB + '</b></div><div class="tot"><span>Total</span><b>' + score + '</b></div></div>' +
-      '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
-    render();
+      jarLine() + '<p class="gm-coins">' + coinH(coins) + '</p>' +
+      '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">Club: vender y comprar</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
+  }
+  /* ---- Club (dispensary): sell cured jars, buy single-use tools and permanent upgrades ---- */
+  function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; showClub(); }
+  function clubClose() { clubMsg = ''; if (clubBack === 'summary' && st === 'summary') showSummary(); else if (st === 'break') showBreak(); else hideCard(); }
+  function sellJar(id) {
+    var j = jars.filter(function (x) { return x.id === id; })[0]; if (!j) return false;
+    if (!sellable(j)) { clubMsg = 'Ese frasco sigue curando (' + (j.cw || 0) + '/' + CURE + ' oleadas).'; return false; }
+    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Vendiste ' + j.strain + ' por ' + c + ' monedas.'; saveProgress(); renderTray(); return true;
+  }
+  function buyTool(t) {
+    var T = TOOLS[t]; if (!T) return false;
+    if ((inv[t] || 0) >= TOOLMAX) { clubMsg = 'Puedes llevar como m\u00e1ximo ' + TOOLMAX + '.'; return false; }
+    if (coins < T.p) { clubMsg = 'Te faltan ' + (T.p - coins) + ' monedas para ' + T.n + '.'; return false; }
+    coins -= T.p; inv[t] = (inv[t] || 0) + 1; clubMsg = 'Compraste ' + T.n + '.'; saveProgress(); renderTray(); return true;
+  }
+  function buyUp(k) {
+    var u = UPS[k], lv = UL(k); if (!u) return false;
+    if (lv >= u.c.length) { clubMsg = u.n + ' ya est\u00e1 al m\u00e1ximo.'; return false; }
+    if (coins < u.c[lv]) { clubMsg = 'Te faltan ' + (u.c[lv] - coins) + ' monedas para ' + u.n + '.'; return false; }
+    coins -= u.c[lv]; up[k] = lv + 1; clubMsg = u.n + ' nivel ' + (lv + 1) + '.'; if (k === 'estante') placeJars(); saveProgress(); renderTray(); return true;
+  }
+  function showClub() {
+    var tabs = [['sell', 'Vender'], ['tools', 'Herramientas'], ['ups', 'Mejoras']], h = '';
+    if (clubTab === 'sell') {
+      var js = jars.filter(function (j) { return j !== newJar || st !== 'harvest'; });
+      h = js.length ? js.map(function (j) {
+        var ok = sellable(j), cw = j.cw || 0;
+        return '<div class="gm-row"><div class="gm-ri"><b>' + j.strain + (j.purple ? ' <i class="gm-pur">\u2605 p\u00farpura</i>' : '') + '</b><small>' + (Math.round(j.grams) || 0) + ' g \u00b7 calidad ' + Math.round(j.q) + '% \u00b7 ' +
+          (ok ? 'curado ' + cw + ' oleadas' + (j.cb ? ' (+' + Math.round(j.cb) + '%)' : '') : 'curando ' + cw + '/' + CURE + ' oleadas') + '</small></div>' +
+          (ok ? '<button type="button" class="gm-buy" data-g="sell" data-j="' + j.id + '">Vender \u00b7 ' + price(j) + '</button>' : '<button type="button" class="gm-buy no" aria-disabled="true" disabled>Curando ' + cw + '/' + CURE + '</button>') + '</div>';
+      }).join('') : '<p class="gm-sub">No tienes frascos. Cosecha y d\u00e9jalos curar 2 oleadas.</p>';
+      h += '<p class="gm-note">Precio = gramos \u00d7 calidad (p\u00farpura vale m\u00e1s). Si lo dejas curar m\u00e1s y lo abres a tiempo, sube la calidad (hasta +15%).</p>';
+    } else if (clubTab === 'tools') {
+      h = Object.keys(TOOLS).map(function (t) {
+        var T = TOOLS[t], n = inv[t] || 0, can = coins >= T.p && n < TOOLMAX;
+        return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(t) + '"><div class="gm-ri"><b>' + T.n + (n ? ' <i>\u00d7' + n + '</i>' : '') + '</b><small>' + T.d + ' Un uso.</small></div>' +
+          '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-coin" aria-hidden="true"></span>' + T.p + '</button></div>';
+      }).join('') + '<p class="gm-note">Se usan en la bandeja de abajo durante una oleada.</p>';
+    } else {
+      h = Object.keys(UPS).map(function (k) {
+        var u = UPS[k], lv = UL(k), mx = lv >= u.c.length, can = !mx && coins >= u.c[lv], dots = '';
+        for (var i = 0; i < u.c.length; i++) dots += '<i class="' + (i < lv ? 'on' : '') + '"></i>';
+        return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(k) + '"><div class="gm-ri"><b>' + u.n + ' <span class="gm-lv" aria-label="nivel ' + lv + ' de 3">' + dots + '</span></b><small>' + u.d + '</small></div>' +
+          (mx ? '<button type="button" class="gm-buy no" disabled>M\u00e1x.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-coin" aria-hidden="true"></span>' + u.c[lv] + '</button>') + '</div>';
+      }).join('') + '<p class="gm-note">Mejoras permanentes para esta partida.</p>';
+    }
+    var html = '<h2>Club</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs" role="tablist">' + tabs.map(function (t) {
+      return '<button type="button" role="tab" aria-selected="' + (t[0] === clubTab) + '" class="gm-tab' + (t[0] === clubTab ? ' on' : '') + '" data-g="ctab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="gm-list" data-tab="' + clubTab + '">' + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
+      '<div class="gm-btns"><button type="button" class="gm-go" data-g="cback">Volver</button></div>';
+    var pn = cardEl.classList.contains('show') && cardEl.querySelector('.gm-panel.gm-club');
+    if (pn) { var sy = pn.scrollTop; pn.innerHTML = html; pn.scrollTop = sy; } /* re-render in place: no pop-in animation on every tap */
+    else { card(html); cardEl.querySelector('.gm-panel').classList.add('gm-club'); }
   }
   /* ---- layout + background ---- */
   function layout() {
@@ -3036,15 +3215,15 @@ var GAME = window.GAME = (function () {
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var sb = probe.offsetHeight || 0;
     L.top = Math.round(hudEl.getBoundingClientRect().bottom - r.top + 4);
-    L.shelfH = 100; L.shelfTop = Math.round(H - sb - L.shelfH);
+    L.shelfH = 100; L.trayH = 40; L.shelfTop = Math.round(H - sb - L.trayH - L.shelfH); if (trayEl) trayEl.style.bottom = sb + 'px';
     L.plank = L.shelfTop + 72;
-    L.floor = Math.round(L.top + (L.shelfTop - L.top) * 0.74);
+    L.floor = Math.round(L.top + (L.shelfTop + L.trayH - L.top) * 0.74); /* plants stay where they were before the tray (v3 position) */
     var n = plants.length, pd = n <= 1 ? 88 : n === 2 ? 66 : n === 3 ? 52 : 44;
     plants.forEach(function (p, i) { p.k = pd / GSP.PW; p.x = Math.round(W * (i + 1) / (n + 1)); p.base = L.floor - (n >= 3 && i % 2 === 1 ? 46 : 0); });
     placeJars();
     bg = drawBg();
   }
-  function placeJars() { var n = jars.length, sw = Math.min(76, (W - 16) / MAXJ); jars.forEach(function (j, i) { j.x = Math.round(W / 2 + (i - (n - 1) / 2) * sw); }); }
+  function placeJars() { var n = jars.length, sw = Math.min(76, (W - 16) / Math.max(5, maxJ())); jars.forEach(function (j, i) { j.x = Math.round(W / 2 + (i - (n - 1) / 2) * sw); }); }
   function drawBg() {
     var bw = Math.ceil(W / U), bh = Math.ceil(H / U), c = document.createElement('canvas'); c.width = bw; c.height = bh; var x = c.getContext('2d');
     var top = Math.round(L.top / U), fl = Math.round(L.floor / U), hz = fl - 22, sh = Math.round(L.shelfTop / U), pk = Math.round(L.plank / U);
@@ -3117,7 +3296,7 @@ var GAME = window.GAME = (function () {
     var side = type === 'gnat' ? (Math.random() < 0.5 ? 3 : Math.floor(Math.random() * 3)) : type === 'aphid' ? Math.floor(Math.random() * 2) : Math.floor(Math.random() * 3);
     if (side === 0) return [-14, rnd(L.top + 60, L.floor + 40)];
     if (side === 1) return [W + 14, rnd(L.top + 60, L.floor + 40)];
-    if (side === 2) return [rnd(20, W - 20), L.shelfTop - 6];
+    if (side === 2) return [rnd(20, W - 20), L.shelfTop + L.trayH - 6]; /* same start distance as v3 (they climb out from behind the shelf) */
     return [rnd(W * 0.25, W * 0.75), L.top + 14];
   }
   function pestScale() { return plants.length <= 2 ? 2.1 : 1.75; }
@@ -3147,18 +3326,20 @@ var GAME = window.GAME = (function () {
       nextSpawn -= dt;
       if (spawned < quota && pests.length < cap && nextSpawn <= 0) { spawn(); nextSpawn = gap() * rnd(0.7, 1.3); }
       if (spawned >= quota && pests.length === 0) waveClear();
-    } else if (st === 'clear') { phaseT -= dt; if (phaseT <= 0) { if (wave < waves) startWave(); else startHarvest(); } }
+    } else if (st === 'clear') { phaseT -= dt; if (phaseT <= 0) enterBreak(); }
     else if (st === 'harvest') {
       var left = plants.some(function (p) { return p.alive && !p.harvested; });
       if (!left && !nugs.length) { phaseT -= dt; if (phaseT <= 0) summary(); }
     }
     pests.slice().forEach(function (p) { stepPest(p, dt); });
+    if (st === 'play') toolFx(dt);
     plants.forEach(function (p) {
-      if (p.alive && !p.harvested && (st === 'intro' || st === 'play' || st === 'clear')) {
+      if (p.alive && !p.harvested && (st === 'intro' || st === 'play')) {
         p.water = Math.max(0, p.water - drain(p) * dt);
+        if (p.autoW && p.water < 22) { p.water = 42; pop(p.x, p.base + 52, 'Riego autom\u00e1tico', '#49a7ff', 11); }
         if (p.water <= 0 && !peaceful) { p.hp -= 2.2 * dt; if (!p.dryMsg || gt - p.dryMsg > 2.5) { p.dryMsg = gt; pop(p.x, ptop(p) - 6, '\u00a1Sin agua!', '#49a7ff', 13); } }
       }
-      if (p.alive && !p.harvested && (st === 'intro' || st === 'play' || st === 'clear')) {
+      if (p.alive && !p.harvested && (st === 'intro' || st === 'play')) {
         if (p.water < 8) { p.dryT += dt; if (p.dryT > 2.5) { addLeaf(p, 'agua_baja'); p.dryT = -3.5; } } else p.dryT = 0;
         p.leaves = p.leaves.filter(function (l) {
           l.age += dt; if (!peaceful) p.hp -= LEAF_DRAIN * dt;
@@ -3173,10 +3354,10 @@ var GAME = window.GAME = (function () {
       if (p.alive && p.hp <= 0) killPlant(p);
     });
     if (st !== 'over' && plants.length && !plants.some(function (p) { return p.alive; })) { gameOver(); return; }
-    if (live() && level >= 1) jars.forEach(function (j) {
+    if ((st === 'intro' || st === 'play' || st === 'harvest') && level >= 1) jars.forEach(function (j) {
       if (j === newJar && st === 'harvest') return;
       j.hum = Math.min(100, j.hum + jarRate(j) * dt);
-      if (j.hum >= 100) { j.q = Math.max(0, j.q - 4 * dt); j.moldT += dt; if (j.moldT > 1.2) { j.moldT = 0; pop(j.x, L.shelfTop + 4, '\u00a1Moho!', '#e8483b', 13); } }
+      if (j.hum >= 100) { j.bad = true; j.q = Math.max(0, j.q - 4 * dt); j.moldT += dt; if (j.moldT > 1.2) { j.moldT = 0; pop(j.x, L.shelfTop + 4, '\u00a1Moho!', '#e8483b', 13); } }
     });
     jars.forEach(function (j) { if (j.lidT > 0) j.lidT = Math.max(0, j.lidT - dt); if (j.bob > 0) j.bob = Math.max(0, j.bob - dt); });
     nugs = nugs.filter(function (n) {
@@ -3188,7 +3369,7 @@ var GAME = window.GAME = (function () {
     pops = pops.filter(function (q) { q.t += dt; return q.t < 1; });
     if (tipT > 0) { tipT -= dt; if (tipT <= 0) { tipEl.classList.remove('show'); setTimeout(nextTip, 400); } }
   }
-  function jarRate(j) { return 3.2 * Math.pow(0.85, j.age); }
+  function jarRate(j) { return 3.2 * Math.pow(0.85, j.age) * (1 - 0.15 * UL('boveda')); }
   function stepPest(p, dt) {
     var T = TYPES[p.type]; p.age += dt;
     var pl = p.tp;
@@ -3196,13 +3377,13 @@ var GAME = window.GAME = (function () {
     var tg = plantPt(pl, p.pt), dmg = (peaceful || st !== 'play') ? 0 : T.dps * DMG() * (dbg.legacy ? 1 : dbg.feed) * (1 + 0.1 * (level - 1)) * dt;
     if (p.type === 'mildew') {
       p.fade = Math.min(1, p.fade + dt * 2); p.x = tg[0]; p.y = tg[1];
-      p.s = Math.min(pestScale() * 1.35, p.s + dt * 0.05 * mult);
+      var vf = 1 - 0.15 * UL('vent'); p.s = Math.min(pestScale() * 1.35, p.s + dt * 0.05 * mult * vf);
       pl.hp -= dmg * (p.s / pestScale()); if (dmg) pl.hurtT = 0.2;
       if (!p.hit) { p.hit = true; contact(p, pl); }
-      p.sp -= dt * mult;
+      p.sp -= dt * mult * vf;
       if (p.sp <= 0) { p.sp = 7; if (st === 'play' && pests.length < Math.min(MAXP, cap + 3)) addPest('mildew', 0, 0, pl, p.pt + 2 + Math.floor(Math.random() * 5)); }
     } else if (!p.att) {
-      var dx = tg[0] - p.x, dy = tg[1] - p.y, d = Math.hypot(dx, dy) || 1, sp = T.speed * mult;
+      var dx = tg[0] - p.x, dy = tg[1] - p.y, d = Math.hypot(dx, dy) || 1, sp = T.speed * mult * (p.type === 'gnat' ? 1 - 0.12 * UL('vent') : 1);
       if (p.type === 'mite') sp *= 0.75 + 0.5 * Math.abs(Math.sin(p.age * 7 + p.ph));
       var ux = dx / d, uy = dy / d, vx, vy;
       if (T.fly) { var j = sp * 0.95; vx = ux * sp + Math.cos(p.age * 5.1 + p.ph) * j + Math.sin(p.age * 11 + p.ph) * j * 0.5; vy = uy * sp + Math.sin(p.age * 7.3 + p.ph * 2) * j; }
@@ -3220,7 +3401,7 @@ var GAME = window.GAME = (function () {
   /* a pest that touches a plant hurts it at once: instant hit + red flash + shake (continued feeding is a smaller extra drain) */
   function contact(p, pl) {
     if (peaceful || st !== 'play' || !pl.alive || dbg.legacy) return;
-    var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (level - 1)); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1;
+    var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (level - 1)); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1; waveHits++;
     pop(p.x + rnd(-8, 8), p.y - 18, '\u2212' + (Math.round(h * 10) / 10), '#ff5a4a', 13);
     if (!calm() && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
   }
@@ -3242,12 +3423,77 @@ var GAME = window.GAME = (function () {
     bannerEl.classList.remove('show'); void bannerEl.offsetWidth; bannerEl.classList.add('show');
   }
   function tip(k, txt) { if (seen('t:' + k)) return; markSeen('t:' + k); tipsQ.push(txt); if (tipT <= 0 && !tipEl.classList.contains('show')) nextTip(); }
-  function nextTip() { if (!isOpen || !tipsQ.length) return; tipEl.textContent = tipsQ.shift(); tipEl.classList.add('show'); tipT = 4.8; }
+  function nextTip() { if (!isOpen || !tipsQ.length || cardEl.classList.contains('show')) return; tipEl.textContent = tipsQ.shift(); tipEl.classList.add('show'); tipT = 4.8; }
+  /* ---- tools + power-ups ---- */
+  var ICO = {
+    tijeras: ['................', '.kk..........kk.', 'krrk........krrk', 'krrk........krrk', '.kkrk......krkk.', '...krk....krk...', '....krk..krk....', '.....kskksk.....', '......kssk......', '.....kskksk.....', '....ksk..ksk....', '...ksk....ksk...', '..ksk......ksk..', '..kk........kk..', '................', '................'],
+    neem: ['................', '.....kkkkk......', '.....kwwwkkkk...', '.....kkkkkgggk..', '......kwk.kkk...', '.....kkkkk......', '....kgggggk.....', '...kgggggggk....', '...kgGGGGGgk....', '...kgGyyyGgk....', '...kgGyyyGgk....', '...kgGGGGGgk....', '...kgggggggk....', '...kgggggggk....', '...kkkkkkkkk....', '................'],
+    trampas: ['................', '...kkkkkkkkkk...', '...kyyyyyyyyk...', '...kyykyyyyyk...', '...kyyyyykyyk...', '...kykyyyyyyk...', '...kyyyyyyyyk...', '...kyyykyykyk...', '...kyyyyyyyyk...', '...kkkkkkkkkk...', '.......kk.......', '.......kk.......', '.......kk.......', '.......kk.......', '......kkkk......', '................'],
+    regadera: ['................', '................', '..........kkk...', '.........kbbbk..', '.kk.....kbbbbbk.', 'kbbk...kbbbbbbbk', '.kbbk..kbBBBBBbk', '..kbbkkkbBBBBBbk', '...kbbbbbBBBBBbk', '....kbbbbbbbbbk.', '.....kkkkkkkkk..', '................', '..w...w.........', '.w...w..........', '................', '................'],
+    mariquitas: ['................', '......k..k......', '.......kk.......', '.....kkkkkk.....', '....krrkkrrk....', '...krrrkkrrrk...', '...krkrkkrkrk...', '...krrrkkrrrk...', '...krrrkkrrrk...', '...krkrkkrkrk...', '....krrkkrrk....', '.....kkkkkk.....', '....k......k....', '................', '................', '................'],
+    luz: ['................', '..kkkkkkkkkkkk..', '..kssssssssssk..', '..kkkkkkkkkkkk..', '..kyykyykyykyk..', '..kkkkkkkkkkkk..', '................', '...y...y...y....', '..y...y...y.....', '.y...y...y......', '................', '................', '................', '................', '................', '................'],
+    vent: ['................', '....kkkkkkkk....', '...kssssssssk...', '..kss.kkk..ssk..', '..ks.kbbbk..sk..', '..ks.kbbk...sk..', '..ks..kkkkk.sk..', '..ks...kbbk.sk..', '..ks..kbbbk.sk..', '..kss.kkk..ssk..', '...kssssssssk...', '....kkkkkkkk....', '......kssk......', '.....kkkkkk.....', '................', '................'],
+    estante: ['................', '................', '..kk..kk..kk....', '.kwwkkwwkkwwk...', '.kgwkkgwkkpwk...', '.kgwkkgwkkpwk...', '.kkkkkkkkkkkk...', 'kooooooooooooook', 'kddddddddddddddk', '.kk..........kk.', '.kk..........kk.', '................', '................', '................', '................', '................'],
+    boveda: ['................', '.....kkkkkk.....', '....kssssssk....', '....kkkkkkkk....', '....kwwwwwwk....', '....kwbbbbwk....', '....kwbwwbwk....', '....kwbbbbwk....', '....kwwwwwwk....', '....kkkkkkkk....', '................', '................', '................', '................', '................', '................'],
+    maceta: ['................', '.....g...g......', '......g.g.......', '.......g........', '..kkkkkkkkkkkk..', '..koooooooooook.', '...kddddddddk...', '...kooooooook...', '....kddddddk....', '....kooooook....', '.....kkkkkk.....', '................', '................', '................', '................', '................']
+  };
+  var IPAL = { k: '#1b1530', r: '#e8483b', s: '#d9dde6', w: '#ffffff', g: '#5bbf3a', G: '#2f7d22', y: '#f2d33b', b: '#49a7ff', B: '#2a6fc0', o: '#d9733a', d: '#9b4a22', p: '#b565e6' };
+  function toolIcon(t) { var k = 'ico:' + t; if (cache[k]) return cache[k]; return (cache[k] = rowsCanvas(ICO[t] || ICO.tijeras, IPAL).toDataURL()); }
+  function icoC(t) { return rowsCanvas(ICO[t], IPAL, 'icoC:' + t); }
+  function renderTray() {
+    if (!trayEl) return;
+    var on = isOpen && (st === 'play' || st === 'intro'), keys = Object.keys(TOOLS).filter(function (t) { return inv[t] > 0; });
+    var sig = coins + '|' + on + '|' + armed + '|' + keys.map(function (t) { return t + inv[t]; }).join(',') + '|' + st;
+    if (sig === trayCache) return; trayCache = sig;
+    trayEl.classList.toggle('dim', !on); trayEl.classList.toggle('show', isOpen && st !== 'start');
+    trayEl.innerHTML = '<span class="gm-cn" aria-label="' + coins + ' monedas"><span class="gm-coin" aria-hidden="true"></span>' + coins + '</span>' +
+      (keys.length ? keys.map(function (t) { return '<button type="button" class="gm-tool' + (armed === t ? ' on' : '') + '" data-g="tool" data-t="' + t + '" aria-label="' + TOOLS[t].n + ' (' + inv[t] + ')"' + (on ? '' : ' disabled') + '><img alt="" src="' + toolIcon(t) + '"><b>' + inv[t] + '</b></button>'; }).join('')
+        : '<span class="gm-tnone">Sin herramientas \u00b7 c\u00f3mpralas en el Club</span>');
+  }
+  function consume(t) { inv[t]--; if (inv[t] <= 0) delete inv[t]; saveProgress(); renderTray(); }
+  function useTool(t) {
+    if (!(inv[t] > 0) || paused || !(st === 'play' || st === 'intro')) return false;
+    if (t === 'neem' || t === 'regadera') {
+      armed = armed === t ? null : t; renderTray();
+      kick(); return true;
+    }
+    consume(t);
+    if (t === 'tijeras') { var n = 0; plants.forEach(function (p) { if (!p.alive) return; p.leaves.slice().forEach(function (l) { trim([p, l, leafPos(p, l)]); n++; }); }); pop(W / 2, L.top + 120, n ? 'Tijeras: ' + n + ' hojas podadas' : 'Tijeras: nada que podar', '#ffffff', 14); }
+    if (t === 'trampas') { fx.trap = 20; fx.tt = 0; pop(W / 2, L.top + 120, 'Trampas adhesivas: 20 s', '#f2d33b', 14); }
+    if (t === 'mariquitas') { fx.lady = 15; fx.lt = 0.3; pop(W / 2, L.top + 120, '\u00a1Mariquitas! 15 s', '#ff5a4a', 14); }
+    kick(); return true;
+  }
+  function applyArmed(x, y) {
+    var t = armed; armed = null;
+    if (t === 'neem') {
+      var hit = pests.filter(function (p) { return Math.hypot(p.x - x, p.y - y) < 95; });
+      hit.forEach(function (p) { squish(p, true); });
+      for (var i = 0; i < (calm() ? 8 : 26); i++) { var a = rnd(0, 6.28), v = rnd(30, 160); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, t: 0, life: rnd(0.4, 0.8), c: i % 2 ? 'rgba(196,240,46,.8)' : 'rgba(255,255,255,.7)', z: rnd(5, 10), puff: 1 }); }
+      parts.push({ x: x, y: y, vx: 0, vy: 0, t: 0, life: 0.45, ring: 1, c: '#c4f02e', z: 8, R: 95 });
+      pop(x, y - 30, 'Neem: ' + hit.length + ' bichos', '#c4f02e', 14);
+    } else if (t === 'regadera') {
+      var a2 = alivePlants(); if (!a2.length) { renderTray(); return; }
+      a2.sort(function (p, q) { return Math.abs(p.x - x) - Math.abs(q.x - x); }); var pl = a2[0];
+      pl.autoW = true; if (pl.water < 22) pl.water = 42; pop(pl.x, ptop(pl) - 8, 'Riego autom\u00e1tico: toda la oleada', '#49a7ff', 13);
+    }
+    consume(t);
+  }
+  function trapPos(i) { return [i ? W - 26 : 26, L.top + (L.floor - L.top) * 0.42]; }
+  function toolFx(dt) {
+    if (fx.trap > 0) {
+      fx.trap = Math.max(0, fx.trap - dt); fx.tt -= dt;
+      if (fx.tt <= 0) { var g = pests.filter(function (p) { return p.type === 'gnat'; }); if (g.length) { var p = g[0], tp = trapPos(p.x > W / 2 ? 1 : 0); gone(p); kills++; levelKills++; waveKills++; fx.caught++; score += 6; pop(tp[0] + (tp[0] < W / 2 ? 40 : -40), tp[1] - 30, '\u00a1Atrapado! +6', '#f2d33b', 12); for (var i = 0; i < 5; i++) parts.push({ x: p.x, y: p.y, vx: (tp[0] - p.x) * 2, vy: (tp[1] - p.y) * 2, g: 0, t: 0, life: 0.4, c: '#bff4ff', z: 2 }); } fx.tt = 0.4; }
+    }
+    if (fx.lady > 0) {
+      fx.lady = Math.max(0, fx.lady - dt); fx.lt -= dt;
+      if (fx.lt <= 0) { var a = pests.filter(function (p) { return p.type === 'aphid' || p.type === 'mite'; }); a.sort(function (p, q) { return (q.att ? 1 : 0) - (p.att ? 1 : 0); }); if (a.length) { var e = a[0]; squish(e, true); pop(e.x, e.y - 24, '\u00a1\u00d1am!', '#ff5a4a', 12); } fx.lt = 0.5; }
+    }
+  }
   /* ---- input ---- */
   function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function onDown(e) { var q = pt(e); handleTap(q[0], q[1]); }
   function watering() { return st === 'intro' || st === 'play' || st === 'clear'; }
-  function waterHit(x, y) { for (var i = 0; i < plants.length; i++) { var p = plants[i]; if (p.alive && !p.harvested && Math.abs(x - p.x) <= 38 && y >= p.base + 2 && y <= p.base + 44) return p; } return null; }
+  function waterHit(x, y) { for (var i = 0; i < plants.length; i++) { var p = plants[i]; if (p.alive && !p.harvested && Math.abs(x - p.x) <= 30 && y >= p.base + 2 && y <= p.base + 52) return p; } return null; }
   function water(p) {
     var w = p.water, msg, col, n = calm() ? 6 : 16; p.canT = 0.9;
     if (w >= 90) { p.hp = Math.max(1, p.hp - 8); p.droopT = 1.6; score = Math.max(0, score - 10); addLeaf(p, 'agua_alta'); msg = '\u00a1Demasiada agua! \u221210'; col = '#9fb3c8'; }
@@ -3264,6 +3510,7 @@ var GAME = window.GAME = (function () {
   }
   function handleTap(x, y) {
     if (!isOpen || paused || !live()) return;
+    if (armed && (st === 'play' || st === 'intro') && y < L.shelfTop) { applyArmed(x, y); return; }
     if (y >= L.shelfTop) { var j = jarAt(x, y); if (j) { burp(j); return; } }
     if (watering() && !pests.some(function (p) { return Math.hypot(p.x - x, p.y - y) < 20; })) {
       var lh = leafHit(x, y); if (lh) { trim(lh); return; }
@@ -3288,16 +3535,17 @@ var GAME = window.GAME = (function () {
   function cut(p) {
     p.harvested = true; p.cutT = 0;
     if (!newJar) {
-      if (jars.length >= MAXJ) bankJar(jars[0]);
+      if (jars.length >= maxJ()) { var oj = jars.filter(sellable)[0]; if (oj) quickSell(oj); else bankJar(jars[0]); }
       newJar = mkJar({ hum: 30, q: 0, nugs: 0, grams: 0, purple: p.strain === 'C' }); newJar.qs = 0; newJar.qn = 0; newJar.bob = 0.4; jars.push(newJar); placeJars();
     }
     var n = Math.round(3 + 9 * p.hp / 100), j = newJar, pur = p.strain === 'C'; if (pur) j.purple = true;
-    j.qs += (45 + 0.55 * p.hp + (pur ? 4 : 0)) * n; j.qn += n; j.q = Math.round(j.qs / j.qn);
-    for (var i = 0; i < n; i++) nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), jar: j, t: 0, delay: 0.25 + i * 0.07, g: rnd(2.6, 4.2) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1), r: rnd(-1, 1) });
+    j.qs += Math.min(100, 45 + 0.55 * p.hp + (pur ? 4 : 0) + UL('luz')) * n; j.qn += n; j.q = Math.round(j.qs / j.qn);
+    for (var i = 0; i < n; i++) nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), jar: j, t: 0, delay: 0.25 + i * 0.07, g: rnd(2.6, 4.2) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1) * (1 + 0.08 * UL('luz')), r: rnd(-1, 1) });
     phaseT = 0.9;
     for (var k = 0; k < 10; k++) parts.push({ x: p.x + rnd(-0.2, 0.2) * FM(p).w * p.k, y: pty(p) - 0.2 * ht(p), vx: rnd(-90, 90), vy: rnd(-90, 10), g: 260, t: 0, life: 0.6, c: k % 2 ? '#5bbf3a' : '#a6e36b', z: 3 });
     pop(p.x, ptop(p) - 4, '\u00a1Corte! ' + n + ' cogollos', '#fff3a0', 15);
   }
+  function quickSell(j) { var c = Math.max(1, Math.floor(price(j) / 2)); coins += c; pop(j.x, L.shelfTop - 6, 'Estante lleno: venta r\u00e1pida +' + c, '#fff3a0', 12); jars.splice(jars.indexOf(j), 1); placeJars(); }
   function bankJar(j) {
     var pts = Math.round(j.grams * j.q / 10); score += pts;
     pop(j.x, L.shelfTop - 6, 'Frasco curado +' + pts, '#c4f02e', 13);
@@ -3310,16 +3558,16 @@ var GAME = window.GAME = (function () {
     if (h < 50) { score = Math.max(0, score - 10); msg = 'Muy pronto \u221210'; col = '#9fb3c8'; j.bob = 0.2; }
     else {
       if (h < 70) { score += 10; msg = 'Bien +10'; col = '#f2d33b'; }
-      else if (h < 90) { score += 40; j.q = Math.min(100, j.q + 2); msg = '\u00a1Justo! +40'; col = '#c4f02e'; }
-      else { j.q = Math.max(0, j.q - 3); msg = 'Tarde: calidad \u2212'; col = '#e8483b'; }
+      else if (h < 90) { score += 40; j.q = Math.min(100, j.q + 2); j.good = true; msg = '\u00a1Justo! +40'; col = '#c4f02e'; }
+      else { j.q = Math.max(0, j.q - 3); j.bad = true; msg = 'Tarde: calidad \u2212'; col = '#e8483b'; }
       j.hum = 22; j.lidT = 0.5; j.moldT = 0;
       if (!calm()) for (var i = 0; i < 10; i++) parts.push({ x: j.x + rnd(-8, 8), y: L.plank - 56, vx: rnd(-25, 25), vy: rnd(-90, -40), g: -10, t: 0, life: rnd(0.6, 1), c: h >= 90 ? 'rgba(200,210,170,.8)' : 'rgba(255,255,255,.85)', z: rnd(4, 8), puff: 1 });
     }
     pop(j.x, L.plank - 74, msg, col, 13);
   }
-  function squish(p) {
-    gone(p); kills++; levelKills++;
-    if (gt - comboT < 0.9) combo = Math.min(5, combo + 1); else combo = 1; comboT = gt;
+  function squish(p, tool) {
+    gone(p); kills++; levelKills++; waveKills++;
+    if (tool) combo = 1; else if (gt - comboT < 0.9) combo = Math.min(5, combo + 1); else combo = 1; if (!tool) comboT = gt;
     var T = TYPES[p.type], pts = T.pts * combo; score += pts;
     pop(p.x, p.y - 14, '+' + pts + (combo > 1 ? ' x' + combo : ''), combo > 1 ? '#fff3a0' : '#ffffff', combo > 1 ? 15 : 13);
     var n = calm() ? 4 : 10;
@@ -3336,7 +3584,7 @@ var GAME = window.GAME = (function () {
     if (theme === 'tent') { ctx.globalAlpha = 0.05 + 0.03 * Math.sin(gt * 2); ctx.fillStyle = '#ffd9f0'; ctx.fillRect(0, L.top, W, L.shelfTop - L.top); ctx.globalAlpha = 1; }
     var order = plants.slice().sort(function (a, b) { return a.base - b.base; });
     order.forEach(drawPlant);
-    if (watering()) plants.forEach(function (p) { if (p.alive && !p.harvested) { drawWater(p); } });
+    if (watering() || st === 'break') plants.forEach(function (p) { if (p.alive && !p.harvested) { drawWater(p); } });
     plants.forEach(function (p) { if (p.canT > 0 && p.alive) drawCan(p); });
     pests.forEach(function (p) {
       var c = sprC(TYPES[p.type].spr, p.f), z = 16 * p.s;
@@ -3345,6 +3593,7 @@ var GAME = window.GAME = (function () {
       else ctx.drawImage(c, p.x - z / 2, p.y - z / 2, z, z);
       ctx.globalAlpha = 1;
     });
+    drawFx();
     drawJars();
     nugs.forEach(function (n) {
       if (n.delay > 0) return; var t = n.t, x1 = n.jar.x, y1 = L.plank - 24;
@@ -3353,7 +3602,7 @@ var GAME = window.GAME = (function () {
     });
     parts.forEach(function (q) {
       var k = 1 - q.t / q.life;
-      if (q.ring) { ctx.strokeStyle = q.c; ctx.globalAlpha = k; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 6 + (1 - k) * 22, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; }
+      if (q.ring) { ctx.strokeStyle = q.c; ctx.globalAlpha = k; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, q.R ? q.R * (0.3 + 0.7 * (1 - k)) : 6 + (1 - k) * 22, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; return; }
       ctx.globalAlpha = q.puff ? k * 0.8 : Math.min(1, k * 1.5); ctx.fillStyle = q.c;
       var z = q.puff ? q.z * (1 + (1 - k)) : q.z; ctx.fillRect(Math.round(q.x - z / 2), Math.round(q.y - z / 2), Math.round(z), Math.round(z)); ctx.globalAlpha = 1;
     });
@@ -3416,6 +3665,24 @@ var GAME = window.GAME = (function () {
     ctx.drawImage(img, -(Lf.w + 2) * kl / 2, -(Lf.h + 2) * kl * 0.92, (Lf.w + 2) * kl, (Lf.h + 2) * kl); ctx.restore(); ctx.globalAlpha = 1;
     if (!l.seen) { l.seen = true; }
   }
+  function drawFx() {
+    if (fx.trap > 0) [0, 1].forEach(function (i) {
+      var q = trapPos(i), z = 40, a = fx.trap < 2 ? 0.5 + 0.5 * Math.sin(gt * 14) : 1; ctx.globalAlpha = a;
+      ctx.fillStyle = '#1b1530'; ctx.fillRect(q[0] - 1, q[1] - z / 2 - 14, 2, 14); ctx.drawImage(icoC('trampas'), q[0] - z / 2, q[1] - z / 2, z, z);
+      for (var k = 0; k < Math.min(8, Math.ceil(fx.caught / 2)); k++) { ctx.fillStyle = '#1b1530'; ctx.fillRect(q[0] - 10 + (k * 7) % 20, q[1] - 8 + Math.floor(k / 3) * 6, 3, 3); }
+      ctx.globalAlpha = 1;
+    });
+    if (fx.lady > 0) plants.forEach(function (p, i) {
+      if (!p.alive || p.harvested) return;
+      for (var k = 0; k < 2; k++) { var an = gt * (1.6 + k * 0.4) + i * 2 + k * 3.1, r = potD(p) * 0.6, x = p.x + Math.cos(an) * r, y = p.base - ht(p) * 0.45 + Math.sin(an) * ht(p) * 0.3;
+        ctx.drawImage(icoC('mariquitas'), x - 11, y - 11, 22, 22); }
+    });
+    if (armed) {
+      var t = armed === 'neem' ? 'TOCA D\u00d3NDE ROCIAR' : 'TOCA LA PLANTA A REGAR';
+      ctx.font = '800 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.65 + 0.35 * Math.sin(gt * 6);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,8,20,.85)'; ctx.strokeText(t, W / 2, L.top + 62); ctx.fillStyle = armed === 'neem' ? '#c4f02e' : '#49a7ff'; ctx.fillText(t, W / 2, L.top + 62); ctx.globalAlpha = 1;
+    }
+  }
   function drawCan(p) {
     var t = 1 - p.canT / 0.9, tilt = -0.15 - Math.min(1, t * 4) * 0.55, s = Math.max(2, Math.round(potD(p) / 28)), cx = p.x + 0.7 * potD(p) + 6, cy = pty(p) - 72;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt); ctx.globalAlpha = Math.min(1, p.canT / 0.2);
@@ -3425,22 +3692,31 @@ var GAME = window.GAME = (function () {
     ctx.fillStyle = '#3f6fa8'; ctx.fillRect(5 * s, -3 * s, 2 * s, s); ctx.fillRect(6 * s, -3 * s, s, 5 * s); ctx.fillRect(5 * s, 1 * s, 2 * s, s);
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  /* The droplet IS the water meter: its fill level is the water. Green + pulse = light pot (water now), blue = fine, bright full blue = full (tapping overwaters), red / empty = dry. */
+  function wzone(w) { return w <= 0 ? 'seca' : w < 15 ? 'poca' : w < 45 ? 'verde' : w < 90 ? 'azul' : 'llena'; }
+  var DZC = { seca: ['#3a1418', '#ff5a4a'], poca: ['#e8483b', '#ff9a8a'], verde: ['#5bbf3a', '#c4f02e'], azul: ['#2a6fc0', '#49a7ff'], llena: ['#49a7ff', '#bff4ff'] };
+  function dropC(z, lvl) {
+    var key = 'dr:' + z + lvl; if (cache[key]) return cache[key];
+    var c = document.createElement('canvas'); c.width = 16; c.height = 16; var x = c.getContext('2d'), cl = DZC[z], top = 2, bot = 13, fy = bot + 1 - Math.round(lvl * (bot + 1 - top) / 12);
+    for (var y = 0; y < 16; y++) for (var i = 0; i < 16; i++) {
+      var ch = DROP[y].charAt(i); if (ch === '.') continue;
+      if (ch === 'k') x.fillStyle = z === 'verde' ? '#0f2a08' : z === 'seca' || z === 'poca' ? '#3a0a0a' : '#000';
+      else if (y >= fy) x.fillStyle = ch === 'c' ? cl[1] : ch === 'U' ? (z === 'llena' ? '#2a6fc0' : 'rgba(0,0,0,.28)') : cl[0];
+      else x.fillStyle = 'rgba(20,18,32,.82)';
+      x.fillRect(i, y, 1, 1);
+      if (ch !== 'k' && y >= fy && ch === 'U') { x.fillStyle = cl[0]; x.fillRect(i, y, 1, 1); x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(i, y, 1, 1); }
+    }
+    if (fy <= bot && fy > top) { x.fillStyle = 'rgba(255,255,255,.55)'; for (var j = 0; j < 16; j++) if ('cuU'.indexOf(DROP[fy].charAt(j)) >= 0) { x.fillRect(j, fy, 1, 1); } }
+    return (cache[key] = c);
+  }
   function drawWater(p) {
-    var x = p.x, y = p.base + 8, w = p.water, zone = w <= 0 ? 0 : w < 15 ? 0 : w < 45 ? 1 : w < 90 ? 2 : 3, pulse = 0.5 + 0.5 * Math.sin(gt * 8);
-    var dry = w <= 0, hot = zone === 1;
-    ctx.fillStyle = 'rgba(10,8,20,.72)'; ctx.fillRect(x - 36, y - 3, 72, 34);
-    if (hot) { ctx.globalAlpha = 0.18 + 0.22 * pulse; ctx.fillStyle = '#c4f02e'; ctx.fillRect(x - 36, y - 3, 72, 34); ctx.globalAlpha = 1; }
-    if (dry || w < 15) { ctx.globalAlpha = 0.18 + 0.25 * pulse; ctx.fillStyle = '#e8483b'; ctx.fillRect(x - 36, y - 3, 72, 34); ctx.globalAlpha = 1; }
-    ctx.strokeStyle = zone === 1 ? '#c4f02e' : (dry || w < 15) ? '#e8483b' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.strokeRect(x - 35, y - 2, 70, 32);
-    ctx.globalAlpha = dry ? 0.4 + 0.6 * pulse : 1; ctx.drawImage(rowsCanvas(DROP, null, 'drop'), x - 34, y - 1, 22, 22); ctx.globalAlpha = 1;
-    var mx = x - 10, mw = 42, my = y + 4;
-    ctx.fillStyle = '#000'; ctx.fillRect(mx - 1, my - 1, mw + 2, 10);
-    [[0, 15, '#8f2a2a'], [15, 45, '#3f8f2a'], [45, 90, '#2a5d8f'], [90, 100, '#6a6fa8']].forEach(function (zn) { ctx.fillStyle = zn[2]; ctx.fillRect(mx + mw * zn[0] / 100, my, Math.ceil(mw * (zn[1] - zn[0]) / 100), 8); });
-    ctx.fillStyle = ['#ff5a4a', '#c4f02e', '#49a7ff', '#bfc6ff'][zone]; ctx.fillRect(mx, my + 2, Math.round(mw * w / 100), 4);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(mx + mw * w / 100) - 1, my - 2, 2, 12);
-    ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillStyle = dry ? '#ff7a6a' : hot ? '#c4f02e' : w < 15 ? '#ff7a6a' : w >= 90 ? '#bfc6ff' : 'rgba(241,245,234,.75)';
-    ctx.fillText(dry ? '\u00a1SED!' : hot ? '\u00a1REGAR!' : w < 15 ? '\u00a1POCA!' : w >= 90 ? 'LLENO' : 'AGUA ' + Math.round(w), x + 6, y + 18);
+    var w = p.water, z = wzone(w), pulse = 0.5 + 0.5 * Math.sin(gt * 8), S = 50, x = p.x - S / 2, y = p.base + 4;
+    var lvl = Math.round(clamp(w, 0, 100) / 100 * 12);
+    if (z === 'verde') { var g = 1 + 0.12 * pulse; ctx.globalAlpha = 0.25 + 0.3 * pulse; ctx.fillStyle = '#c4f02e'; ctx.beginPath(); ctx.arc(p.x, y + S * 0.6, S * 0.42 * g, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (z === 'seca' || z === 'poca') { ctx.globalAlpha = 0.2 + 0.3 * pulse; ctx.fillStyle = '#e8483b'; ctx.beginPath(); ctx.arc(p.x, y + S * 0.6, S * 0.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    var sc = z === 'verde' ? 1 + 0.08 * pulse : 1, SS = S * sc;
+    ctx.globalAlpha = z === 'seca' ? 0.55 + 0.45 * pulse : 1; ctx.drawImage(dropC(z, lvl), p.x - SS / 2, y + (S - SS) / 2, SS, SS); ctx.globalAlpha = 1;
+    if (p.autoW) { ctx.fillStyle = '#49a7ff'; ctx.font = '800 10px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('AUTO', p.x, y + S - 2); }
   }
   function drawNug(x, y, u, pur) {
     ctx.fillStyle = pur ? '#5a2a8a' : '#2f7d22'; ctx.fillRect(Math.round(x - u), Math.round(y - u), 2 * u, 2 * u);
@@ -3471,13 +3747,17 @@ var GAME = window.GAME = (function () {
       ctx.fillStyle = ['#49a7ff', '#f2d33b', '#c4f02e', '#ff5a4a'][zone]; ctx.fillRect(mx, my + 1, Math.round(mw * j.hum / 100), 4);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(mx + mw * j.hum / 100) - 1, my - 2, 2, 10);
       ctx.font = '700 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(241,245,234,.85)';
-      ctx.fillText('cal. ' + Math.round(j.q) + '% \u00b7 ' + (Math.round(j.grams) || 0) + 'g', cx, my + 11);
+      ctx.fillText(Math.round(j.q) + '% \u00b7 ' + (Math.round(j.grams) || 0) + 'g', cx, my + 11);
+      if (j !== newJar || st !== 'harvest') { /* curing badge on the jar: 'n/2' while locked, check + price when it can be sold */
+        var ok = sellable(j), bt = ok ? '\u2713' + price(j) : (j.cw || 0) + '/' + CURE; ctx.font = '800 9px ui-monospace,Menlo,monospace'; var bw2 = Math.ceil(ctx.measureText(bt).width) + 6, bx = cx + 7 * u - bw2 + 4, byy = y0 + 1;
+        ctx.fillStyle = '#000'; ctx.fillRect(bx - 1, byy - 1, bw2 + 2, 13); ctx.fillStyle = ok ? '#f2d33b' : '#3b3946'; ctx.fillRect(bx, byy, bw2, 11); ctx.fillStyle = ok ? '#1b1530' : '#d8dde6'; ctx.textBaseline = 'middle'; ctx.fillText(bt, bx + bw2 / 2, byy + 6); ctx.textBaseline = 'top'; }
       if (zone === 2 && j !== newJar) { ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.fillStyle = '#c4f02e'; ctx.textBaseline = 'middle'; ctx.fillText('\u00a1BURP!', cx, y0 - 9 * u - Math.abs(Math.sin(gt * 5)) * 4); }
       if (zone === 3 && j !== newJar) { ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.fillStyle = '#ff5a4a'; ctx.textBaseline = 'middle'; ctx.fillText(j.hum >= 100 ? 'MOHO' : '\u00a1YA!', cx, y0 - 9 * u); }
     });
     if (!jars.length && level === 1 && st !== 'start') { ctx.font = '700 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(241,245,234,.45)'; ctx.fillText('Estanter\u00eda de curado: aqu\u00ed van tus frascos', W / 2, L.plank - 22); }
   }
   function hud() {
+    renderTray();
     var s = level + '|' + wave + '/' + waves + '|' + score;
     if (s === hudCache) return; hudCache = s;
     hudEl.querySelector('[data-h=l]').textContent = level; hudEl.querySelector('[data-h=w]').textContent = (st === 'start' ? 0 : wave) + '/' + waves; hudEl.querySelector('[data-h=s]').textContent = score;
@@ -3497,29 +3777,37 @@ var GAME = window.GAME = (function () {
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme,
-        plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wx: p.x, wy: p.base + 22, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
+      return { ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+        plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
-        jars: jars.map(function (j) { return { purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
+        jars: jars.map(function (j) { return { id: j.id, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
     },
     debug: {
       speed: function (v) { ts = v; }, peaceful: function (v) { peaceful = !!v; },
       spawn: function (t, n) { for (var i = 0; i < (n || 1); i++) spawn(t); kick(); },
       clearWave: function () { pests = []; spawned = quota; },
-      toHarvest: function () { pests = []; wave = waves; quota = 0; spawned = 0; st = 'play'; kick(); },
+      toHarvest: function () { pests = []; wave = waves; quota = 0; spawned = 0; st = 'play'; dbg.autoOnce = true; kick(); },
+      cont: function () { contWave(); }, clearLeaves: function () { plants.forEach(function (p) { p.leaves = []; }); }, setWave: function (n) { wave = n; }, autoCont: function (v) { dbg.autoCont = !!v; }, diff: function (k) { setDiff(k); },
+      tuningFor: function (k, w, l) { var od = diff, ow = wave, ol = level; diff = k; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap(), hit: DMG() }; diff = od; wave = ow; level = ol; cfg(); return r; },
+      coins: function (n) { coins = n; renderTray(); }, give: function (t, n) { inv[t] = n; if (!n) delete inv[t]; renderTray(); }, setUp: function (k, n) { up[k] = n; placeJars(); },
+      useTool: function (t) { return useTool(t); }, sell: function (i) { return jars[i] ? sellJar(jars[i].id) : false; }, buy: function (t) { return buyTool(t); }, buyUp: function (k) { return buyUp(k); }, club: function (t) { openClub(st === 'summary' ? 'summary' : 'break'); if (t) { clubTab = t; showClub(); } },
+      addJar: function (o) { var j = mkJar(o || {}); jars.push(j); placeJars(); return j.id; }, jarCw: function (i, n) { if (jars[i]) jars[i].cw = n; },
+      eff: function () { return { drain: plants[0] ? drain(plants[0]) : 0, jarRate: jarRate({ age: 0 }), maxJ: maxJ(), gnatSpeed: TYPES.gnat.speed * (1 - 0.12 * UL('vent')), mildew: 1 - 0.15 * UL('vent'), grams: 1 + 0.08 * UL('luz') }; },
+      prices: function () { var t = {}, u = {}; Object.keys(TOOLS).forEach(function (k) { t[k] = TOOLS[k].p; }); Object.keys(UPS).forEach(function (k) { u[k] = UPS[k].c; }); return { tools: t, ups: u }; },
+      priceOf: function (o) { return price({ grams: o.grams, q: o.q, purple: !!o.purple }); },
       setHum: function (i, v) { if (jars[i]) jars[i].hum = v; },
       hurt: function (i, hp) { if (plants[i]) plants[i].hp = hp; },
       setWater: function (i, v) { if (plants[i]) plants[i].water = v; },
       waterRate: function (i) { return plants[i] ? drain(plants[i]) : 0; },
       manual: function (v) { dbg.manual = !!v; if (!v) kick(); else stop(); }, quiet: function (v) { dbg.quiet = !!v; }, legacy: function (v) { dbg.legacy = !!v; },
-      advance: function (sec, dt) { dt = dt || 0.04; for (var t = 0; t < sec && isOpen && st !== 'over' && st !== 'summary'; t += dt) update(dt); render(); },
+      advance: function (sec, dt) { dt = dt || 0.04; for (var t = 0; t < sec && isOpen && st !== 'over' && st !== 'summary'; t += dt) update(dt); render(); renderTray(); },
       dmg: function (v) { dbg.dmg = v; },
       clearPests: function () { pests = []; }, pestAt: function (t, x, y, i) { return !!addPest(t, x, y, plants[i || 0]); },
       setGrow: function (g) { plants.forEach(function (p) { p.fr = frameAt(g); p.prev = p.fr; p.fadeT = 0; p.stage = stageOf(p.fr); }); render(); },
       strains: function (a) { dbg.strains = a; }, feed: function (v) { dbg.feed = v; }, addLeaf: function (i, c) { return !!addLeaf(plants[i], c); }, setPhBad: function (i, v) { if (plants[i]) plants[i].phBad = !!v; },
       pestAtPlant: function (t, i) { var pl = plants[i || 0], q = plantPt(pl, 0); return !!addPest(t, q[0], q[1], pl, 0); },
       goLevel: function (n) { score = 0; jars = []; startLevel(n); },
-      tapAt: function (x, y) { handleTap(x, y); }, render: function () { render(); },
+      tapAt: function (x, y) { handleTap(x, y); }, tapTool: function (t) { var b = trayEl.querySelector('[data-t=' + t + ']'); if (b) b.click(); return !!b; }, render: function () { render(); },
       tuning: function (w, l) { var ow = wave, ol = level; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap() }; wave = ow; level = ol; return r; },
       rate: function (i) { return jars[i] ? jarRate(jars[i]) : 0; }
     }
