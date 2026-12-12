@@ -3374,6 +3374,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   /* ---- update ---- */
   function update(dt) {
     gt += dt;
+    if (st === 'harvest' && man && !paused) manTick(dt);
     if (st === 'comic') comicTick(dt); else if (st === 'germ') germTick(dt);
     if (st === 'intro') { phaseT -= dt; if (phaseT <= 0) startWave(); }
     else if (st === 'play' && !dbg.quiet) {
@@ -4015,6 +4016,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!jars.length && level === 1 && st !== 'start') { ctx.font = '700 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(241,245,234,.45)'; ctx.fillText('Curado: aquí van tus frascos', W / 2, L.plank - 22); }
   }
   function hud() {
+    if (st === 'harvest' && man) drawMan();
     renderTray();
     var tl = st === 'play' ? Math.max(0, Math.ceil((waveDur() - waveT) / tmul)) + 's' : '–';
     var s = level + '|' + wave + '/' + waves + '|' + score + '|' + tl;
@@ -4324,6 +4326,159 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     for (i = 0; i < 9; i++) { var ins = i >= 6 ? 1 : 0; R('#8a93a6', bx + ins, by + 1 + i, 9 - 2 * ins, 1); R('#5b6378', bx + 6 - ins, by + 1 + i, 2, 1); }
     R('#c9d0de', bx, by, 9, 1); R('#2a6fc0', bx + 1, by + 1, 7, 1); R('#0f2216', bx - 1, by + 10, 11, 1);
   }
+
+  /* ---- manicura en primer plano (reemplaza "Corte y poda") ---- */
+  var man = null;
+  function startHarvest() {
+    plants.forEach(function (p) { p.leaves = []; }); hv = { n: 0, g: 0, qs: 0, pn: 0, strain: '' }; fitRooms(); st = 'harvest';
+    var fans = [], n = 7;
+    for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + i * Math.PI * 2 / n + rnd(-0.12, 0.12); fans.push({ a: a, len: rnd(0.92, 1.08), cut: false }); }
+    var sug = []; for (var j = 0; j < 6; j++) sug.push({ a: -Math.PI / 2 + (j + 0.5) * Math.PI * 2 / 6 + rnd(-0.15, 0.15), s: rnd(0.85, 1.1) });
+    man = { fans: fans, sug: sug, down: false, lifts: 0, nicks: 0, cutN: 0, cool: 0, flash: 0, warn: 0, trail: [], fx: null, cel: 0, done: false, px: 0, py: 0, t: 0, stroke: false, qb: 0, gm: 1, perfect: false };
+    banner('', '');
+    if (level === 1) { layout(); }
+    if (tipEl) tipEl.classList.remove('show'); tipsQ.length = 0;
+    tip('harvest', 'Manicura: sin soltar el dedo, rodeá el cogollo cortando los tallos de las hojas grandes. Evitá el cogollo y las hojitas de azúcar.');
+  }
+  function manGeo() {
+    var bw = Math.ceil(W / U), bh = Math.ceil(H / U);
+    var cx = Math.round(bw / 2), cy = Math.round(bh * 0.47), R = Math.max(16, Math.min(24, Math.round(bw * 0.17)));
+    return { bw: bw, bh: bh, cx: cx, cy: cy, R: R, rx: R * 0.82, ry: R * 1.25 };
+  }
+  function manStem(G, f) { var c = Math.cos(f.a), s = Math.sin(f.a) * 1.15; return { x0: G.cx + c * G.R * 0.55, y0: G.cy + s * G.R * 0.55, xm: G.cx + c * G.R * 1.55, ym: G.cy + s * G.R * 1.55, x1: G.cx + c * G.R * 2.35 * f.len, y1: G.cy + s * G.R * 2.35 * f.len }; }
+  function manSegDist(ax, ay, bx, by, cx, cy, dx, dy) {
+    function cr(px, py, qx, qy, rx, ry) { return (qx - px) * (ry - py) - (qy - py) * (rx - px); }
+    var d1 = cr(cx, cy, dx, dy, ax, ay), d2 = cr(cx, cy, dx, dy, bx, by), d3 = cr(ax, ay, bx, by, cx, cy), d4 = cr(ax, ay, bx, by, dx, dy);
+    if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) return 0;
+    function pd(px, py, x0, y0, x1, y1) { var vx = x1 - x0, vy = y1 - y0, l = vx * vx + vy * vy, t = l ? Math.max(0, Math.min(1, ((px - x0) * vx + (py - y0) * vy) / l)) : 0; return Math.hypot(px - x0 - vx * t, py - y0 - vy * t); }
+    return Math.min(pd(ax, ay, cx, cy, dx, dy), pd(bx, by, cx, cy, dx, dy), pd(cx, cy, ax, ay, bx, by), pd(dx, dy, ax, ay, bx, by));
+  }
+  function manSnip() {
+    try { playSfx('menu'); } catch (e) {}
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      var ac = man.ac || (man.ac = new A()), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = 'square'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.06);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.08);
+    } catch (e) {}
+  }
+  function manNick(x, y) {
+    var m = man; if (m.cool > 0) return; m.cool = 0.35; m.nicks++; m.flash = 0.25;
+    pop(x * U, y * U - 10, '¡Corte al cogollo! −calidad', '#ff6b6b', 12);
+  }
+  function manMove(x0, y0, x1, y1) {
+    var m = man; if (!m || m.done) return; var G = manGeo();
+    var steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5));
+    for (var k = 1; k <= steps; k++) {
+      var ax = x0 + (x1 - x0) * (k - 1) / steps, ay = y0 + (y1 - y0) * (k - 1) / steps, bx = x0 + (x1 - x0) * k / steps, by = y0 + (y1 - y0) * k / steps;
+      m.fans.forEach(function (f) {
+        if (f.cut) return; var s = manStem(G, f);
+        if (manSegDist(ax, ay, bx, by, s.x0, s.y0, s.x1, s.y1) < 1.6) {
+          f.cut = true; m.cutN++; manSnip();
+          m.trail.length = 0;
+          var lx = s.x1, ly = s.y1;
+          m.fall = m.fall || []; m.fall.push({ x: (s.xm + s.x1) / 2, y: (s.ym + s.y1) / 2, a: f.a, r: 0, vx: Math.cos(f.a) * 14 + rnd(-6, 6), vy: -10 + rnd(-6, 0), vr: rnd(-5, 5), t: 0 });
+          for (var q = 0; q < 4; q++) parts.push({ x: s.xm * U, y: s.ym * U, vx: rnd(-50, 50), vy: rnd(-60, 0), g: 240, t: 0, life: 0.4, c: '#bff29a', z: 3 });
+          score += 5;
+        }
+      });
+      var ex = (bx - G.cx) / G.rx, ey = (by - G.cy) / G.ry;
+      var hit = ex * ex + ey * ey < 1;
+      if (!hit) m.sug.forEach(function (g) { var gx = G.cx + Math.cos(g.a) * G.R * 1.02, gy = G.cy + Math.sin(g.a) * G.R * 1.3; var ux = (bx - gx) / (G.R * 0.36 * g.s), uy = (by - gy) / (G.R * 0.2 * g.s); if (ux * ux + uy * uy < 1) hit = true; });
+      if (hit) manNick(bx, by);
+    }
+    m.px = x1; m.py = y1; m.trail.push([x1, y1]); if (m.trail.length > 26) m.trail.shift();
+    if (m.cutN >= m.fans.length && !m.done) manComplete();
+  }
+  function manComplete() {
+    var m = man; m.done = true; m.down = false; m.cel = 1.0;
+    m.perfect = m.lifts === 0 && m.nicks === 0;
+    m.qb = (m.perfect ? 10 : (m.lifts === 0 ? 4 : 0)) - 3 * m.nicks; m.gm = Math.max(0.8, 1 - 0.03 * m.nicks);
+    pop(W / 2, H * 0.2, m.perfect ? '¡Manicura perfecta!' : '¡Cogollo limpio!', m.perfect ? '#fff3a0' : '#c4f02e', 16);
+    if (m.perfect) score += 50;
+  }
+  function manFinish() {
+    var m = man, qb = m.qb, gm = m.gm; man = null;
+    plants.forEach(function (p) { if (p.alive && !p.harvested) { p.chopped = true; p.fans = []; p.leftFans = 0; cut(p); } });
+    nugs.forEach(function (n) { n.q = clamp(n.q + qb, 1, 100); n.g *= gm; });
+    queue.forEach(function (n) { if (n.q != null) n.q = clamp(n.q + qb, 1, 100); if (n.g != null) n.g *= gm; });
+    if (hv && hv.n) { hv.qs = hv.n * clamp(hv.qs / hv.n + qb, 1, 100); hv.g *= gm; }
+    phaseT = 0.9;
+  }
+  function manTick(dt) {
+    var m = man; if (!m) return; m.t += dt;
+    if (m.cool > 0) m.cool -= dt; if (m.flash > 0) m.flash -= dt; if (m.warn > 0) m.warn -= dt;
+    if (m.fall) m.fall.forEach(function (l) { l.t += dt; l.vy += 60 * dt; l.x += l.vx * dt; l.y += l.vy * dt; l.r += l.vr * dt; });
+    if (m.done) { m.cel -= dt; if (m.cel <= 0) manFinish(); }
+  }
+  function manDown(x, y) { var m = man; if (!m || m.done) return; if (m.stroke && !m.down) {} m.down = true; m.stroke = true; m.px = x; m.py = y; m.trail = [[x, y]]; manMove(x, y, x, y); }
+  function manUp() {
+    var m = man; if (!m || !m.down) return; m.down = false; m.trail = [];
+    if (!m.done) { m.lifts++; m.warn = 1.2; }
+  }
+  function manBind() {
+    if (!cv || cv.__man) return; cv.__man = 1;
+    function P(e) { var q = pt(e); return [q[0] / U, q[1] / U]; }
+    function act() { return man && st === 'harvest' && isOpen && !paused; }
+    cv.addEventListener('pointerdown', function (e) { if (!act()) return; e.preventDefault(); e.stopImmediatePropagation(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = P(e); manDown(p[0], p[1]); kick(); }, true);
+    cv.addEventListener('pointermove', function (e) { if (!act()) return; e.stopImmediatePropagation(); if (!man.down) return; e.preventDefault(); var p = P(e); manMove(man.px, man.py, p[0], p[1]); }, true);
+    function up(e) { if (!man || st !== 'harvest') return; e.stopImmediatePropagation(); manUp(); }
+    cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
+    cv.addEventListener('touchmove', function (e) { if (act() && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+  }
+  function manLeaf(x, y, a, len, w, col, col2) {
+    var ca = Math.cos(a), sa = Math.sin(a);
+    for (var i = 0; i <= len; i++) { var t = i / len, hw = Math.max(0, Math.round(w * Math.sin(Math.PI * Math.min(1, t * 1.05)) )); var px = x + ca * i, py = y + sa * i; for (var j = -hw; j <= hw; j++) pP(j === 0 ? col2 : col, px - sa * j, py + ca * j, 1, 1); }
+  }
+  function drawMan() {
+    var m = man; if (!m) return; manBind(); lowres(); var G = manGeo(), cx = G.cx, cy = G.cy, R = G.R;
+    pP('#0b0d1c', 0, 0, G.bw, G.bh); pP('#121633', 0, Math.round(G.bh * 0.08), G.bw, Math.round(G.bh * 0.8));
+    for (var b = 0; b < 40; b++) pP(b % 3 ? '#171c40' : '#1c2250', (b * 37) % G.bw, (b * 53) % G.bh, 1, 1);
+    /* title */
+    /* stems + fan leaves */
+    m.fans.forEach(function (f) {
+      if (f.cut) return; var s = manStem(G, f);
+      pLine(s.x0, s.y0, s.x1, s.y1, '#6f9a3a');
+      manLeaf(s.xm, s.ym, f.a, Math.round(R * 1.05 * f.len), Math.max(2, Math.round(R * 0.2)), '#2c6b24', '#3f8a2e');
+      for (var k = -2; k <= 2; k++) { var a2 = f.a + k * 0.42; if (k) manLeaf(s.xm + Math.cos(f.a) * R * 0.15, s.ym + Math.sin(f.a) * R * 0.15, a2, Math.round(R * 0.75), Math.max(1, Math.round(R * 0.12)), '#2c6b24', '#3f8a2e'); }
+      pP('#fff3a0', s.xm - 1, s.ym, 3, 1); pP('#fff3a0', s.xm, s.ym - 1, 1, 3);
+    });
+    /* bud */
+    for (var dy = -Math.ceil(G.ry) - 1; dy <= Math.ceil(G.ry) + 1; dy++) for (var dx = -Math.ceil(G.rx) - 1; dx <= Math.ceil(G.rx) + 1; dx++) {
+      var e = (dx * dx) / (G.rx * G.rx) + (dy * dy) / (G.ry * G.ry), bump = 0.08 * Math.sin(dx * 1.7) * Math.sin(dy * 1.3);
+      if (e < 1.12 + bump) pP('#14260f', cx + dx, cy + dy, 1, 1);
+    }
+    for (var dy2 = -Math.ceil(G.ry); dy2 <= Math.ceil(G.ry); dy2++) for (var dx2 = -Math.ceil(G.rx); dx2 <= Math.ceil(G.rx); dx2++) {
+      var e2 = (dx2 * dx2) / (G.rx * G.rx) + (dy2 * dy2) / (G.ry * G.ry), bump2 = 0.1 * Math.sin(dx2 * 1.7 + 1) * Math.sin(dy2 * 1.3);
+      if (e2 < 1 + bump2) { var c = e2 > 0.72 ? '#3f8f2c' : (Math.sin(dx2 * 0.9 + dy2 * 0.6) > 0.3 ? '#6cc244' : '#55a838'); if (dx2 < -G.rx * 0.3 && e2 < 0.6) c = '#7fd455'; pP(m.flash > 0 && Math.floor(m.flash * 30) % 2 ? '#d8453a' : c, cx + dx2, cy + dy2, 1, 1); }
+    }
+    for (var t = 0; t < 34; t++) { var ta = t * 2.399, tr = Math.sqrt(t / 34) * 0.82; var tx = cx + Math.cos(ta) * G.rx * tr, ty = cy + Math.sin(ta) * G.ry * tr; pP(t % 4 ? '#e8f6ff' : '#ffffff', tx, ty, 1, 1); }
+    for (var pz = 0; pz < 12; pz++) { var pa = pz * 1.9, pr = 0.3 + (pz % 4) * 0.16; var px = cx + Math.cos(pa) * G.rx * pr, py = cy + Math.sin(pa) * G.ry * pr; pLine(px, py, px + Math.cos(pa) * 3, py + Math.sin(pa) * 3 - 1, pz % 3 ? '#f29a3a' : '#ffc070'); }
+    /* sugar leaves */
+    m.sug.forEach(function (g) { var gx = cx + Math.cos(g.a) * R * 0.7, gy = cy + Math.sin(g.a) * R * 0.95; manLeaf(gx, gy, g.a, Math.round(R * 0.62 * g.s), Math.max(1, Math.round(R * 0.13)), '#8fe05a', '#c8f79a'); for (var q = 1; q < 4; q++) pP('#f4fff0', gx + Math.cos(g.a) * q * 1.6, gy + Math.sin(g.a) * q * 1.6 - 1, 1, 1); });
+    /* fallen leaves */
+    if (m.fall) m.fall.forEach(function (l) { if (l.y > G.bh + 10) return; manLeaf(l.x, l.y, l.a + Math.PI / 2 + l.r, Math.round(R * 0.8), 2, '#2c6b24', '#3f8a2e'); });
+    /* trail + scissors */
+    for (var i = 1; i < m.trail.length; i++) { var al = i / m.trail.length; pP(al > 0.5 ? '#f4f6fb' : '#9aa3b8', m.trail[i][0], m.trail[i][1], 1, 1); }
+    if (m.down) {
+      var sx = Math.round(m.px), sy = Math.round(m.py);
+      pLine(sx, sy, sx + 4, sy + 5, '#d8dce8'); pLine(sx, sy, sx - 4, sy + 5, '#d8dce8');
+      pP('#e0403a', sx + 4, sy + 6, 2, 2); pP('#e0403a', sx - 5, sy + 6, 2, 2); pP('#fff3a0', sx, sy, 1, 1);
+    }
+    /* celebration sparkle */
+    if (m.done) { for (var sp = 0; sp < 18; sp++) { var sa2 = sp * 2.399 + m.t * 2, sr = R * (0.4 + ((sp * 7) % 10) / 9); if ((sp + Math.floor(m.t * 12)) % 3 === 0) { var qx = cx + Math.cos(sa2) * sr, qy = cy + Math.sin(sa2) * sr * 1.3; pP('#ffffff', qx, qy, 1, 1); pP('#fff3a0', qx - 1, qy, 1, 1); pP('#fff3a0', qx + 1, qy, 1, 1); pP('#fff3a0', qx, qy - 1, 1, 1); pP('#fff3a0', qx, qy + 1, 1, 1); } } }
+    blit();
+    /* texts on top */
+    ctx.imageSmoothingEnabled = false; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 15px ui-monospace,Menlo,monospace'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,8,20,.9)';
+    var l1 = 'MANICURA · Hojas: ' + (m.fans.length - m.cutN); ctx.strokeText(l1, W / 2, L.top + 26); ctx.fillStyle = '#fff3a0'; ctx.fillText(l1, W / 2, L.top + 26);
+    ctx.font = '700 11px ui-monospace,Menlo,monospace';
+    var l2 = m.done ? '' : m.down ? 'Seguí rodeando el cogollo sin soltar' : m.stroke ? 'Volvé a apoyar el dedo y terminá los tallos' : 'Apoyá el dedo y rodeá el cogollo sin soltarlo';
+    if (l2) { ctx.strokeText(l2, W / 2, L.top + 46); ctx.fillStyle = '#d8f5c0'; ctx.fillText(l2, W / 2, L.top + 46); }
+    var l3 = 'Cortá los tallos marcados ✦ · esquivá cogollo y hojitas claras'; ctx.strokeText(l3, W / 2, H - 40); ctx.fillStyle = '#b8c6ff'; ctx.fillText(l3, W / 2, H - 40);
+    if (m.warn > 0 && !m.done) { ctx.font = '800 18px ui-monospace,Menlo,monospace'; ctx.strokeText('¡Sin soltar el dedo!', W / 2, H * 0.78); ctx.fillStyle = '#ff9a5a'; ctx.fillText('¡Sin soltar el dedo!', W / 2, H * 0.78); }
+  }
+  manBind();
   /* ---- loop ---- */
   function want() { return isOpen && !dbg.manual && !paused && !document.hidden && (live() || parts.length || pops.length || nugs.length); }
   function kick() { if (!raf && want()) { last = 0; raf = requestAnimationFrame(tick); } }
