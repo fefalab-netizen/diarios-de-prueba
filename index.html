@@ -4257,7 +4257,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (g.step === 0) { g.step = 1; g.a = 0; }
     else if (g.step === 2) { g.drops++; g.dropT = 0.35; if (g.drops >= 2) { g.step = 3.5; g.a = 0; } }
     else if (g.clk > 0) return;
-    else if (g.step === 3.5 || g.step === 6) { if (x != null && g.ck && (Math.abs(x / U - g.ck[0]) > 13 || Math.abs(y / U - g.ck[1]) > 13)) return; g.clk = 2; }
+    else if (g.step === 3.5 || g.step === 6) { if (x != null && g.ck && (Math.abs(x / U - g.ck[0]) > 13 || Math.abs(y / U - g.ck[1]) > 13)) return; g.clk = 1.3; }
   }
   function germDone() { germ = null; enterBreak(); }
   function drawGerm() {
@@ -4284,13 +4284,13 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     g.ck = null;
     if (g.step === 3.5 || g.step === 6) {
       var ccx = g.step === 3.5 ? gx + 7 : px2 + 16, ccy = Y + 13; g.ck = [ccx, ccy];
-      var run = g.clk > 0, prog = run ? 1 - g.clk / 2 : 0, night = run && Math.floor(prog * 6) % 2 === 1;
+      var run = g.clk > 0, prog = run ? 1 - g.clk / 1.3 : 0, night = run && prog >= 0.5;
       if (!run && Math.floor(g.t * 3) % 2 === 0) { pDisc(ccx, ccy, 11, 'rgba(255,233,168,.35)'); }
       pP('#8a6a2a', ccx - 2, ccy - 11, 4, 2); pP('#d8b04a', ccx - 1, ccy - 12, 2, 1);
       pDisc(ccx, ccy, 9, '#1a1220'); pDisc(ccx, ccy, 8, run ? '#ffe08a' : '#c9a24a'); pDisc(ccx, ccy, 7, night ? '#1b2456' : '#f4f0e0');
       pP(night ? '#b8c6ff' : '#c9a24a', ccx, ccy - 6, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx, ccy + 6, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx - 6, ccy, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx + 6, ccy, 1, 1);
       if (night) pP('#fff3a0', ccx + 3, ccy - 3, 1, 1);
-      var am = run ? -Math.PI / 2 + prog * Math.PI * 2 * 8 : -Math.PI / 2, ah = run ? -Math.PI / 2 + prog * Math.PI * 2 * 2 : Math.PI / 3;
+      var am = run ? -Math.PI / 2 + prog * Math.PI * 2 : -Math.PI / 2, ah = run ? -Math.PI / 2 + prog * Math.PI * 2 : Math.PI / 3;
       var hc = night ? '#ffffff' : '#1a1220';
       pLine(ccx, ccy, ccx + Math.cos(am) * 5.5, ccy + Math.sin(am) * 5.5, run ? '#e0403a' : hc); pLine(ccx, ccy, ccx + Math.cos(ah) * 3.5, ccy + Math.sin(ah) * 3.5, hc); pP('#e0403a', ccx, ccy, 1, 1);
     }
