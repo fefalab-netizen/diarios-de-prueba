@@ -3066,7 +3066,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
     layout(); saveProgress();
-    st = 'germ'; germ = { step: 0, t: 0, a: 0, drops: 0, dropT: 0 };
+    st = 'germ'; germ = { step: 0, t: 0, a: 0, drops: 0, dropT: 0, clk: 0, taps: 0, need: 3 + Math.floor(Math.random() * 3), ck: null };
     banner(nameFor(n), np === 1 ? '1 planta · ' + waves + ' oleadas' : np + ' plantas · ' + waves + ' oleadas');
     if (n === 1) { tip('tap', 'Toca los bichos antes de que lleguen a la planta.'); tip('water', 'Toca la gota de cada planta para regarla. Hazlo cuando se ponga verde (la maceta está liviana). Si está azul y llena, se encharca; si se vacía en rojo, se marchita.'); }
     if (n === 2) { tip('many', 'Ahora son 2 plantas: los bichos eligen a cuál atacar.'); tip('burp', 'Toca el frasco cuando su medidor esté en verde para airearlo (burp). Si llega al rojo, sale moho.'); }
@@ -3658,7 +3658,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   function handleTap(x, y) {
     if (isOpen && !paused && st === 'comic') { comicTap(); return; }
-    if (isOpen && !paused && st === 'germ') { germTap(); return; }
+    if (isOpen && !paused && st === 'germ') { germTap(x, y); return; }
     if (!isOpen || paused || !live()) return;
     if (armed && (st === 'play' || st === 'intro') && y < L.shelfTop) { applyArmed(x, y); return; }
     for (var ci = 0; hasDry() && ci < L.dries.length; ci++) {
@@ -4243,14 +4243,22 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function comicTick(dt) { if (!comic) return; comic.t += dt; if (!comic.done && comic.t >= 3 * CP + 0.9) { comic.done = true; comicBar(); } }
   function comicTap() { if (!comic) return; if (comic.done) { comicEnd(); return; } comic.t = Math.min(3 * CP + 0.9, (Math.floor(comic.t / CP) + 1) * CP); }
   /* ---- germination mini-game (before each grow): glass + H2O2 drops -> damp paper towel between plates -> taproot ---- */
+  /* steps: 0 seed wait, 1 falling, 2 H2O2 drops, 3 clock by glass (1 tap = night), 4 seed to paper, 5 top plate closes, 6 clock on closed plates (3-5 taps), 7 top plate opens + taproot */
   function germTick(dt) {
     var g = germ; if (!g) return; g.t += dt; g.a += dt; if (g.dropT > 0) g.dropT = Math.max(0, g.dropT - dt);
+    if (g.clk > 0) { g.clk = Math.max(0, g.clk - dt); if (g.clk === 0) { if (g.step === 3.5) { g.step = 4; g.a = 0; } else if (g.step === 6) { g.taps++; if (g.taps >= g.need) { g.step = 7; g.a = 0; pop(W / 2, H * 0.3, '¡Salió la raíz!', '#c4f02e', 15); } } } return; }
     if (g.step === 1 && g.a > 0.5) { g.step = 2; g.a = 0; }
     if (g.step === 4 && g.a > 0.6) { g.step = 5; g.a = 0; }
-    if (g.step === 5 && g.a > 1.0) { g.step = 6; g.a = 0; pop(W / 2, H * 0.3, '¡Salió la raíz!', '#c4f02e', 15); }
-    if (g.step === 6 && g.a > 0.7) germDone();
+    if (g.step === 5 && g.a > 0.7) { g.step = 6; g.a = 0; }
+    if (g.step === 7 && g.a > 1.6) germDone();
   }
-  function germTap() { var g = germ; if (!g) return; if (g.step === 0) { g.step = 1; g.a = 0; } else if (g.step === 2) { g.drops++; g.dropT = 0.35; if (g.drops >= 2) { g.step = 3; g.a = 0; } } else if (g.step === 3) { g.step = 4; g.a = 0; } }
+  function germTap(x, y) {
+    var g = germ; if (!g) return;
+    if (g.step === 0) { g.step = 1; g.a = 0; }
+    else if (g.step === 2) { g.drops++; g.dropT = 0.35; if (g.drops >= 2) { g.step = 3.5; g.a = 0; } }
+    else if (g.clk > 0) return;
+    else if (g.step === 3.5 || g.step === 6) { if (x != null && g.ck && (Math.abs(x / U - g.ck[0]) > 13 || Math.abs(y / U - g.ck[1]) > 13)) return; g.clk = 2; }
+  }
   function germDone() { germ = null; enterBreak(); }
   function drawGerm() {
     var g = germ; if (!g) return; lowres(); var bw = LRc.width, bh = LRc.height;
@@ -4262,22 +4270,38 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     pP('#9fc6ff', gx, gy, 1, 22); pP('#9fc6ff', gx + 13, gy, 1, 22); pP('#9fc6ff', gx, gy + 21, 14, 1); pP('rgba(255,255,255,.5)', gx + 2, gy + 2, 1, 16);
     var bx = X + 33; pP('#5a2e14', bx, ty - 12, 7, 12); pP('#8a4a22', bx, ty - 12, 1, 12); pP('#e8e8f0', bx + 1, ty - 15, 5, 3); pP('#d8dce8', bx + 1, ty - 8, 5, 3);
     var px2 = X + pw - 38; pP('#aab2c6', px2 + 3, ty - 1, 26, 1); pP('#d8dce8', px2, ty - 3, 32, 2); pP('#f0ead8', px2 + 2, ty - 5, 28, 2); for (var d = 0; d < 28; d += 4) pP('#d8d0b8', px2 + 3 + d, ty - 5, 1, 1);
-    var lift = g.step >= 5 ? -9 : g.step === 4 ? -9 * Math.min(1, g.a / 0.3) : 0; pP('#d8dce8', px2, ty - 8 + lift, 32, 2); pP('#f4f6fb', px2 + 2, ty - 8 + lift, 28, 1);
     var sx, sy, tw = px2 + 15, tt = ty - 6;
     if (g.step === 0) { sx = gx + 6; sy = gy - 6 + Math.round(Math.sin(g.t * 4)); pP('#c98d6a', sx - 1, sy - 4, 4, 3); }
     else if (g.step === 1) { sx = gx + 6; sy = gy - 6 + 25 * Math.min(1, g.a / 0.5); }
-    else if (g.step <= 3) { sx = gx + 6; sy = gy + 19; }
+    else if (g.step < 4) { sx = gx + 6; sy = gy + 19; }
     else if (g.step === 4) { var k = Math.min(1, g.a / 0.6); sx = gx + 6 + (tw - gx - 6) * k; sy = gy + 19 + (tt - gy - 19) * k - Math.sin(k * Math.PI) * 18; }
     else { sx = tw; sy = tt; }
-    if (g.step >= 2 && g.step <= 3) { pP('#3a2a1a', bx + 3, gy - 10, 1, 8); pP('#e8e8f0', bx + 2, gy - 13, 3, 3); if (g.dropT > 0) pP('#bff4ff', gx + 7, gy - 2 + (0.35 - g.dropT) * 30, 1, 2); for (var b = 0; b < g.drops * 3; b++) pP('#e0f4ff', gx + 3 + (b * 5) % 9, gy + 8 + (b * 3) % 10, 1, 1); }
+    if (g.step >= 2 && g.step < 4) { pP('#3a2a1a', bx + 3, gy - 10, 1, 8); pP('#e8e8f0', bx + 2, gy - 13, 3, 3); if (g.dropT > 0) pP('#bff4ff', gx + 7, gy - 2 + (0.35 - g.dropT) * 30, 1, 2); for (var b = 0; b < g.drops * 3; b++) pP('#e0f4ff', gx + 3 + (b * 5) % 9, gy + 8 + (b * 3) % 10, 1, 1); }
     pP('#6b4a2a', sx - 1, sy, 3, 2); pP('#a0784a', sx - 1, sy, 1, 1);
-    if (g.step >= 5) { var rl = Math.round(6 * Math.min(1, (g.step === 6 ? 1 : g.a / 1.0))); pLine(sx + 1, sy + 1, sx + 1 + rl, sy + 2, '#fff8e8'); if (rl > 3) pP('#ffffff', sx + 1 + rl, sy + 2, 1, 1); }
+    if (g.step === 7) { var rl = Math.round(6 * Math.min(1, Math.max(0, (g.a - 0.45) / 0.6))); pLine(sx + 1, sy + 1, sx + 1 + rl, sy + 2, '#fff8e8'); if (rl > 3) pP('#ffffff', sx + 1 + rl, sy + 2, 1, 1); }
+    var lift = g.step < 4 ? 0 : g.step === 4 ? -9 : g.step === 5 ? -9 * (1 - Math.min(1, Math.max(0, (g.a - 0.1) / 0.55))) : g.step === 6 ? 0 : -9 * Math.min(1, g.a / 0.45);
+    var lpy = ty - 6 + lift; pP('#d8dce8', px2, lpy, 32, 2); pP('#f4f6fb', px2 + 2, lpy, 28, 1); if (lift > -1) { pP('#aab2c6', px2, lpy + 1, 1, 1); pP('#aab2c6', px2 + 31, lpy + 1, 1, 1); }
+    g.ck = null;
+    if (g.step === 3.5 || g.step === 6) {
+      var ccx = g.step === 3.5 ? gx + 7 : px2 + 16, ccy = Y + 13; g.ck = [ccx, ccy];
+      var run = g.clk > 0, prog = run ? 1 - g.clk / 2 : 0, night = run && Math.floor(prog * 6) % 2 === 1;
+      if (!run && Math.floor(g.t * 3) % 2 === 0) { pDisc(ccx, ccy, 11, 'rgba(255,233,168,.35)'); }
+      pP('#8a6a2a', ccx - 2, ccy - 11, 4, 2); pP('#d8b04a', ccx - 1, ccy - 12, 2, 1);
+      pDisc(ccx, ccy, 9, '#1a1220'); pDisc(ccx, ccy, 8, run ? '#ffe08a' : '#c9a24a'); pDisc(ccx, ccy, 7, night ? '#1b2456' : '#f4f0e0');
+      pP(night ? '#b8c6ff' : '#c9a24a', ccx, ccy - 6, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx, ccy + 6, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx - 6, ccy, 1, 1); pP(night ? '#b8c6ff' : '#c9a24a', ccx + 6, ccy, 1, 1);
+      if (night) pP('#fff3a0', ccx + 3, ccy - 3, 1, 1);
+      var am = run ? -Math.PI / 2 + prog * Math.PI * 2 * 8 : -Math.PI / 2, ah = run ? -Math.PI / 2 + prog * Math.PI * 2 * 2 : Math.PI / 3;
+      var hc = night ? '#ffffff' : '#1a1220';
+      pLine(ccx, ccy, ccx + Math.cos(am) * 5.5, ccy + Math.sin(am) * 5.5, run ? '#e0403a' : hc); pLine(ccx, ccy, ccx + Math.cos(ah) * 3.5, ccy + Math.sin(ah) * 3.5, hc); pP('#e0403a', ccx, ccy, 1, 1);
+    }
     blit();
-    var hints = ['Toca: suelta la semilla en el vaso', 'Suelta la semilla…', 'Toca: 2 gotas de agua oxigenada (' + g.drops + '/2)', 'Toca: pásala al papel húmedo entre dos platos', 'Al papel húmedo…', 'Brotando…', '¡Raíz!'];
+    var hints = []; hints[0] = 'Toca: suelta la semilla en el vaso'; hints[1] = 'Suelta la semilla…'; hints[2] = 'Toca: 2 gotas de agua oxigenada (' + g.drops + '/2)'; hints[3.5] = g.clk > 0 ? 'Pasando la noche…' : 'Tocá el reloj para dejar pasar la noche'; hints[4] = 'Al papel húmedo…'; hints[5] = 'Se cierra el plato…'; hints[6] = g.clk > 0 ? 'Pasando el día ' + (g.taps + 1) + '…' : 'Tocá el reloj para pasar los días (' + g.taps + '/' + g.need + ')'; hints[7] = g.a < 0.45 ? 'Se abre el plato…' : '¡Raíz!';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 14px ui-monospace,Menlo,monospace'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,6,15,.9)';
     ctx.strokeText('Germinación', W / 2, (Y - 8) * U); ctx.fillStyle = '#fff3a0'; ctx.fillText('Germinación', W / 2, (Y - 8) * U);
     ctx.font = '800 12px ui-monospace,Menlo,monospace'; ctx.strokeText(hints[g.step], W / 2, (Y + ph + 9) * U); ctx.fillStyle = '#ffffff'; ctx.fillText(hints[g.step], W / 2, (Y + ph + 9) * U);
     ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.fillStyle = '#ffe9a8'; ctx.fillText('H₂O₂', (bx + 3.5) * U, (ty - 19) * U);
+    if (g.step === 6 && g.ck) { for (var q = 0; q < g.need; q++) { pdot(q); } }
+    function pdot(q) { ctx.fillStyle = q < g.taps ? '#c4f02e' : 'rgba(255,255,255,.35)'; ctx.fillRect((g.ck[0] - g.need * 2 + q * 4) * U, (g.ck[1] + 12) * U, 2 * U / 1.5, U); }
   }
   /* ---- backyard (patio) background, pure low-res pixel art at the game's 3x pixel ---- */
   function yardBg(x, R, sr, bw, bh, top, fl, hz, sh) {
@@ -4315,7 +4339,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+      return { waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
         plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
         jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
