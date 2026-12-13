@@ -1307,7 +1307,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.1</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.2</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2954,7 +2954,7 @@ var GAME = window.GAME = (function () {
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-g]'); if (!b) return; playSfx('menu'); var g = b.getAttribute('data-g');
       if (g === 'exit') close(); else if (g === 'pause') setPause(!paused); else if (g === 'resume') setPause(false);
-      else if (g === 'new') { LS.del(K.save); newGame(); } else if (g === 'cont') contGame(); else if (g === 'next') startLevel(level + 1);
+      else if (g === 'new') { LS.del(K.save); tutReset(); newGame(); } else if (g === 'cont') contGame(); else if (g === 'next') startLevel(level + 1);
       else if (g === 'diff') { setDiff(b.getAttribute('data-d')); showStart(); var nb = cardEl.querySelector('[data-d=' + diff + ']'); if (nb) nb.focus(); }
       else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
       else if (g === 'ctab') { clubTab = b.getAttribute('data-t'); clubMsg = ''; showClub(); var cp = cardEl.querySelector('.gm-panel'); if (cp) cp.scrollTop = 0; }
@@ -2988,7 +2988,7 @@ var GAME = window.GAME = (function () {
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; stop(); root.classList.remove('open'); paused = false;
+    isOpen = false; tutClear(); stop(); root.classList.remove('open'); paused = false;
     pests = []; parts = []; pops = []; nugs = []; plants = []; st = 'start'; armed = null; trayCache = ''; if (trayEl) trayEl.classList.remove('show'); if (cbarEl) cbarEl.classList.remove('show'); comic = null; germ = null;
     document.documentElement.style.overflow = ovf0; window.scrollTo(0, scroll0);
     window.GAME_ON = false; fxNotify();
@@ -3012,7 +3012,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.1</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.2</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -3060,10 +3060,10 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, dq: o.dq || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
-    hideCard(); paused = false; hudEl.classList.remove('paused'); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0;
-    level = n; waves = n <= 3 ? 3 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
+    hideCard(); paused = false; hudEl.classList.remove('paused'); tutClear(); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0;
+    level = n; waves = n <= 4 ? 3 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
     if (dryAll().length) tip('dry', 'Secadero: durante 2 oleadas toca el mini fan y el deshumidificador cuando su medidor esté en verde. Si fallas, baja la calidad.');
-    var np = n <= 3 ? 1 : Math.min(n - 2, 4); plants = [];
+    var np = n <= 4 ? 1 : Math.min(n - 3, 4); plants = [];
     for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
     layout(); saveProgress();
@@ -3196,7 +3196,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       '<div><span>Calidad base</span><b>' + Math.round(nj.q) + '%</b><small>secado y curado la cambian</small></div>' +
       '<div><span>Frascos curando</span><b>' + (jarAvg == null ? '–' : Math.round(jarAvg) + '%') + '</b><small>' + old.length + ' en la estantería</small></div></div>' +
       '<div class="gm-pts"><div><span>Bichos</span><b>' + killPts + '</b></div><div><span>Salud de las plantas</span><b>+' + plantB + '</b></div><div><span>Calidad de los frascos</span><b>+' + jarB + '</b></div><div class="tot"><span>Total</span><b>' + score + '</b></div></div>' +
-      (level === 3 ? '<p class="gm-perf">¡Club desbloqueado! Papá empieza a cultivar para un Club: entrega frascos, gana cupones de mejora y compra Sílice, Tierra de diatomeas y mejoras.</p>' : '') + jarLine() + queueLine() + '<p class="gm-coins">' + coinH(coins) + '</p>' +
+      (level === 4 ? '<p class="gm-perf">¡Club desbloqueado! Papá empieza a cultivar para un Club: entrega frascos, gana cupones de mejora y compra Sílice, Tierra de diatomeas y mejoras.</p>' : '') + jarLine() + queueLine() + '<p class="gm-coins">' + coinH(coins) + '</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">' + (clubOn() ? 'Club y Herramientas' : 'Trueque con Don Mateo') + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
   }
   /* ---- Club (dispensary): sell cured jars, buy single-use tools and permanent upgrades ---- */
@@ -3339,7 +3339,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   function pickType() {
     var pool = ['mite', 'mite', 'aphid'];
-    if (tut()) { if (level >= 2) pool.push('gnat', 'mildew'); if (level >= 3) pool.push('whitefly', 'worm'); if (level === 1 && wave >= 3) pool.push('gnat'); }
+    if (tut()) { if (level >= 2) pool.push('gnat', 'mildew'); if (level >= 3) pool.push('whitefly', 'worm'); if (level >= 4) pool.push('gnat', 'mildew', 'worm'); if (level === 1 && wave >= 3) pool.push('gnat'); }
     else { pool.push('gnat', 'gnat', 'mildew', 'whitefly'); if (wave >= 2) pool.push('worm'); if (lvE() >= 2) pool.push('mite', 'mildew', 'worm'); }
     return pool[Math.floor(Math.random() * pool.length)];
   }
@@ -3375,10 +3375,12 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   /* ---- update ---- */
   function update(dt) {
     gt += dt;
+    if (tutP) return;
     if (st === 'harvest' && man && !paused) manTick(dt);
     if (st === 'comic') comicTick(dt); else if (st === 'germ') germTick(dt);
     if (st === 'intro') { phaseT -= dt; if (phaseT <= 0) startWave(); }
     else if (st === 'play' && !dbg.quiet) {
+      if (tutPlay()) return;
       waveT += dt * tmul; spAcc += spawnRate() * dt;
       while (spAcc >= 1) { spAcc -= 1; if (pests.length < cap) spawn(); }
       activeTick(dt);
@@ -4023,17 +4025,18 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     var s = level + '|' + wave + '/' + waves + '|' + score + '|' + tl;
     if (s === hudCache) return; hudCache = s;
     hudEl.querySelector('[data-h=lb]').textContent = tut() ? 'Patio' : 'Club'; hudEl.querySelector('[data-h=t]').textContent = tl;
-    hudEl.querySelector('[data-h=l]').textContent = tut() ? level + '/3' : level - 3; hudEl.querySelector('[data-h=w]').textContent = (st === 'start' ? 0 : wave) + '/' + waves; hudEl.querySelector('[data-h=s]').textContent = score;
+    hudEl.querySelector('[data-h=l]').textContent = tut() ? level + '/4' : level - 4; hudEl.querySelector('[data-h=w]').textContent = (st === 'start' ? 0 : wave) + '/' + waves; hudEl.querySelector('[data-h=s]').textContent = score;
   }
 
-  /* ===== Prueba v2: story mode (comic + 3 backyard grows with Don Mateo), timed waves, reproduction, nutrients + pH, germination, chop & trim ===== */
+  /* ===== Prueba v2: story mode (comic + 4 backyard grows with Don Mateo), timed waves, reproduction, nutrients + pH, germination, chop & trim ===== */
   var waveT = 0, spAcc = 0, tmul = 1, nut = { veg: 0, flora: 0, flush: 0 }, feed = null, sil = false, deOn = false, pendDried = [], cbarEl = null, comic = null, germ = null, LRc = null, LRx = null, CP = 2.6;
   var REPRO = { mite: 1, aphid: 2, gnat: 2, whitefly: 2, worm: 2.5 };
   var MATEO_T = ['tijeras', 'regadera', 'trampas', 'lastchance'];
   var MATEO = [
     ['Regá cuando la gota se ponga verde. Ni antes, ni después.', 'Esos bichitos rojos son ácaros. Si los dejás comer, ponen más. ¡Rápido!', 'Los pulgones vienen en grupo. Aplastalos antes de que se agarren.', 'Ya está. Cortá el tallo y sacale las hojas grandes.'],
     ['Te armé una caja de secado. Tocá el fan y el deshumidificador en verde.', 'Ahora crece: dale Vegetativo y medí el pH. Que quede en verde.', 'El moho blanco titila antes de atacar. Tocalo ahí.', 'Última agua sola: es el lavado. Así sabe mejor.'],
-    ['Los frascos: abrilos (burp) cuando el medidor está en verde.', 'En floración, Floración: más cogollos y mejor calidad.', 'Mosquitas y moscas blancas vuelan. Las trampas las frenan.', 'Bien, pibe. Ya estás listo para cultivar para el Club.']
+    ['Hoy te muestro mis herramientas: las trampas atrapan voladores.', 'En floración, Floración: más cogollos y mejor calidad.', 'Mosquitas y moscas blancas vuelan. Las trampas las frenan.', 'Uno más y estás listo para el Club.'],
+    ['Última prueba en el patio antes del Club: aplicá todo lo que aprendiste.', 'Vegetativo si querés apurar la oleada, Floración si querés calidad.', 'Ya conocés los seis bichos. Usá las trampas y no dejes que se reproduzcan.', 'Bien, pibe. Ya estás listo para cultivar para el Club.']
   ];
   TOOLS.silice = { n: 'Sílice', p: 4, d: 'Dura todo el cultivo: cada bicho se frena y titila antes de morder.' };
   TOOLS.de = { n: 'Tierra de diatomeas', p: 5, d: 'Dura todo el cultivo: barrera en la tierra que frena a los que caminan y no deja que ácaros y mosquitos se reproduzcan.' };
@@ -4044,15 +4047,48 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   ICO.silice = ['................', '......kkkk......', '......kssk......', '.....kkkkkk.....', '....kwwwwwwk....', '....kwbbbbwk....', '....kwbwwbwk....', '....kwbbbbwk....', '....kwbwwbwk....', '....kwbbbbwk....', '....kwwwwwwk....', '....kBBBBBBk....', '....kBBBBBBk....', '....kkkkkkkk....', '................', '................'];
   ICO.de = ['................', '.....kkkkkk.....', '....kddddddk....', '.....kkkkkk.....', '....kooooook....', '...koowwwwook...', '...kowwwwwwok...', '...kowkwwkwok...', '...kowwwwwwok...', '...kowwkwwwok...', '...kowwwwwwok...', '...koooooooook..', '...kkkkkkkkkk...', '.....w..w..w....', '...w..w..w..w...', '................'];
   ICO.mateo = ['................', '....kkkkkkk.....', '...kssssssskk...', '..kssssssssssk..', '..kswwwwwwwwsk..', '..kwoooooooowk..', '..kookkookkook..', '..koooooooooo k.', '..kowwwoowwwok..', '..kwwwwwwwwwwk..', '...kwwwwwwwwk...', '....kwwwwwwk....', '..kkgggggggggk..', '.kgggGggggGgggk.', '.kggggggggggggk.', '.kkkkkkkkkkkkkk.'];
-  function tut() { return level <= 3; }
-  function clubOn() { return level >= 4 || (level === 3 && st === 'summary'); }
-  function lvE() { return tut() ? 1 : level - 2; }
+  function tut() { return level <= 4; }
+  function clubOn() { return level >= 5 || (level === 4 && st === 'summary'); }
+  function lvE() { return tut() ? 1 : level - 3; }
   function curTheme() { return tut() ? 'yard' : theme; }
   function hasDry() { return level > 1 || st === 'harvest' || st === 'summary' || dryAll().length > 0; }
   function dryCap() { return tut() ? 14 : DRY_CAP; }
   function waveDur() { return tut() ? 15 + level * 1.5 : 27; }
-  function nameFor(n) { return n <= 3 ? 'Patio ' + n + '/3' : 'Club · Nivel ' + (n - 3); }
+  function nameFor(n) { return n <= 4 ? 'Patio ' + n + '/4' : 'Club · Nivel ' + (n - 4); }
   function nameL() { return nameFor(level); }
+
+  /* ---- pause-and-explain cards from Don Mateo: each id shows once (saved with the tips), freezes update() while open ---- */
+  var tutP = null, tutQ = null, tutEl = null;
+  function tutEnsure() {
+    if (tutEl) return;
+    var st0 = document.createElement('style');
+    st0.textContent = '.gm-tp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(8,6,16,.78);z-index:9}.gm-tp.show{display:flex}.gm-tp .gm-panel{text-align:left;padding:12px}.gm-tph{display:flex;align-items:center;gap:8px}.gm-tph img{width:36px;height:36px;image-rendering:pixelated;flex:none}.gm-tph b{font-size:11px;color:#c4f02e;text-transform:uppercase;letter-spacing:.06em}.gm-tp h3{margin:0;font-size:16px}.gm-tp ul{margin:10px 0;padding-left:18px;font-size:13px;line-height:1.4}.gm-tp li{margin:5px 0}.gm-tp .gm-go{width:100%}';
+    root.appendChild(st0);
+    tutEl = document.createElement('div'); tutEl.className = 'gm-tp'; root.appendChild(tutEl);
+    tutEl.addEventListener('click', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-tp')) tutClose(); });
+  }
+  function tutPause(id, title, body) {
+    if (!isOpen || tutP || seen('tp:' + id)) return false;
+    tutEnsure(); tutP = id;
+    tutEl.innerHTML = '<div class="gm-panel"><div class="gm-tph"><img alt="" src="' + toolIcon('mateo') + '"><div><b>Don Mateo</b><h3>' + title + '</h3></div></div>' + body + '<button type="button" class="gm-go" data-tp="1">Entendido</button></div>';
+    tutEl.classList.add('show'); return true;
+  }
+  function tutClose() { if (!tutP) return; markSeen('tp:' + tutP); tutP = null; if (tutEl) { tutEl.classList.remove('show'); tutEl.innerHTML = ''; } last = 0; kick(); }
+  function tutClear() { tutP = null; if (tutEl) { tutEl.classList.remove('show'); tutEl.innerHTML = ''; } }
+  function tutReset() { var a; try { a = JSON.parse(LS.get(K.tips) || '[]') || []; } catch (e) { a = []; } LS.set(K.tips, JSON.stringify(a.filter(function (k) { return String(k).indexOf('tp:') !== 0; }))); tutClear(); }
+  function tutPlay() {
+    if (tutP) return true;
+    if (level === 1 && wave === 1 && (pests.length > 0 || waveT >= 2.5)) return tutPause('g1_wave', 'Tu primera oleada', '<ul><li>Arriba ves el <b>Tiempo</b>: cuando llega a 0 la oleada termina y los bichos huyen.</li><li><b>Tocá los bichos</b> para aplastarlos antes de que lleguen a la planta.</li><li>Si dejás uno comiendo unos segundos, <b>se reproduce</b> y se arma una plaga. ¡Rápido!</li></ul>');
+    if (level === 2 && wave === 1 && waveT >= 0.8 && rooms.some(function (d) { return d; })) return tutPause('g2_dry', 'Secado: caja CAM 1', '<ul><li>Tu caja de secado casera (<b>CAM 1</b>) seca los cogollos, pero <b>solo avanza durante los segundos activos de oleada</b>. En los descansos queda en pausa.</li><li>Tocá el <b>ventilador</b> y el <b>deshumidificador</b> cuando se pongan en <b>verde</b> para proteger la calidad.</li></ul>');
+    return false;
+  }
+  function tutBreak(fk) {
+    if (!tut()) return;
+    if (level === 3 && wave === 0) tutPause('g3_tools', 'Herramientas', '<ul><li>Don Mateo hace <b>trueque</b> de herramientas. En la oleada las usás desde la <b>bandeja</b> de abajo.</li><li><b>Trampas adhesivas:</b> atrapan voladores y reducen a la mitad mosquitos y moscas blancas por 20 s.</li><li><b>Tijeras, Regadera y Last Chance:</b> apoyo rápido en una emergencia.</li><li>En el <b>Club</b> vas a desbloquear herramientas de todo el cultivo: <b>Sílice</b> y <b>Tierra de diatomeas</b>.</li></ul>');
+    else if (level === 1 && wave === 0) tutPause('g1_water', 'Riego y pH', '<ul><li>La plántula solo necesita <b>agua sola</b>: tocá <b>Agua sola</b>.</li><li>Después aparece la barra de pH: tocá <b>Medir pH</b> justo cuando el marcador esté en la <b>franja verde</b>.</li><li>Cuanto más cerca del verde, mejor el bonus.</li></ul>');
+    else if (level === 1 && fk === 'nut') tutPause('g1_veg', 'Vegetativo o Floración', '<ul><li>Entre oleadas elegís cómo regar:</li><li><b>Vegetativo:</b> la próxima oleada va más rápida (dura menos).</li><li><b>Floración:</b> más cosecha y mejor calidad.</li><li>Después medí el pH y frená el marcador en <b>verde</b> para el bonus completo.</li></ul>');
+    else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<ul><li>Cuando termina el secado, los cogollos pasan a <b>frascos</b> en el estante.</li><li>Los frascos <b>curan durante los segundos activos de oleada</b>. Tocá el frasco para airearlo (burp) con el medidor en verde: si mantenés la humedad en rango, <b>mejora la calidad</b>.</li><li>Podés <b>darle frascos a Don Mateo</b> a cambio de <b>cupones de mejora</b>.</li></ul>');
+  }
   function spawnRate() {
     var r = tut() ? 0.38 + 0.12 * (wave - 1) + 0.08 * (level - 1) : 0.6 + 0.1 * (wave - 1) + 0.07 * (lvE() - 1);
     return r * D().rate * (1 - 0.06 * UL('vent'));
@@ -4153,7 +4189,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     h += mateoLine() + (fk ? feedHtml(fk) : '') + jarLine() + dryLine() + '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">En pausa: nada se seca ni se cura hasta que continúes.</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="nextwave"' + (need ? ' disabled aria-disabled="true"' : '') + '>' + (need ? 'Primero riega y mide el pH' : wave < waves ? 'Continuar · Oleada ' + (wave + 1) : 'Continuar · ¡A cosechar!') + '</button>' +
       '<button type="button" class="gm-alt gm-clubb" data-g="club">' + (clubOn() ? 'Club y Herramientas' : 'Trueque con Don Mateo') + '</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>';
-    card2(h);
+    card2(h); tutBreak(fk);
   }
   /* ---- low-res pixel buffer (same 3x pixel as the backgrounds) ---- */
   function lowres() { var bw = Math.ceil(W / U), bh = Math.ceil(H / U); if (!LRc || LRc.width !== bw || LRc.height !== bh) { LRc = document.createElement('canvas'); LRc.width = bw; LRc.height = bh; LRx = LRc.getContext('2d'); } LRx.clearRect(0, 0, bw, bh); return LRx; }
@@ -4386,6 +4422,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (level === 1) { layout(); }
     if (tipEl) tipEl.classList.remove('show'); tipsQ.length = 0;
     tip('harvest', 'Manicura: sin soltar el dedo, rodeá el cogollo cortando los tallos de las hojas grandes. Evitá el cogollo y las hojitas de azúcar.');
+    if (level === 1) tutPause('g1_man', 'Tu primera manicura', '<ul><li>Apoyá el dedo y <b>deslizá alrededor del cogollo sin soltarlo</b>.</li><li>Cortá los tallitos de las <b>hojas grandes</b> marcados con cruces amarillas.</li><li>Esquivá las <b>sugar leaves</b> (hojitas de azúcar) y el <b>cogollo</b>: cada corte errado resta calidad.</li><li>Sin errores y sin soltar el dedo: <b>¡Manicura perfecta!</b></li></ul>');
   }
   function manGeo() {
     var bw = Math.ceil(W / U), bh = Math.ceil(H / U);
@@ -4539,7 +4576,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+      return { tutP: tutP, waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
         plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
         jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
