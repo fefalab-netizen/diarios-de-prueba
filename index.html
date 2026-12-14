@@ -623,6 +623,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-phm{position:absolute;top:-6px;bottom:-6px;left:0;width:6px;background:#fff;border:2px solid #000;animation:gmPh .95s linear infinite alternate}
 @keyframes gmPh{from{left:0}to{left:calc(100% - 6px)}}
 .gm-phb{width:100%}.gm-go[disabled]{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
+.gm-spd{width:34px;height:44px;font-size:13px;letter-spacing:-.02em;display:none}.gm-hud.wv .gm-spd{display:inline-flex}.gm-spd.on{background:#c4f02e;color:#1b1530}
 </style>
 </head>
 <body>
@@ -1307,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.3</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.4</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2943,17 +2944,17 @@ var GAME = window.GAME = (function () {
     built = true;
     root = document.createElement('div'); root.id = 'gm'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Juego: Plagas en la carpa');
     root.innerHTML = '<canvas class="gm-cv"></canvas><div class="gm-hud"><div class="gm-st"><b data-h="lb">Patio</b><i data-h="l">1</i></div><div class="gm-st"><b>Oleada</b><i data-h="w">0/3</i></div><div class="gm-st"><b>Tiempo</b><i data-h="t">–</i></div><div class="gm-st gm-sc"><b>Puntos</b><i data-h="s">0</i></div>' +
-      '<button type="button" class="gm-b" data-g="pause" aria-label="Pausa"><span class="gm-pz"></span></button><button type="button" class="gm-b" data-g="exit" aria-label="Salir del juego">✕</button></div>' +
+      '<button type="button" class="gm-b gm-spd" data-g="spd" aria-label="Velocidad" aria-pressed="false">1×</button><button type="button" class="gm-b" data-g="pause" aria-label="Pausa"><span class="gm-pz"></span></button><button type="button" class="gm-b" data-g="exit" aria-label="Salir del juego">✕</button></div>' +
       '<div class="gm-banner"><h2></h2><p></p></div><div class="gm-tip"></div><div class="gm-card"></div><div class="gm-tray" aria-label="Herramientas"></div><div class="gm-probe"></div><div class="gm-cbar"></div>';
     document.body.appendChild(root);
     cv = root.querySelector('.gm-cv'); ctx = cv.getContext('2d'); hudEl = root.querySelector('.gm-hud'); cardEl = root.querySelector('.gm-card');
-    bannerEl = root.querySelector('.gm-banner'); tipEl = root.querySelector('.gm-tip'); probe = root.querySelector('.gm-probe'); trayEl = root.querySelector('.gm-tray'); cbarEl = root.querySelector('.gm-cbar');
+    bannerEl = root.querySelector('.gm-banner'); tipEl = root.querySelector('.gm-tip'); probe = root.querySelector('.gm-probe'); trayEl = root.querySelector('.gm-tray'); spdBtn(); cbarEl = root.querySelector('.gm-cbar');
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup', 'click', 'wheel'].forEach(function (t) {
       root.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
     });
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-g]'); if (!b) return; playSfx('menu'); var g = b.getAttribute('data-g');
-      if (g === 'exit') close(); else if (g === 'pause') setPause(!paused); else if (g === 'resume') setPause(false);
+      if (g === 'exit') close(); else if (g === 'spd') spdToggle(); else if (g === 'pause') setPause(!paused); else if (g === 'resume') setPause(false);
       else if (g === 'new') { LS.del(K.save); tutReset(); newGame(); } else if (g === 'cont') contGame(); else if (g === 'next') startLevel(level + 1);
       else if (g === 'diff') { setDiff(b.getAttribute('data-d')); showStart(); var nb = cardEl.querySelector('[data-d=' + diff + ']'); if (nb) nb.focus(); }
       else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
@@ -3012,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.3</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.4</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4020,7 +4021,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   function hud() {
     if (st === 'harvest' && man) drawMan();
-    renderTray();
+    renderTray(); hudEl.classList.toggle('wv', st === 'play');
     var tl = st === 'play' ? Math.max(0, Math.ceil((waveDur() - waveT) / tmul)) + 's' : '–';
     var s = level + '|' + wave + '/' + waves + '|' + score + '|' + tl;
     if (s === hudCache) return; hudCache = s;
@@ -4090,7 +4091,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<p>Los frascos curan en las oleadas. Airealos tocando cuando el medidor esté en <b>verde</b>. Dáselos a Don Mateo por cupones.</p>');
   }
   function spawnRate() {
-    var r = tut() ? 0.38 + 0.12 * (wave - 1) + 0.08 * (level - 1) : 0.6 + 0.1 * (wave - 1) + 0.07 * (lvE() - 1);
+    var r = tut() ? 0.49 + 0.16 * (wave - 1) + 0.10 * (level - 1) : 0.78 + 0.13 * (wave - 1) + 0.09 * (lvE() - 1);
     return r * D().rate * (1 - 0.06 * UL('vent'));
   }
   /* drying and curing advance only with active wave seconds (never in breaks or in the Club) */
@@ -4561,6 +4562,14 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (m.warn > 0 && !m.done) { ctx.font = '800 18px ui-monospace,Menlo,monospace'; ctx.strokeText('¡Sin soltar el dedo!', W / 2, H * 0.78); ctx.fillStyle = '#ff9a5a'; ctx.fillText('¡Sin soltar el dedo!', W / 2, H * 0.78); }
   }
   manBind();
+
+  /* ---- 2x speed toggle (wave scene): loop runs update() twice per frame at normal dt while spd2 is on ---- */
+  var SPD_K = 'growDiary.juegoSpeed.prueba', spd2 = LS.get(SPD_K) === '2';
+  function spdBtn() {
+    var b = hudEl && hudEl.querySelector('[data-g=spd]'); if (!b) return;
+    b.textContent = spd2 ? '2×' : '1×'; b.classList.toggle('on', spd2); b.setAttribute('aria-pressed', spd2 ? 'true' : 'false');
+  }
+  function spdToggle() { spd2 = !spd2; LS.set(SPD_K, spd2 ? '2' : '1'); spdBtn(); }
   /* ---- loop ---- */
   function want() { return isOpen && !dbg.manual && !paused && !document.hidden && (live() || parts.length || pops.length || nugs.length); }
   function kick() { if (!raf && want()) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -4568,15 +4577,16 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function tick(now) {
     raf = 0; if (!want()) { render(); return; }
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
-    var steps = Math.max(1, Math.ceil(ts)), sdt = dt * ts / steps;
+    var steps = Math.max(1, Math.ceil(ts)), sdt = dt * ts / steps, spdX = spd2 && st === 'play' && !tutP;
     for (var i = 0; i < steps && isOpen; i++) { update(sdt); if (st === 'over' || st === 'summary') break; }
+    if (spdX && isOpen && st === 'play' && !tutP) update(sdt);
     render();
     if (want()) raf = requestAnimationFrame(tick);
   }
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { tutP: tutP, waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+      return { spd2: spd2, tutP: tutP, waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
         plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
         jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
