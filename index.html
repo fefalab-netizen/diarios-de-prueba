@@ -1307,7 +1307,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.2</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.3</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3012,7 +3012,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.2</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.3</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4062,7 +4062,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function tutEnsure() {
     if (tutEl) return;
     var st0 = document.createElement('style');
-    st0.textContent = '.gm-tp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(8,6,16,.78);z-index:9}.gm-tp.show{display:flex}.gm-tp .gm-panel{text-align:left;padding:12px}.gm-tph{display:flex;align-items:center;gap:8px}.gm-tph img{width:36px;height:36px;image-rendering:pixelated;flex:none}.gm-tph b{font-size:11px;color:#c4f02e;text-transform:uppercase;letter-spacing:.06em}.gm-tp h3{margin:0;font-size:16px}.gm-tp ul{margin:10px 0;padding-left:18px;font-size:13px;line-height:1.4}.gm-tp li{margin:5px 0}.gm-tp .gm-go{width:100%}';
+    st0.textContent = '.gm-tp{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:10px 8px 14px;background:rgba(8,6,16,.35);z-index:9;font-family:inherit}.gm-tp.show{display:flex}.gm-cb{position:relative;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:flex-start;animation:gmCbPop .15s ease-out}@keyframes gmCbPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}.gm-bub{position:relative;box-sizing:border-box;width:100%;background:#fff8e6;color:#1b1420;border:3px solid #1b1420;padding:8px 10px 8px;text-align:left;cursor:pointer;box-shadow:3px 0 0 #1b1420,-3px 0 0 #1b1420,0 3px 0 #1b1420,0 -3px 0 #1b1420,3px 3px 0 rgba(0,0,0,.35)}.gm-bub:before,.gm-bub:after{content:"";position:absolute;width:3px;height:3px;background:#1b1420}.gm-bub:before{top:-3px;left:-3px;box-shadow:calc(100% + 3px) 0 0 #1b1420,0 calc(100% + 3px) 0 #1b1420,calc(100% + 3px) calc(100% + 3px) 0 #1b1420}.gm-bub:after{top:-6px;left:0;right:0;width:auto;height:3px;background:transparent;box-shadow:none}.gm-cap{display:inline-block;background:#1b1420;color:#ffe27a;font-weight:900;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;margin:0 0 5px}.gm-bub p{margin:0;font-size:14px;line-height:1.35;font-weight:600}.gm-bub p b{color:#7a2e8f}.gm-bub .gm-go{display:block;margin:7px 0 0 auto;width:auto;padding:5px 12px;font-size:12px;min-height:0}.gm-tail{position:relative;width:0;height:0;margin:-3px 0 0 44px;border-left:0 solid transparent;border-right:14px solid transparent;border-top:14px solid #1b1420;z-index:1}.gm-tail:after{content:"";position:absolute;left:3px;top:-15px;border-right:8px solid transparent;border-top:9px solid #fff8e6}.gm-face{display:flex;align-items:center;gap:6px;margin:2px 0 0 14px}.gm-face img{width:48px;height:48px;image-rendering:pixelated;background:#2a2238;border:3px solid #1b1420;display:block}.gm-face span{background:#ffe27a;color:#1b1420;border:2px solid #1b1420;font-size:10px;font-weight:900;padding:1px 5px;text-transform:uppercase}@media (max-height:600px){.gm-face img{width:38px;height:38px}.gm-bub p{font-size:13px}}';
     root.appendChild(st0);
     tutEl = document.createElement('div'); tutEl.className = 'gm-tp'; root.appendChild(tutEl);
     tutEl.addEventListener('click', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-tp')) tutClose(); });
@@ -4070,7 +4070,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function tutPause(id, title, body) {
     if (!isOpen || tutP || seen('tp:' + id)) return false;
     tutEnsure(); tutP = id;
-    tutEl.innerHTML = '<div class="gm-panel"><div class="gm-tph"><img alt="" src="' + toolIcon('mateo') + '"><div><b>Don Mateo</b><h3>' + title + '</h3></div></div>' + body + '<button type="button" class="gm-go" data-tp="1">Entendido</button></div>';
+    tutEl.innerHTML = '<div class="gm-cb"><div class="gm-bub" data-tp="1"><div class="gm-cap">' + title + '</div>' + body + '<button type="button" class="gm-go" data-tp="1">Entendido</button></div><div class="gm-tail"></div><div class="gm-face"><img alt="Don Mateo" src="' + toolIcon('mateo') + '"><span>Don Mateo</span></div></div>';
     tutEl.classList.add('show'); return true;
   }
   function tutClose() { if (!tutP) return; markSeen('tp:' + tutP); tutP = null; if (tutEl) { tutEl.classList.remove('show'); tutEl.innerHTML = ''; } last = 0; kick(); }
@@ -4078,16 +4078,16 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function tutReset() { var a; try { a = JSON.parse(LS.get(K.tips) || '[]') || []; } catch (e) { a = []; } LS.set(K.tips, JSON.stringify(a.filter(function (k) { return String(k).indexOf('tp:') !== 0; }))); tutClear(); }
   function tutPlay() {
     if (tutP) return true;
-    if (level === 1 && wave === 1 && (pests.length > 0 || waveT >= 2.5)) return tutPause('g1_wave', 'Tu primera oleada', '<ul><li>Arriba ves el <b>Tiempo</b>: cuando llega a 0 la oleada termina y los bichos huyen.</li><li><b>Tocá los bichos</b> para aplastarlos antes de que lleguen a la planta.</li><li>Si dejás uno comiendo unos segundos, <b>se reproduce</b> y se arma una plaga. ¡Rápido!</li></ul>');
-    if (level === 2 && wave === 1 && waveT >= 0.8 && rooms.some(function (d) { return d; })) return tutPause('g2_dry', 'Secado: caja CAM 1', '<ul><li>Tu caja de secado casera (<b>CAM 1</b>) seca los cogollos, pero <b>solo avanza durante los segundos activos de oleada</b>. En los descansos queda en pausa.</li><li>Tocá el <b>ventilador</b> y el <b>deshumidificador</b> cuando se pongan en <b>verde</b> para proteger la calidad.</li></ul>');
+    if (level === 1 && wave === 1 && (pests.length > 0 || waveT >= 2.5)) return tutPause('g1_wave', 'Tu primera oleada', '<p>Tocá los bichos para aplastarlos. Si uno se queda comiendo, <b>se reproduce</b>.</p>');
+    if (level === 2 && wave === 1 && waveT >= 0.8 && rooms.some(function (d) { return d; })) return tutPause('g2_dry', 'Secado: caja CAM 1', '<p>La <b>CAM 1</b> seca solo durante las oleadas. Tocá fan y deshumidificador cuando estén en <b>verde</b>.</p>');
     return false;
   }
   function tutBreak(fk) {
     if (!tut()) return;
-    if (level === 3 && wave === 0) tutPause('g3_tools', 'Herramientas', '<ul><li>Don Mateo hace <b>trueque</b> de herramientas. En la oleada las usás desde la <b>bandeja</b> de abajo.</li><li><b>Trampas adhesivas:</b> atrapan voladores y reducen a la mitad mosquitos y moscas blancas por 20 s.</li><li><b>Tijeras, Regadera y Last Chance:</b> apoyo rápido en una emergencia.</li><li>En el <b>Club</b> vas a desbloquear herramientas de todo el cultivo: <b>Sílice</b> y <b>Tierra de diatomeas</b>.</li></ul>');
-    else if (level === 1 && wave === 0) tutPause('g1_water', 'Riego y pH', '<ul><li>La plántula solo necesita <b>agua sola</b>: tocá <b>Agua sola</b>.</li><li>Después aparece la barra de pH: tocá <b>Medir pH</b> justo cuando el marcador esté en la <b>franja verde</b>.</li><li>Cuanto más cerca del verde, mejor el bonus.</li></ul>');
-    else if (level === 1 && fk === 'nut') tutPause('g1_veg', 'Vegetativo o Floración', '<ul><li>Entre oleadas elegís cómo regar:</li><li><b>Vegetativo:</b> la próxima oleada va más rápida (dura menos).</li><li><b>Floración:</b> más cosecha y mejor calidad.</li><li>Después medí el pH y frená el marcador en <b>verde</b> para el bonus completo.</li></ul>');
-    else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<ul><li>Cuando termina el secado, los cogollos pasan a <b>frascos</b> en el estante.</li><li>Los frascos <b>curan durante los segundos activos de oleada</b>. Tocá el frasco para airearlo (burp) con el medidor en verde: si mantenés la humedad en rango, <b>mejora la calidad</b>.</li><li>Podés <b>darle frascos a Don Mateo</b> a cambio de <b>cupones de mejora</b>.</li></ul>');
+    if (level === 3 && wave === 0) tutPause('g3_tools', 'Herramientas', '<p><b>Trampas</b>: frenan voladores. <b>Tijeras</b>, <b>Regadera</b> y <b>Last Chance</b> te salvan apuros. Usalas desde la bandeja.</p>');
+    else if (level === 1 && wave === 0) tutPause('g1_water', 'Riego y pH', '<p>Tocá <b>Agua sola</b>. Después medí el pH y frená el marcador en la <b>franja verde</b>.</p>');
+    else if (level === 1 && fk === 'nut') tutPause('g1_veg', 'Vegetativo o Floración', '<p><b>Vegetativo</b>: la próxima oleada es más corta. <b>Floración</b>: más cosecha y calidad. Después medí el pH.</p>');
+    else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<p>Los frascos curan en las oleadas. Airealos tocando cuando el medidor esté en <b>verde</b>. Dáselos a Don Mateo por cupones.</p>');
   }
   function spawnRate() {
     var r = tut() ? 0.38 + 0.12 * (wave - 1) + 0.08 * (level - 1) : 0.6 + 0.1 * (wave - 1) + 0.07 * (lvE() - 1);
@@ -4422,7 +4422,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (level === 1) { layout(); }
     if (tipEl) tipEl.classList.remove('show'); tipsQ.length = 0;
     tip('harvest', 'Manicura: sin soltar el dedo, rodeá el cogollo cortando los tallos de las hojas grandes. Evitá el cogollo y las hojitas de azúcar.');
-    if (level === 1) tutPause('g1_man', 'Tu primera manicura', '<ul><li>Apoyá el dedo y <b>deslizá alrededor del cogollo sin soltarlo</b>.</li><li>Cortá los tallitos de las <b>hojas grandes</b> marcados con cruces amarillas.</li><li>Esquivá las <b>sugar leaves</b> (hojitas de azúcar) y el <b>cogollo</b>: cada corte errado resta calidad.</li><li>Sin errores y sin soltar el dedo: <b>¡Manicura perfecta!</b></li></ul>');
+    if (level === 1) tutPause('g1_man', 'Tu primera manicura', '<p>Deslizá alrededor del cogollo sin soltar el dedo y cortá los tallos de las hojas grandes. Esquivá sugar leaves y cogollo.</p>');
   }
   function manGeo() {
     var bw = Math.ceil(W / U), bh = Math.ceil(H / U);
