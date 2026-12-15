@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.8</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.9</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.8</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.9</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4587,11 +4587,11 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (k !== 'veg' && k !== 'flora') { showBreak(); return; }
     tiltStart();
   }
-  function tlFlipIn(n) { return (0.8 + Math.random() * 0.7) / (1 + 0.12 * (n - 1)); }
+  function tlFlipIn(n) { return (0.5 + Math.random() * 0.6) / (1 + 0.12 * (n - 1)); }
   function tiltStart() {
     var n = Math.max(1, plants.filter(function (p) { return p.alive; }).length);
     TL = { n: n, t: 0, dur: Math.min(4.5, 3 + 0.5 * (n - 1)), x: 0, v: 0, fill: 1, dir: Math.random() < 0.5 ? -1 : 1, flipT: 0, flips: 0, taps: 0,
-      amp: 0.36 + 0.18 * (n - 1), lim: Math.max(0.45, 0.9 - 0.13 * (n - 1)), lvl: 0.66 + 0.05 * Math.min(3, n - 1), spill: 0, k: feed.k, push: 0.15 };
+      amp: 0.58 + 0.28 * (n - 1), lim: Math.max(0.32, 0.63 - 0.09 * (n - 1)), lvl: 0.66 + 0.05 * Math.min(3, n - 1), spill: 0, k: feed.k, push: 0.112 };
     TL.flipT = tlFlipIn(n);
     showBreak();
   }
@@ -4623,7 +4623,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     var T = TL;
     T.flipT -= dt;
     if (T.flipT <= 0) { T.dir = -T.dir; T.flips++; T.flipT = tlFlipIn(T.n); T.v *= 0.3; }
-    var grow = 0.7 + 0.6 * Math.min(1, T.t / T.dur);
+    var grow = 0.75 + 1.0 * Math.min(1, T.t / T.dur);
     T.v += (T.dir * T.amp * grow * 2.4 - T.x * 0.6 - T.v * 1.6) * dt;
     T.x = clamp(T.x + T.v * dt, -1.4, 1.4);
     if (T.pushOk > 0) T.pushOk -= dt;
@@ -4675,7 +4675,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   /* ---- v2.8: info mode toggle + Don Mateo stage info bubbles ---- */
   var INFO_K = 'growDiary.juegoInfo.prueba', infoFull = LS.get(INFO_K) === 'full', infoSeen = {}, hvInfoDone = false;
-  function infoLabel() { return infoFull ? 'Info: completa' : 'Info: solo juego'; }
+  function infoLabel() { return infoFull ? 'Modo: Info completa' : 'Modo: Solo juego'; }
   function infoToggle() { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); showStart(); }
   var INFO_TX = {
     plantula: ['Plántula', ['Humedad alta y luz suave, pibe. Poquita agua: primero que arme raíces.', 'Recién brotó. Nada de sol fuerte ni encharcarla, que las raíces buscan solas.', 'La plántula quiere humedad alta. Regá poco y dejá que las raíces bajen.']],
@@ -4704,9 +4704,12 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     else if (!fk && wave >= waves) infoPause('cosecha', 'cosecha');
   }
   function infoPlay() {
-    if (!infoFull || tutP || st !== 'play') return;
+    if (st !== 'play') return;
+    /* v2.9: harvest look is independent of the info mode (v2.8 ran it only in Info completa) */
+    if (wave === waves && (waveDur() - waveT) / tmul <= 10) hvEarly();
+    if (!infoFull || tutP) return;
     if (wave === 3 && waveT >= waveDur() * 0.5) infoPause('flora', 'flora');
-    if (wave === waves && (waveDur() - waveT) / tmul <= 5) { hvEarly(); if (!hvInfoDone) { hvInfoDone = true; infoPause('cosecha', 'cosecha'); } }
+    if (wave === waves && (waveDur() - waveT) / tmul <= 10 && !hvInfoDone) { hvInfoDone = true; infoPause('cosecha', 'cosecha'); }
   }
   function hvEarly() {
     if (wave !== waves) return;
