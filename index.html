@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.9</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.10</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3006,21 +3006,21 @@ var GAME = window.GAME = (function () {
       '</div><p class="gm-dnote">' + DIFFS[diff].note + '</p>';
   }
   function coinH(n) { return '<span class="gm-tk" aria-hidden="true"></span><b>' + n + '</b> ' + (n === 1 ? 'cupón de mejora' : 'cupones de mejora'); }
-  function showStart() { playSfx('menu');
+  function showStart() { devShow(); playSfx('menu');
     var s = loadSave();
     card('<div class="gm-logo"><img alt="" src="' + icon() + '"></div><h2>Plagas en la carpa</h2>' +
       '<p class="gm-sub">Un padre, una hija enferma y un patio. Cultiva 3 veces con Don Mateo y después abastece al Club.</p>' +
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
-      diffPick() + rec() + '<div class="gm-btns">' +
+      diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.9</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.10</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
     if (v && !live()) return;
     paused = !!v;
     hudEl.classList.toggle('paused', paused);
-    if (paused) { stop(); render(); card('<h2>Pausa</h2>' + rec() + '<div class="gm-btns"><button type="button" class="gm-go" data-g="resume">Continuar</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>'); }
+    if (paused) { stop(); render(); card('<h2>Pausa</h2>' + rec() + '<div class="gm-btns"><button type="button" class="gm-go" data-g="resume">Continuar</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>'); }
     else { hideCard(); kick(); }
   }
   function live() { return st === 'comic' || st === 'germ' || st === 'intro' || st === 'play' || st === 'clear' || st === 'harvest'; }
@@ -3415,7 +3415,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (p.fadeT > 0) p.fadeT = Math.max(0, p.fadeT - dt); if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt); if (p.shakeT > 0) p.shakeT = Math.max(0, p.shakeT - dt);
       if (p.droopT > 0) p.droopT = Math.max(0, p.droopT - dt); if (p.canT > 0) p.canT = Math.max(0, p.canT - dt);
       if (p.bounce > 0) p.bounce = Math.max(0, p.bounce - dt); if (p.hurtT > 0) p.hurtT = Math.max(0, p.hurtT - dt); if (p.cutT >= 0) p.cutT += dt;
-      if (p.alive && p.hp <= 0) killPlant(p);
+      if (devGod && p.alive && p.hp < 100) p.hp = 100; if (p.alive && p.hp <= 0) killPlant(p);
     });
     if (st !== 'over' && plants.length && !plants.some(function (p) { return p.alive; })) { gameOver(); return; }
     if ((st === 'intro' || st === 'play' || st === 'harvest') && level >= 1) jars.forEach(function (j) {
@@ -4676,7 +4676,8 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   /* ---- v2.8: info mode toggle + Don Mateo stage info bubbles ---- */
   var INFO_K = 'growDiary.juegoInfo.prueba', infoFull = LS.get(INFO_K) === 'full', infoSeen = {}, hvInfoDone = false;
   function infoLabel() { return infoFull ? 'Modo: Info completa' : 'Modo: Solo juego'; }
-  function infoToggle() { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); showStart(); }
+  function infoToggle() { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); infoRefresh(); }
+  function infoRefresh() { if (paused) { paused = false; setPause(true); } else if (st === 'start') showStart(); var bs = root.querySelectorAll('[data-g=info]'); for (var i = 0; i < bs.length; i++) bs[i].textContent = infoLabel(); }
   var INFO_TX = {
     plantula: ['Plántula', ['Humedad alta y luz suave, pibe. Poquita agua: primero que arme raíces.', 'Recién brotó. Nada de sol fuerte ni encharcarla, que las raíces buscan solas.', 'La plántula quiere humedad alta. Regá poco y dejá que las raíces bajen.']],
     veg: ['Vegetativo', ['En vegetativo va 18 horas de luz y 6 de oscuridad, con buen nitrógeno.', 'Ahora arma su estructura: tallos y hojas. Si querés, hacé LST o topping.', 'Mucho nitrógeno y luz larga. Es cuando la planta construye su esqueleto.']],
@@ -4715,6 +4716,82 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
+  /* ---- v2.10: developer mode (5 taps on the version counter within 2 s) ---- */
+  var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
+  function devEnsure() {
+    if (devBtn) return;
+    var st0 = document.createElement('style');
+    st0.textContent = '.gm-devbtn{position:absolute;left:6px;bottom:6px;z-index:12;padding:4px 8px;font:800 11px/1 var(--mono);background:#c4f02e;color:#111;border:2px solid #000;display:none}.gm-devbtn.show{display:block}.gm-dev{position:absolute;inset:0;z-index:13;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.72);padding:10px}.gm-dev.show{display:flex}.gm-devp{width:100%;max-width:340px;max-height:92%;overflow:auto;background:#1d1a2b;border:3px solid #c4f02e;padding:10px;color:#f1f5ea}.gm-devp h3{margin:0 0 6px;color:#c4f02e;font-size:15px}.gm-devp h4{margin:8px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a9b39a}.gm-devg{display:flex;flex-wrap:wrap;gap:5px}.gm-devg button{flex:1 1 28%;min-height:36px;font:800 12px/1 var(--mono);background:#34304a;color:#fff;border:2px solid #000;padding:6px 4px}.gm-devg button.on{background:#c4f02e;color:#111}.gm-devmsg{font-size:11px;color:#ffe27a;min-height:14px;margin-top:6px}';
+    root.appendChild(st0);
+    devBtn = document.createElement('button'); devBtn.type = 'button'; devBtn.className = 'gm-devbtn'; devBtn.textContent = 'DEV'; root.appendChild(devBtn);
+    devEl = document.createElement('div'); devEl.className = 'gm-dev'; root.appendChild(devEl);
+    devBtn.addEventListener('click', function (e) { e.stopPropagation(); devOpen(); });
+    devEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest && e.target.closest('[data-dv]'); if (!b) { if (e.target === devEl) devClose(); return; }
+      devAct(b.getAttribute('data-dv'), b.getAttribute('data-v'));
+    });
+    devEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    devSync();
+  }
+  function devSync() { devEnsure0(); if (devBtn) devBtn.classList.toggle('show', devOn && isOpen); }
+  function devEnsure0() { if (!devBtn && root) devEnsure(); }
+  function devTapVer() {
+    var now = Date.now(); devTaps.push(now); devTaps = devTaps.filter(function (t) { return now - t <= 2000; });
+    if (devTaps.length >= 5) { devTaps = []; devOn = !devOn; LS.set(DEV_K, devOn ? '1' : '0'); devEnsure(); devSync(); if (!devOn) devClose(); try { pop(W / 2, L.top + 60, devOn ? 'Modo DEV activado' : 'Modo DEV desactivado', '#c4f02e', 13); } catch (e) {} render(); }
+  }
+  function devBindVer() {
+    document.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && (t.closest('.gm-ver') || t.closest('.pruebaver') || t.closest('.pruebatag'))) devTapVer(); }, true);
+  }
+  function devOpen() { devEnsure(); devRender(); devEl.classList.add('show'); }
+  function devClose() { if (devEl) devEl.classList.remove('show'); }
+  function devRender() {
+    var h = '<div class="gm-devp"><h3>Modo desarrollador</h3><h4>Ir a nivel</h4><div class="gm-devg">';
+    for (var i = 1; i <= 4; i++) h += '<button type="button" data-dv="lvl" data-v="' + i + '"' + (level === i ? ' class="on"' : '') + '>Patio ' + i + '</button>';
+    for (var c = 5; c <= 10; c++) h += '<button type="button" data-dv="lvl" data-v="' + c + '"' + (level === c ? ' class="on"' : '') + '>Club ' + (c - 4) + '</button>';
+    h += '</div><h4>Ir a oleada (cultivo actual: ' + waves + ' oleadas)</h4><div class="gm-devg">';
+    for (var w = 1; w <= waves; w++) h += '<button type="button" data-dv="wave" data-v="' + w + '"' + (wave === w ? ' class="on"' : '') + '>Oleada ' + w + '</button>';
+    h += '</div><h4>Acciones</h4><div class="gm-devg">' +
+      '<button type="button" data-dv="skip10">Saltar a 10 s</button>' +
+      '<button type="button" data-dv="jug">Juego del bidón</button>' +
+      '<button type="button" data-dv="info"' + (infoFull ? ' class="on"' : '') + '>' + (infoFull ? 'Info completa' : 'Solo juego') + '</button>' +
+      '<button type="button" data-dv="coins">+5 cupones</button>' +
+      '<button type="button" data-dv="god"' + (devGod ? ' class="on"' : '') + '>Planta invulnerable: ' + (devGod ? 'sí' : 'no') + '</button>' +
+      '</div><div class="gm-devmsg">' + devMsg + '</div><div class="gm-devg"><button type="button" data-dv="close">Cerrar</button></div></div>';
+    devEl.innerHTML = h;
+  }
+  function devAct(a, v) {
+    devMsg = '';
+    if (a === 'close') { devClose(); return; }
+    if (a === 'lvl') {
+      var n = +v; devClose(); tutClear(); paused = false; hudEl.classList.remove('paused');
+      if (cbarEl) cbarEl.classList.remove('show'); comic = null; germ = null;
+      score = 0; startLevel(n); kick(); return;
+    }
+    if (a === 'wave') {
+      var k = +v;
+      if (!(st === 'play' || st === 'break' || st === 'clear' || st === 'intro')) { devMsg = 'Primero entrá a un cultivo.'; devRender(); return; }
+      devClose(); tutClear(); paused = false; hudEl.classList.remove('paused');
+      if (cbarEl) cbarEl.classList.remove('show');
+      wave = k - 1; feed = null; pests = [];
+      plants.forEach(function (p) { if (!p.alive) { p.alive = true; p.hp = 100; } var f = wave <= 0 ? 0 : wave <= 1 ? 4 : wave <= 2 ? 7 : 10; p.fr = f; p.prev = f; p.stage = stageOf(f); });
+      waveT = 0; enterBreak(); kick(); return;
+    }
+    if (a === 'skip10') {
+      if (st !== 'play') { devMsg = 'Solo durante una oleada.'; devRender(); return; }
+      waveT = Math.max(waveT, waveDur() - 10 * tmul); devClose(); kick(); return;
+    }
+    if (a === 'jug') {
+      if (st !== 'break') { devMsg = 'Solo entre oleadas (pantalla de riego).'; devRender(); return; }
+      if (!feed) feed = { k: null, ph: null };
+      feed = { k: 'veg', ph: null }; devClose(); tiltStart(); return;
+    }
+    if (a === 'info') { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); infoRefresh(); devRender(); return; }
+    if (a === 'coins') { coins += 5; devMsg = 'Cupones: ' + coins; devRender(); renderTray(); return; }
+    if (a === 'god') { devGod = !devGod; devRender(); return; }
+  }
+  devBindVer();
+  function devShow() { devEnsure(); devSync(); }
   /* ---- loop ---- */
   function want() { return isOpen && !dbg.manual && !paused && !document.hidden && (live() || parts.length || pops.length || nugs.length); }
   function kick() { if (!raf && want()) { last = 0; raf = requestAnimationFrame(tick); } }
