@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.5</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.6</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.5</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.6</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -3062,7 +3062,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
     hideCard(); paused = false; hudEl.classList.remove('paused'); tutClear(); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0;
-    level = n; waves = 4; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
+    level = n; waves = n <= 4 ? 4 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
     if (dryAll().length) tip('dry', 'Secadero: durante 2 oleadas toca el mini fan y el deshumidificador cuando su medidor esté en verde. Si fallas, baja la calidad.');
     var np = n <= 4 ? 1 : Math.min(n - 3, 4); plants = [];
     for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
@@ -3118,12 +3118,12 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     wave++; cfg(); spawned = 0; nextSpawn = 0.5; waveT = 0; spAcc = 0.6; st = 'play'; waveHits = 0; waveKills = 0; waveCoins = 0; renderTray();
     banner('Oleada ' + wave, (wave === waves ? '¡Última oleada! · ' : '') + Math.round(waveDur() / tmul) + ' s');
   }
-  function stageFor(w) { return stageOf(frameAt(w / waves)); }
+  function stageFor(w) { return stageOf(w >= waves ? 12 : w <= 1 ? 4 : 10); }
   function waveClear() {
     st = 'clear'; phaseT = 1.2; var ns = stageFor(wave), pts = 0, os = plants.length ? plants[0].stage : 0;
     plants.forEach(function (p) {
       if (!p.alive) return; p.hp = Math.min(100, p.hp + 15);
-      var nf = frameAt(wave / waves); if (nf !== p.fr) { p.prev = p.fr; p.fr = nf; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); } p.stage = stageOf(p.fr);
+      var nf = wave >= waves ? 12 : wave <= 1 ? 4 : 10; if (nf !== p.fr) { p.prev = p.fr; p.fr = nf; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); } p.stage = stageOf(p.fr);
       pts += 25;
     });
     score += pts; pop(W / 2, L.top + 120, 'Oleada superada +' + pts, '#c4f02e', 16);
@@ -4092,7 +4092,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<p>Los frascos curan en las oleadas. Airealos tocando cuando el medidor esté en <b>verde</b>. Dáselos a Don Mateo por cupones.</p>');
   }
   function spawnRate() {
-    var r = tut() ? 0.49 + 0.16 * (wave - 1) + 0.10 * (level - 1) : 0.78 + 0.13 * (wave - 1) + 0.09 * (lvE() - 1);
+    var r = tut() ? 0.46 + 0.14 * (wave - 1) + 0.10 * (level - 1) : 0.72 + 0.12 * (wave - 1) + 0.08 * (lvE() - 1);
     return r * D().rate * (1 - 0.06 * UL('vent'));
   }
   /* drying and curing advance only with active wave seconds (never in breaks or in the Club) */
