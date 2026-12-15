@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.7</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.8</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2962,7 +2962,7 @@ var GAME = window.GAME = (function () {
       else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
       else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') clubClose();
       else if (g === 'feed') { if (feed && !feed.k) { feedChosen(b.getAttribute('data-k')); } }
-      else if (g === 'ph') measurePh(); else if (g === 'skip') comicEnd(); else if (g === 'story') startComic(false);
+      else if (g === 'ph') measurePh(); else if (g === 'skip') comicEnd(); else if (g === 'info') infoToggle(); else if (g === 'story') startComic(false);
       else if (g === 'tool') useTool(b.getAttribute('data-t'));
       else if (g === 'theme') { theme = theme === 'tent' ? 'out' : 'tent'; LS.set(K.theme, theme); bg = drawBg(); render(); var tb = cardEl.querySelector('[data-g=theme]'); if (tb) tb.textContent = themeLabel(); }
     });
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.7</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.8</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -3384,6 +3384,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (tutPlay()) return;
       waveT += dt * tmul; spAcc += spawnRate() * dt;
       if (wave === 3 && waveT >= waveDur() * 0.5) plants.forEach(function (p) { if (p.alive && p.stage === 2) { p.prev = p.fr; p.fr = 10; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } }); /* v2.7: Prefloración -> Floración at 50% of the first Floración wave */
+      infoPlay();
       while (spAcc >= 1) { spAcc -= 1; if (pests.length < cap) spawn(); }
       activeTick(dt);
       if (waveT >= waveDur()) timeUp();
@@ -4036,7 +4037,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   var MATEO_T = ['tijeras', 'regadera', 'trampas', 'lastchance'];
   var MATEO = [
     ['Regá cuando la gota se ponga verde. Ni antes, ni después.', 'Esos bichitos rojos son ácaros. Si los dejás comer, ponen más. ¡Rápido!', 'Los pulgones vienen en grupo. Aplastalos antes de que se agarren.', 'Ya está. Cortá el tallo y sacale las hojas grandes.'],
-    ['Te armé una caja de secado. Tocá el fan y el deshumidificador en verde.', 'Ahora crece: dale Vegetativo. Mantené el celu derecho, que no se vuelque.', 'Ahora florece: dale Floración. El moho blanco titila antes de atacar, tocalo ahí.', 'Última agua sola: es el lavado. Así sabe mejor.'],
+    ['Te armé una caja de secado. Tocá el fan y el deshumidificador en verde.', 'Ahora crece: dale Vegetativo. Tocá del lado contrario, que no se vuelque.', 'Ahora florece: dale Floración. El moho blanco titila antes de atacar, tocalo ahí.', 'Última agua sola: es el lavado. Así sabe mejor.'],
     ['Hoy te muestro mis herramientas: las trampas atrapan voladores.', 'Ahora crece: dale Vegetativo y la próxima oleada pasa más rápido.', 'En floración, Floración: más cogollos y mejor calidad. Las trampas frenan a los voladores.', 'Uno más y estás listo para el Club.'],
     ['Última prueba en el patio antes del Club: aplicá todo lo que aprendiste.', 'Ahora crece: dale Vegetativo. Que no se vuelque.', 'Ahora florece: dale Floración. Ya conocés los seis bichos, no dejes que se reproduzcan.', 'Bien, pibe. Ya estás listo para cultivar para el Club.']
   ];
@@ -4088,7 +4089,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!tut()) return;
     if (level === 3 && wave === 0) tutPause('g3_tools', 'Herramientas', '<p><b>Trampas</b>: frenan voladores. <b>Tijeras</b>, <b>Regadera</b> y <b>Last Chance</b> te salvan apuros. Usalas desde la bandeja.</p>');
     else if (level === 1 && wave === 0) tutPause('g1_water', 'Riego y pH', '<p>Tocá <b>Agua sola</b>. Después medí el pH y frená el marcador en la <b>franja verde</b>.</p>');
-    else if (level === 1 && fk === 'veg') tutPause('g1_veg', 'Vegetativo', '<p>Dale <b>Vegetativo</b>. Mantené el celu derecho para que no se vuelque.</p>');
+    else if (level === 1 && fk === 'veg') tutPause('g1_veg', 'Vegetativo', '<p>Dale <b>Vegetativo</b>. Tocá del lado contrario para que no se vuelque.</p>');
     else if (level === 1 && fk === 'flora') tutPause('g1_flora', 'Floración', '<p>Ahora florece: <b>Floración</b> da más cogollos y calidad.</p>');
     else if (level >= 2 && wave > 0 && jars.length) tutPause('g2_cure', 'Curado y frascos', '<p>Los frascos curan en las oleadas. Airealos tocando cuando el medidor esté en <b>verde</b>. Dáselos a Don Mateo por cupones.</p>');
   }
@@ -4163,7 +4164,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     } else if (feed.ph == null && (feed.k === 'veg' || feed.k === 'flora')) {
       h += '<p class="gm-sub"><b>¡Que no se vuelque!</b></p><canvas class="gm-tilt" width="64" height="56" style="display:block;width:192px;height:168px;margin:4px auto;image-rendering:pixelated;touch-action:none;background:#14121c;border:2px solid #000"></canvas>' +
         '<div class="gm-tlm" style="height:10px;margin:4px 30px;border:2px solid #000;background:#2a2238"><i style="display:block;height:100%;width:100%;background:#5bbf3a"></i></div>' +
-        '<p class="gm-sub" style="font-size:11px">' + (tlOK && tlSeen ? 'Mantené el celu derecho' : 'Deslizá el dedo a los costados para nivelar') + ' · <span class="gm-tlt"></span></p>';
+        '<p class="gm-sub" style="font-size:11px">' + 'Tocá del lado contrario para nivelar' + ' · <span class="gm-tlt"></span></p>';
     } else if (feed.ph == null) {
       h += '<p class="gm-sub">Detén el pH en la franja verde</p><div class="gm-ph"><i class="gm-phm"></i></div><button type="button" class="gm-go gm-phb" data-g="ph">Medir pH</button>';
     } else {
@@ -4198,7 +4199,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     h += mateoLine() + (fk ? feedHtml(fk) : '') + jarLine() + dryLine() + '<p class="gm-coins">' + coinH(coins) + '</p><p class="gm-paused">En pausa: nada se seca ni se cura hasta que continúes.</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="nextwave"' + (need ? ' disabled aria-disabled="true"' : '') + '>' + (need ? (fk === 'veg' || fk === 'flora' ? 'Primero terminá ¡Que no se vuelque!' : 'Primero riega y mide el pH') : wave < waves ? 'Continuar · Oleada ' + (wave + 1) : 'Continuar · ¡A cosechar!') + '</button>' +
       '<button type="button" class="gm-alt gm-clubb" data-g="club">' + (clubOn() ? 'Club y Herramientas' : 'Trueque con Don Mateo') + '</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>';
-    card2(h); if (TL) tlBind(); tutBreak(fk);
+    card2(h); if (TL) tlBind(); tutBreak(fk); infoBreak(fk);
   }
   /* ---- low-res pixel buffer (same 3x pixel as the backgrounds) ---- */
   function lowres() { var bw = Math.ceil(W / U), bh = Math.ceil(H / U); if (!LRc || LRc.width !== bw || LRc.height !== bh) { LRc = document.createElement('canvas'); LRc.width = bw; LRc.height = bh; LRx = LRc.getContext('2d'); } LRx.clearRect(0, 0, bw, bh); return LRx; }
@@ -4578,32 +4579,36 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     b.textContent = spd2 ? '2×' : '1×'; b.classList.toggle('on', spd2); b.setAttribute('aria-pressed', spd2 ? 'true' : 'false');
   }
   function spdToggle() { spd2 = !spd2; LS.set(SPD_K, spd2 ? '2' : '1'); spdBtn(); }
-  /* ---- v2.5: tilt mini-game replaces pH for Vegetativo / Floración feeds ---- */
-  var TL = null, tlRaf = 0, tlLast = 0, tlOK = null, tlG = 0, tlSeen = false, tlDrag = null;
-  function tlOrient(e) { if (e.gamma == null && e.beta == null) return; tlSeen = true; var g = e.gamma || 0; if (Math.abs(e.beta || 0) > 135) g = -g; tlG = clamp(g / 28, -1.3, 1.3); }
+  /* ---- v2.8: tap jug mini-game (¡Que no se vuelque!) for Vegetativo / Floración feeds; no gyroscope ---- */
+  var TL = null, tlRaf = 0, tlLast = 0, tlBound = false;
   function feedChosen(k) {
     if (!feed || feed.k) return;
     feed.k = k; playSfx('menu');
     if (k !== 'veg' && k !== 'flora') { showBreak(); return; }
-    var go = function (ok) { tlOK = ok; tiltStart(); };
-    try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(function (r) { go(r === 'granted'); }, function () { go(false); });
-      } else go(typeof DeviceOrientationEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
-    } catch (e) { go(false); }
+    tiltStart();
   }
+  function tlFlipIn(n) { return (0.8 + Math.random() * 0.7) / (1 + 0.12 * (n - 1)); }
   function tiltStart() {
     var n = Math.max(1, plants.filter(function (p) { return p.alive; }).length);
-    TL = { n: n, t: 0, dur: Math.min(4.5, 3 + 0.5 * (n - 1)), x: 0, v: 0, fill: 1, drift: 0, ph1: Math.random() * 6.28, ph2: Math.random() * 6.28,
-      amp: 0.55 + 0.3 * (n - 1), lim: Math.max(0.42, 0.85 - 0.13 * (n - 1)), lvl: 0.66 + 0.05 * Math.min(3, n - 1), ctl: 0, sensor: false, wait: 0, spill: 0, k: feed.k };
-    if (tlOK) window.addEventListener('deviceorientation', tlOrient);
+    TL = { n: n, t: 0, dur: Math.min(4.5, 3 + 0.5 * (n - 1)), x: 0, v: 0, fill: 1, dir: Math.random() < 0.5 ? -1 : 1, flipT: 0, flips: 0, taps: 0,
+      amp: 0.36 + 0.18 * (n - 1), lim: Math.max(0.45, 0.9 - 0.13 * (n - 1)), lvl: 0.66 + 0.05 * Math.min(3, n - 1), spill: 0, k: feed.k, push: 0.15 };
+    TL.flipT = tlFlipIn(n);
     showBreak();
   }
+  function tlTap(e) {
+    if (!TL || !feed || st !== 'break') return;
+    var pn = cardEl.querySelector('.gm-feed'); if (!pn || !pn.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('button')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (tutP || paused) return;
+    var r = cardEl.getBoundingClientRect(), side = e.clientX < r.left + r.width / 2 ? -1 : 1;
+    if (TL.cool > 0) return; TL.cool = 0.09;
+    TL.taps++;
+    if (side === -TL.dir) { TL.v -= TL.dir * 0.6; TL.x -= TL.dir * TL.push; TL.pushOk = 0.25; } else { TL.v += TL.dir * 0.5; TL.x += TL.dir * 0.08; }
+    TL.x = clamp(TL.x, -1.4, 1.4);
+  }
   function tlBind() {
-    var c = cardEl.querySelector('.gm-tilt'); if (!c || !TL) return;
-    c.addEventListener('pointerdown', function (e) { tlDrag = { x: e.clientX, c0: TL ? TL.ctl : 0 }; try { c.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
-    c.addEventListener('pointermove', function (e) { if (tlDrag && TL && !TL.sensor) TL.ctl = clamp(tlDrag.c0 + (e.clientX - tlDrag.x) / (c.getBoundingClientRect().width * 0.35 || 100), -1.3, 1.3); });
-    var up = function () { tlDrag = null; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    if (!tlBound) { cardEl.addEventListener('pointerdown', tlTap, true); tlBound = true; }
     tlLast = 0; if (!tlRaf) tlRaf = requestAnimationFrame(tlFrame);
   }
   function tlFrame(now) {
@@ -4613,15 +4618,16 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     tlDraw();
     if (TL) tlRaf = requestAnimationFrame(tlFrame);
   }
-  function tlStop() { if (tlRaf) cancelAnimationFrame(tlRaf); tlRaf = 0; window.removeEventListener('deviceorientation', tlOrient); TL = null; tlDrag = null; }
+  function tlStop() { if (tlRaf) cancelAnimationFrame(tlRaf); tlRaf = 0; TL = null; }
   function tlStep(dt) {
-    var T = TL; T.wait += dt;
-    if (tlOK && tlSeen) T.sensor = true;
-    var ctl = T.sensor ? tlG : T.ctl;
-    T.drift = T.amp * (Math.sin(T.t * 1.3 + T.ph1) * 0.7 + Math.sin(T.t * 2.9 + T.ph2) * 0.3);
-    T.v += ((T.x - ctl) * 2.2 + T.drift * 1.6 - T.v * 1.1) * dt;
+    var T = TL;
+    T.flipT -= dt;
+    if (T.flipT <= 0) { T.dir = -T.dir; T.flips++; T.flipT = tlFlipIn(T.n); T.v *= 0.3; }
+    var grow = 0.7 + 0.6 * Math.min(1, T.t / T.dur);
+    T.v += (T.dir * T.amp * grow * 2.4 - T.x * 0.6 - T.v * 1.6) * dt;
     T.x = clamp(T.x + T.v * dt, -1.4, 1.4);
-    if (T.t < 0.4) { T.x *= 0.9; }
+    if (T.pushOk > 0) T.pushOk -= dt;
+    if (T.cool > 0) T.cool -= dt;
     T.t += dt;
     var over = Math.abs(T.x) - T.lim;
     T.spill = over > 0 ? 1 : 0;
@@ -4659,7 +4665,52 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       x.fillStyle = T.spill ? '#ffd0c0' : L.q; if (sy < bot) x.fillRect(18 + i, sy, 1, 1);
     }
     if (T.spill) { var dx = T.x > 0 ? 47 : 14, yy = 15 + Math.floor((T.t * 30) % 30); x.fillStyle = L.q; x.fillRect(dx, yy, 2, 3); x.fillRect(dx + (T.x > 0 ? 2 : -2), yy + 8, 2, 2); }
+    /* hint: flashing pixel arrow on the side to tap (opposite of the drift) */
+    if (Math.floor(T.t * 4) % 2 === 0 || T.spill) {
+      x.fillStyle = '#ffe27a';
+      if (T.dir > 0) { x.fillRect(4, 26, 8, 3); x.fillRect(4, 24, 2, 7); x.fillRect(6, 25, 2, 5); }
+      else { x.fillRect(52, 26, 8, 3); x.fillRect(58, 24, 2, 7); x.fillRect(56, 25, 2, 5); }
+    }
     x.fillStyle = '#1b1420'; x.fillRect(28, 52, 8, 3);
+  }
+  /* ---- v2.8: info mode toggle + Don Mateo stage info bubbles ---- */
+  var INFO_K = 'growDiary.juegoInfo.prueba', infoFull = LS.get(INFO_K) === 'full', infoSeen = {}, hvInfoDone = false;
+  function infoLabel() { return infoFull ? 'Info: completa' : 'Info: solo juego'; }
+  function infoToggle() { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); showStart(); }
+  var INFO_TX = {
+    plantula: ['Plántula', ['Humedad alta y luz suave, pibe. Poquita agua: primero que arme raíces.', 'Recién brotó. Nada de sol fuerte ni encharcarla, que las raíces buscan solas.', 'La plántula quiere humedad alta. Regá poco y dejá que las raíces bajen.']],
+    veg: ['Vegetativo', ['En vegetativo va 18 horas de luz y 6 de oscuridad, con buen nitrógeno.', 'Ahora arma su estructura: tallos y hojas. Si querés, hacé LST o topping.', 'Mucho nitrógeno y luz larga. Es cuando la planta construye su esqueleto.']],
+    pre: ['Prefloración', ['Cambiamos a 12 horas de luz y 12 de oscuridad. Aparecen los pistilos.', 'Mirá los pelitos blancos en los nudos: ya arrancó la flora. Y se viene el estirón.', 'Con 12/12 empieza a florar. En estas semanas se estira mucho, dale espacio.']],
+    flora: ['Floración', ['En flora pide más fósforo y potasio. Se empiezan a formar los tricomas.', 'Bajá la humedad, pibe: así los cogollos no agarran moho.', 'Los cogollos engordan. Más P y K, buena ventilación y aire seco.']],
+    lavado: ['Lavado', ['Ahora agua sola, una o dos semanas, para que se vayan las sales.', 'Si las hojas amarillean en el lavado, es normal: usa lo que guardó.', 'El lavado limpia las sales y mejora el sabor. Solo agua, nada más.']],
+    cosecha: ['Cosecha', ['Mirá los tricomas: lechosos es el punto justo, ámbar pega más sedante.', 'Ya está lista para cortar. Después los cogollos se secan despacio y parejo.', 'Si la mayoría de los tricomas están lechosos, es hora. Luego, a secar.']]
+  };
+  function infoPause(id, key) {
+    if (!infoFull || !isOpen || tutP || infoSeen[level + ':' + id]) return false;
+    infoSeen[level + ':' + id] = 1;
+    var a = INFO_TX[key], ix = Math.floor(Math.random() * a[1].length), last = +LS.get(INFO_K + '.' + key);
+    if (ix === last) ix = (ix + 1) % a[1].length;
+    LS.set(INFO_K + '.' + key, String(ix));
+    tutEnsure(); tutP = 'info:' + id;
+    tutEl.innerHTML = '<div class="gm-cb"><div class="gm-bub" data-tp="1"><div class="gm-cap">' + a[0] + '</div><p>' + a[1][ix] + '</p><button type="button" class="gm-go" data-tp="1">Entendido</button></div><div class="gm-tail"></div><div class="gm-face"><img alt="Don Mateo" src="' + toolIcon('mateo') + '"><span>Don Mateo</span></div></div>';
+    tutEl.classList.add('show'); return true;
+  }
+  function infoBreak(fk) {
+    if (!infoFull || tutP || TL) return;
+    if (wave === 0) infoPause('plantula', 'plantula');
+    else if (fk === 'veg') infoPause('veg', 'veg');
+    else if (fk === 'flora' && wave === 2) infoPause('pre', 'pre');
+    else if (fk === 'lavado') infoPause('lavado', 'lavado');
+    else if (!fk && wave >= waves) infoPause('cosecha', 'cosecha');
+  }
+  function infoPlay() {
+    if (!infoFull || tutP || st !== 'play') return;
+    if (wave === 3 && waveT >= waveDur() * 0.5) infoPause('flora', 'flora');
+    if (wave === waves && (waveDur() - waveT) / tmul <= 5) { hvEarly(); if (!hvInfoDone) { hvInfoDone = true; infoPause('cosecha', 'cosecha'); } }
+  }
+  function hvEarly() {
+    if (wave !== waves) return;
+    plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
   /* ---- loop ---- */
   function want() { return isOpen && !dbg.manual && !paused && !document.hidden && (live() || parts.length || pops.length || nugs.length); }
@@ -4683,7 +4734,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
         jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
     },
     debug: {
-      speed: function (v) { ts = v; }, skipComic: function () { comicEnd(); }, germTap: function () { germTap(); }, feedPick: function (k) { feedChosen(k); }, tiltInfo: function () { return TL ? { t: TL.t, fill: TL.fill, x: TL.x, sensor: TL.sensor, dur: TL.dur, n: TL.n } : null; }, measure: function () { measurePh(); }, peaceful: function (v) { peaceful = !!v; },
+      speed: function (v) { ts = v; }, skipComic: function () { comicEnd(); }, germTap: function () { germTap(); }, feedPick: function (k) { feedChosen(k); }, tiltInfo: function () { return TL ? { t: TL.t, fill: TL.fill, x: TL.x, dir: TL.dir, flips: TL.flips, taps: TL.taps, dur: TL.dur, n: TL.n } : null; }, infoMode: function () { return infoFull; }, tutId: function () { return tutP; }, measure: function () { measurePh(); }, peaceful: function (v) { peaceful = !!v; },
       spawn: function (t, n) { for (var i = 0; i < (n || 1); i++) spawn(t); kick(); },
       clearWave: function () { pests = []; spawned = quota; waveT = 1e9; },
       toHarvest: function () { pests = []; wave = waves; quota = 0; spawned = 0; waveT = 1e9; st = 'play'; dbg.autoOnce = true; kick(); },
