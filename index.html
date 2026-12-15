@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.6</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.7</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.6</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.7</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -3123,7 +3123,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     st = 'clear'; phaseT = 1.2; var ns = stageFor(wave), pts = 0, os = plants.length ? plants[0].stage : 0;
     plants.forEach(function (p) {
       if (!p.alive) return; p.hp = Math.min(100, p.hp + 15);
-      var nf = wave >= waves ? 12 : wave <= 1 ? 4 : 10; if (nf !== p.fr) { p.prev = p.fr; p.fr = nf; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); } p.stage = stageOf(p.fr);
+      var nf = wave >= waves ? 12 : wave <= 1 ? 4 : wave === 2 ? 7 : 10; if (nf !== p.fr) { p.prev = p.fr; p.fr = nf; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); } p.stage = stageOf(p.fr);
       pts += 25;
     });
     score += pts; pop(W / 2, L.top + 120, 'Oleada superada +' + pts, '#c4f02e', 16);
@@ -3383,6 +3383,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     else if (st === 'play' && !dbg.quiet) {
       if (tutPlay()) return;
       waveT += dt * tmul; spAcc += spawnRate() * dt;
+      if (wave === 3 && waveT >= waveDur() * 0.5) plants.forEach(function (p) { if (p.alive && p.stage === 2) { p.prev = p.fr; p.fr = 10; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } }); /* v2.7: Prefloración -> Floración at 50% of the first Floración wave */
       while (spAcc >= 1) { spAcc -= 1; if (pests.length < cap) spawn(); }
       activeTick(dt);
       if (waveT >= waveDur()) timeUp();
