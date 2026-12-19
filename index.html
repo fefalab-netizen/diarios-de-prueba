@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.1</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.1</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4718,7 +4718,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.1: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4740,11 +4740,13 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     gbEl = document.createElement('div'); gbEl.className = 'gm-gb';
     root.appendChild(gbFace); root.appendChild(gbEl);
     gbFace.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    gbFace.addEventListener('click', function (e) { e.stopPropagation(); if (!gbFace.classList.contains('show')) return; if (gbEl.classList.contains('show')) { gbEl.classList.remove('show'); return; } gbSay(gbLast || GB_TX[germ.step] || GB_TX[0]); });
+    gbFace.addEventListener('click', function (e) { e.stopPropagation(); if (!gbFace.classList.contains('show')) return; if (gbEl.classList.contains('show')) { gbHide(); return; } var gt = (germ && gbStep !== null) ? (gbLast || GB_TX[germ.step] || GB_TX[0]) : (gsKey ? GS_TX[gsKey] : (gbLast || GB_TX[0])); gbSay(gt); });
     gbEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    gbEl.addEventListener('click', function (e) { e.stopPropagation(); gbEl.classList.remove('show'); });
+    gbEl.addEventListener('click', function (e) { e.stopPropagation(); gbHide(); });
   }
-  function gbSay(t) { gbLast = t; gbEl.textContent = '«' + t + '»'; gbEl.classList.add('show'); }
+  var gbPestOn = false, gbPestT = 0;
+  function gbHide() { gbPestOn = false; clearTimeout(gbPestT); if (gbEl) gbEl.classList.remove('show'); }
+  function gbSay(t, pest) { if (!pest) gbLast = t; gbPestOn = !!pest; clearTimeout(gbPestT); if (pest) gbPestT = setTimeout(function () { if (gbPestOn) gbHide(); }, 3000); gbEl.textContent = '«' + t + '»'; gbEl.classList.add('show'); }
   function gbSyncGerm() {
     if (!root) return;
     if (st !== 'germ' || !germ || !isOpen) { if (gbEl) { gbEl.classList.remove('show'); gbFace.classList.remove('show'); } gbStep = null; return; }
@@ -4756,7 +4758,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12: soft-fail yield damage ---- */
+  /* ---- v2.12.1: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4792,7 +4794,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.1: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4832,12 +4834,13 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       var f0 = gsKey === null; gsKey = k; gbLast = GS_TX[k];
       if (infoFull) gbSay(GS_TX[k]); else if (!f0) gbEl.classList.remove('show');
     } else if (pest && !gsPest) {
-      gsPest = true; gbLast = GS_TX.pest;
-      if (infoFull) gbSay(GS_TX.pest);
+      gsPest = true;
+      if (infoFull && !seen('tp:mateo_bugs')) { markSeen('tp:mateo_bugs'); gbSay(GS_TX.pest, true); }
     }
     if (!pest) gsPest = false;
+    if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.1: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
