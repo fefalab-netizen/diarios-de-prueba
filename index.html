@@ -1333,7 +1333,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.10</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.11</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3038,7 +3038,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.10</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.11</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4743,7 +4743,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12.10: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.11: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4783,7 +4783,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12.10: soft-fail yield damage ---- */
+  /* ---- v2.12.11: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4819,7 +4819,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12.10: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.11: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4865,7 +4865,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!pest) gsPest = false;
     if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12.10: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.11: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
@@ -7118,7 +7118,7 @@ body.nb34-on #app{display:none}
 (function () {
 'use strict';
 var KEY = 'growDiary.gardenSun.prueba', N = 20, RAD = Math.PI / 180;
-var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
+var S = { g: null, scale: 1, north: 0, lat: 42.44, lon: -123.33, tz: 'America/Los_Angeles', city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
 function blank() { var a = []; for (var i = 0; i < N * N; i++) a.push(0); return a; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function load() {
@@ -7129,6 +7129,7 @@ function load() {
     } } catch (_) {}
   if (!S.g) { S.g = blank(); example(); }
   if (!S.date) S.date = today();
+  if (S.lon === undefined || S.tz === undefined) { if (S.lat === 42.44 && (!S.city || S.city === 'Grants Pass, OR')) { S.lon = -123.33; S.tz = 'America/Los_Angeles'; } else { S.lon = null; S.tz = ''; } }
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
 function resize(n2) {
@@ -7152,8 +7153,28 @@ function example() {
 /* ---- solar position ---- */
 function dayOfYear(ds) { var p = ds.split('-').map(Number); var d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return Math.round((d - Date.UTC(p[0], 0, 1)) / 86400000) + 1; }
 function decl(n) { return 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365); }
-function sunPos(lat, ds, hour) {
-  var phi = lat * RAD, dl = decl(dayOfYear(ds)) * RAD, H = 15 * (hour - 12) * RAD;
+function tzOffsetMin(tz, ds) {
+  if (!tz) return null;
+  try {
+    var p = ds.split('-').map(Number);
+    var probe = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12, 0, 0));
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(probe);
+    var m = {}; parts.forEach(function (x) { m[x.type] = +x.value; });
+    var localUtc = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute);
+    return Math.round((localUtc - probe.getTime()) / 60000);
+  } catch (_) { return null; }
+}
+function sunPos(lat, ds, hour, lon, tz) {
+  var phi = lat * RAD, n = dayOfYear(ds);
+  var gamma = (2 * Math.PI / 365) * (n - 1 + (hour - 12) / 24);
+  var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  var dl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  var tzMin = (lon != null && tz) ? tzOffsetMin(tz, ds) : null, H;
+  if (tzMin != null) { var tst = hour * 60 + eqtime + 4 * lon - tzMin; H = (tst / 4 - 180) * RAD; }
+  else H = 15 * (hour - 12) * RAD;
   var s = Math.sin(phi) * Math.sin(dl) + Math.cos(phi) * Math.cos(dl) * Math.cos(H);
   var el = Math.asin(Math.max(-1, Math.min(1, s)));
   var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dl) * Math.cos(phi)) / RAD + 180;
@@ -7179,8 +7200,8 @@ function dayHours(sun0) {
   var hrs = [], plots = [];
   for (var i = 0; i < N * N; i++) if (S.g[i] === 1) plots.push(i);
   var res = {}; plots.forEach(function (p) { res[p] = 0; });
-  for (var k = 0; k < 32; k++) {
-    var t = 5 + k * 0.5 + 0.25, sp = sunPos(S.lat, S.date, t);
+  for (var k = 0; k < 37; k++) {
+    var t = 4 + k * 0.5 + 0.25, sp = sunPos(S.lat, S.date, t, S.lon, S.tz);
     if (sp.el <= 0) continue;
     plots.forEach(function (p) { if (!shaded(p, sp)) res[p] += 0.5; });
   }
@@ -7206,7 +7227,7 @@ function build() {
   h += '<div class="row"><input type="range" id="s-north" min="0" max="359" step="1" aria-label="Grados del norte"><span class="lbl" id="s-northv"></span></div>';
   h += '<div class="row"><input type="text" id="s-city" placeholder="Ciudad" aria-label="Ciudad"><button type="button" data-s="find">Buscar</button><span class="lbl">Latitud</span><input type="number" id="s-lat" step="0.01" min="-90" max="90" aria-label="Latitud"></div>';
   h += '<div class="row"><input type="date" id="s-date" aria-label="Fecha"><button type="button" data-day="hoy">Hoy</button><button type="button" data-day="verano">Verano</button><button type="button" data-day="invierno">Invierno</button><button type="button" data-day="equi">Equinoccio</button></div>';
-  h += '<div class="row"><span class="lbl" id="s-tv"></span><input type="range" id="s-time" min="5" max="21" step="0.25" aria-label="Hora"><button type="button" data-s="play">▶ Simular día</button></div>';
+  h += '<div class="row"><span class="lbl" id="s-tv"></span><input type="range" id="s-time" min="4" max="22" step="0.25" aria-label="Hora"><button type="button" data-s="play">▶ Simular día</button></div>';
   h += '<div class="info" id="s-info"></div>';
   h += '<div class="row"><button type="button" data-s="nums">🔢 Horas de sol en cada cuadro</button></div>';
   h += '<div class="sum" id="s-sum"></div>';
@@ -7233,7 +7254,7 @@ function syncInputs() {
   root.querySelector('.hd [data-s="help"]').classList.toggle('on', !!S.help);
 }
 function draw() {
-  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time), v = sunVec(sun.az), hrs = dayHours();
+  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time, S.lon, S.tz), v = sunVec(sun.az), hrs = dayHours();
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#1a261f'; ctx.fillRect(0, 0, W, W);
   /* shadows: each obstacle cell projected opposite the sun */
@@ -7345,7 +7366,7 @@ function bind() {
       if (s === 'example') example();
       if (s === 'nums') S.nums = !S.nums;
       if (s === 'play') {
-        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Detener'; if (S.time >= 21) S.time = 5; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 21) S.time = 5; document.getElementById('s-time').value = S.time; draw(); }, 125); }
+        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Detener'; if (S.time >= 22 || S.time < 4) S.time = 4; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 22) S.time = 4; document.getElementById('s-time').value = S.time; draw(); }, 125); }
         return;
       }
       if (s === 'find') { find(); return; }
@@ -7356,7 +7377,7 @@ function bind() {
     var t = e.target;
     if (t.id === 's-time') { S.time = +t.value; stopPlay(); }
     else if (t.id === 's-north') S.north = +t.value;
-    else if (t.id === 's-lat') { var v = parseFloat(t.value); if (isFinite(v) && v >= -90 && v <= 90) S.lat = v; else return; }
+    else if (t.id === 's-lat') { var v = parseFloat(t.value); if (isFinite(v) && v >= -90 && v <= 90) { S.lat = v; S.lon = null; S.tz = ''; S.city = ''; } else return; }
     else if (t.id === 's-date') { if (t.value) S.date = t.value; else return; }
     else return;
     save(); syncInputs(); draw();
@@ -7369,7 +7390,7 @@ function find() {
     .then(function (r) { return r.json(); })
     .then(function (j) {
       var g = j && j.results && j.results[0]; if (!g) { alert('No encontré esa ciudad. Podés escribir la latitud a mano.'); return; }
-      S.lat = Math.round(g.latitude * 100) / 100; S.city = g.name + (g.admin1 ? ', ' + g.admin1 : '') + (g.country ? ', ' + g.country : '');
+      S.lat = Math.round(g.latitude * 100) / 100; S.lon = isFinite(g.longitude) ? Math.round(g.longitude * 1000) / 1000 : null; S.tz = g.timezone || ''; S.city = g.name + (g.admin1 ? ', ' + g.admin1 : '') + (g.country ? ', ' + g.country : '');
       save(); syncInputs(); draw();
     }).catch(function () { alert('No pude buscar la ciudad (¿sin internet?). Podés escribir la latitud a mano.'); });
 }
