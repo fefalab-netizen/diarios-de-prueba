@@ -1333,7 +1333,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.9</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.10</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3038,7 +3038,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.9</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.10</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4743,7 +4743,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12.9: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.10: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4783,7 +4783,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12.9: soft-fail yield damage ---- */
+  /* ---- v2.12.10: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4819,7 +4819,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12.9: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.10: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4865,7 +4865,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!pest) gsPest = false;
     if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12.9: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.10: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
@@ -7107,7 +7107,11 @@ body.nb34-on #app{display:none}
 #nb34 .sum{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
 #nb34 input[type=range]{flex:1;min-width:140px;padding:0}
 #nb34 input[type=number]{width:90px}
-.nb34btn{margin-left:6px}
+.nb34btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
+.nb34btn + .bugbtn{margin-left:8px}
+.nb34btn svg{display:block;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(90,30,0,.45))}
+.nb34btn:active{transform:scale(.92)}
+.nb34btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <div id="nb34" hidden></div>
 <script id="nb34js">
@@ -7386,8 +7390,7 @@ check();
 function addBtn() {
   if (!/^#\/?$/.test(location.hash || '#/')) return;
   var tb = document.querySelector('#app .topbar'); if (!tb || tb.querySelector('.nb34btn')) return;
-  var a = document.createElement('a'); a.className = 'nb34btn iconbtn'; a.href = '#/sol'; a.textContent = '☀️ Sol'; a.setAttribute('aria-label', 'Mapa de sol');
-  a.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;font-size:13px;white-space:nowrap;padding:0 8px;width:auto';
+  var a = document.createElement('a'); a.className = 'nb34btn'; a.href = '#/sol'; a.innerHTML = '<svg viewBox="0 0 16 16" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="2" height="1" fill="#fff1a8"/><rect x="3" y="1" width="1" height="1" fill="#fff1a8"/><rect x="12" y="1" width="1" height="1" fill="#fff1a8"/><rect x="5" y="2" width="6" height="1" fill="#ffe14a"/><rect x="4" y="3" width="2" height="1" fill="#ffe14a"/><rect x="6" y="3" width="2" height="1" fill="#fffbe0"/><rect x="8" y="3" width="4" height="1" fill="#ffe14a"/><rect x="2" y="4" width="1" height="1" fill="#fff1a8"/><rect x="3" y="4" width="2" height="1" fill="#ffe14a"/><rect x="5" y="4" width="2" height="1" fill="#fffbe0"/><rect x="7" y="4" width="6" height="1" fill="#ffe14a"/><rect x="13" y="4" width="1" height="1" fill="#fff1a8"/><rect x="2" y="5" width="3" height="1" fill="#ffe14a"/><rect x="5" y="5" width="2" height="1" fill="#fffbe0"/><rect x="7" y="5" width="7" height="1" fill="#ffe14a"/><rect x="14" y="5" width="1" height="1" fill="#fff1a8"/><rect x="0" y="6" width="1" height="1" fill="#fff1a8"/><rect x="2" y="6" width="12" height="1" fill="#ffe14a"/><rect x="15" y="6" width="1" height="1" fill="#fff1a8"/><rect x="0" y="7" width="1" height="1" fill="#fff1a8"/><rect x="2" y="7" width="12" height="1" fill="#ffe14a"/><rect x="15" y="7" width="1" height="1" fill="#fff1a8"/><rect x="0" y="8" width="1" height="1" fill="#fff1a8"/><rect x="2" y="8" width="12" height="1" fill="#ffe14a"/><rect x="15" y="8" width="1" height="1" fill="#fff1a8"/><rect x="0" y="9" width="1" height="1" fill="#fff1a8"/><rect x="2" y="9" width="9" height="1" fill="#ffe14a"/><rect x="11" y="9" width="1" height="1" fill="#f29a12"/><rect x="12" y="9" width="1" height="1" fill="#ffe14a"/><rect x="13" y="9" width="1" height="1" fill="#f29a12"/><rect x="15" y="9" width="1" height="1" fill="#fff1a8"/><rect x="2" y="10" width="1" height="1" fill="#fff1a8"/><rect x="3" y="10" width="8" height="1" fill="#ffe14a"/><rect x="11" y="10" width="2" height="1" fill="#f29a12"/><rect x="13" y="10" width="1" height="1" fill="#ffe14a"/><rect x="14" y="10" width="1" height="1" fill="#fff1a8"/><rect x="2" y="11" width="1" height="1" fill="#fff1a8"/><rect x="3" y="11" width="10" height="1" fill="#ffe14a"/><rect x="13" y="11" width="1" height="1" fill="#fff1a8"/><rect x="4" y="12" width="8" height="1" fill="#ffe14a"/><rect x="5" y="13" width="6" height="1" fill="#ffe14a"/><rect x="3" y="14" width="1" height="1" fill="#fff1a8"/><rect x="12" y="14" width="1" height="1" fill="#fff1a8"/><rect x="7" y="15" width="2" height="1" fill="#fff1a8"/></svg>'; a.setAttribute('aria-label', 'Mapa de sol'); a.title = 'Mapa de sol';
   var tag = tb.querySelector('.pruebatag'); if (tag) tag.after(a); else tb.appendChild(a);
 }
 new MutationObserver(addBtn).observe(document.getElementById('app'), { childList: true, subtree: true });
