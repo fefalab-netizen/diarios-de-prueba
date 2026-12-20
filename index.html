@@ -7142,7 +7142,7 @@ var root = document.getElementById('nb34'), cv, ctx, playT = null, painting = fa
 var TOOLS = [['plot', '🌱 Jardín'], ['wall', '🧱 Pared'], ['tree', '🌳 Árbol 4m'], ['erase', '🧹 Borrar']];
 var WH = [2, 3, 5, 6, 8];
 var COMP = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SO', 225], ['O', 270], ['NO', 315]];
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"' }[c]; }); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;' }[c]; }); }
 function fmtT(t) { var h = Math.floor(t), m = Math.round((t - h) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
 function build() {
   var h = '<div class="hd"><button type="button" data-s="back">← Volver</button><h1>☀️ Mapa de sol</h1></div>';
