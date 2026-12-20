@@ -1308,7 +1308,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.3</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.4</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3013,7 +3013,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.3</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.4</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4718,7 +4718,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12.3: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.4: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4758,7 +4758,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12.3: soft-fail yield damage ---- */
+  /* ---- v2.12.4: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4794,7 +4794,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12.3: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.4: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4840,7 +4840,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!pest) gsPest = false;
     if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12.3: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.4: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
@@ -7060,7 +7060,7 @@ apply();
 </script>
 
 <style id="nb34css">
-#nb34{position:fixed;inset:0;z-index:9000;overflow:auto;background:#0d1511;color:#e8f0ea;font:400 14px/1.4 system-ui,-apple-system,sans-serif;padding:calc(8px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+#nb34{position:relative;z-index:1;background:#0d1511;color:#e8f0ea;font:400 14px/1.4 system-ui,-apple-system,sans-serif;padding:calc(8px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
 #nb34 *{box-sizing:border-box}
 #nb34 .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 #nb34 .hd h1{font-size:19px;margin:0;flex:1}
@@ -7070,7 +7070,11 @@ apply();
 #nb34 input{background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px 8px;min-width:0}
 #nb34 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 #nb34 .lbl{font-size:12px;color:#9fb3a6}
-#nb34 canvas{display:block;width:min(100%,420px);aspect-ratio:1;margin:6px auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;border-radius:8px;background:#16211b}
+#nb34 canvas{width:100%;max-width:min(92vw,360px);aspect-ratio:1;display:block;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px;background:#16211b}
+body.nb34-on #app{display:none}
+#nb34 .help{position:relative;background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 34px 8px 10px;margin:4px 0 6px;font-size:13px}
+#nb34 .help ol{margin:2px 0 0;padding-left:20px}#nb34 .help li{margin:2px 0}
+#nb34 .help .hx{position:absolute;top:4px;right:4px;padding:2px 8px}
 #nb34 .info{text-align:center;font-size:13px;margin:4px 0}
 #nb34 .sum{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
 #nb34 input[type=range]{flex:1;min-width:140px;padding:0}
@@ -7081,21 +7085,35 @@ apply();
 <script id="nb34js">
 (function () {
 'use strict';
-var KEY = 'growDiary.gardenSun.prueba', N = 10, RAD = Math.PI / 180;
-var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true };
+var KEY = 'growDiary.gardenSun.prueba', N = 16, RAD = Math.PI / 180;
+var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 16, help: true };
 function blank() { var a = []; for (var i = 0; i < N * N; i++) a.push(0); return a; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function load() {
-  try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && Array.isArray(o.g) && o.g.length === N * N) { for (var k in o) S[k] = o[k]; } } catch (_) {}
+  try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && Array.isArray(o.g)) {
+      var on = o.n || Math.round(Math.sqrt(o.g.length));
+      if ([10, 16, 20].indexOf(on) >= 0 && o.g.length === on * on) { for (var k in o) S[k] = o[k]; S.n = on; N = on; }
+    } } catch (_) {}
   if (!S.g) { S.g = blank(); example(); }
   if (!S.date) S.date = today();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+function resize(n2) {
+  var old = S.g, oN = N, ng = [], off = Math.round((n2 - oN) / 2);
+  for (var i = 0; i < n2 * n2; i++) ng.push(0);
+  for (var r = 0; r < oN; r++) for (var c = 0; c < oN; c++) {
+    var rr = r + off, cc = c + off;
+    if (rr >= 0 && cc >= 0 && rr < n2 && cc < n2) ng[rr * n2 + cc] = old[r * oN + c];
+  }
+  N = n2; S.n = n2; S.g = ng;
+}
+function cvPx() { return N === 16 ? 224 : 200; }
 function example() {
   S.g = blank();
   /* 2 garden squares side by side, a 3 m wall two rows south of them (one gap row) (top = north) */
-  S.g[4 * N + 4] = 1; S.g[4 * N + 5] = 1;
-  for (var c = 3; c <= 6; c++) S.g[6 * N + c] = 3;
+  var m = N / 2; /* centered: plots on row m-1, cols m-1 & m; 3 m wall on row m+1, cols m-2..m+1 */
+  S.g[(m - 1) * N + (m - 1)] = 1; S.g[(m - 1) * N + m] = 1;
+  for (var c = m - 2; c <= m + 1; c++) S.g[(m + 1) * N + c] = 3;
   S.north = 0;
 }
 /* ---- solar position ---- */
@@ -7145,11 +7163,12 @@ var COMP = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SO', 225
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;' }[c]; }); }
 function fmtT(t) { var h = Math.floor(t), m = Math.round((t - h) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
 function build() {
-  var h = '<div class="hd"><button type="button" data-s="back">← Volver</button><h1>☀️ Mapa de sol</h1></div>';
+  var h = '<div class="hd"><button type="button" data-s="back">← Volver</button><h1>☀️ Mapa de sol</h1><button type="button" data-s="help" aria-label="Cómo usar">?</button></div>';
+  h += '<div class="help" id="s-help"><button type="button" class="hx" data-s="help" aria-label="Ocultar ayuda">✕</button><b>Cómo usar</b><ol><li><b>Dibujá tu patio:</b> elegí 🌱 Jardín, 🧱 Pared (con altura) o 🌳 Árbol y tocá o arrastrá en la grilla.</li><li><b>Ubicá el sol:</b> marcá dónde está el <b>Norte</b> y buscá tu <b>ciudad</b> (o poné la latitud).</li><li><b>Probá el día y el año:</b> mové la hora o tocá <b>Verano / Invierno</b> para ver sombras y horas de sol directo.</li></ol></div>';
   h += '<p class="lbl" style="margin:0 0 4px">Elegí una herramienta y tocá o arrastrá sobre la grilla. El sol y las sombras se calculan con tu latitud, la fecha, la hora y hacia dónde apunta el norte.</p>';
   h += '<div class="row" id="s-tools">' + TOOLS.map(function (t) { return '<button type="button" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button type="button" data-s="clear">🗑 Limpiar</button><button type="button" data-s="example">Ejemplo (2 cuadros)</button></div>';
-  h += '<div class="row" id="s-wh"><span class="lbl">Altura de pared:</span>' + WH.map(function (w) { return '<button type="button" data-wh="' + w + '">' + w + ' m</button>'; }).join('') + '<span class="lbl">Escala:</span><button type="button" data-scale="1">1 cuadro = 1 m</button><button type="button" data-scale="2">1 cuadro = 2 m</button></div>';
-  h += '<canvas id="s-cv" width="200" height="200" aria-label="Grilla del jardín"></canvas>';
+  h += '<div class="row" id="s-wh"><span class="lbl">Altura de pared:</span>' + WH.map(function (w) { return '<button type="button" data-wh="' + w + '">' + w + ' m</button>'; }).join('') + '<span class="lbl">Escala:</span><button type="button" data-scale="1">1 cuadro = 1 m</button><button type="button" data-scale="2">1 cuadro = 2 m</button><span class="lbl">Tamaño:</span><button type="button" data-n="10">10×10</button><button type="button" data-n="16">16×16</button><button type="button" data-n="20">20×20</button></div>';
+  h += '<canvas id="s-cv" width="224" height="224" aria-label="Grilla del jardín"></canvas>';
   h += '<div class="row"><span class="lbl">Norte hacia (arriba de la grilla):</span>' + COMP.map(function (c) { return '<button type="button" data-north="' + c[1] + '">' + c[0] + '</button>'; }).join('') + '</div>';
   h += '<div class="row"><input type="range" id="s-north" min="0" max="359" step="1" aria-label="Grados del norte"><span class="lbl" id="s-northv"></span></div>';
   h += '<div class="row"><input type="text" id="s-city" placeholder="Ciudad" aria-label="Ciudad"><button type="button" data-s="find">Buscar</button><span class="lbl">Latitud</span><input type="number" id="s-lat" step="0.01" min="-90" max="90" aria-label="Latitud"></div>';
@@ -7175,11 +7194,14 @@ function syncInputs() {
   root.querySelectorAll('[data-north]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-north') === S.north); });
   document.getElementById('s-northv').textContent = Math.round(S.north) + '°';
   root.querySelector('[data-s="nums"]').classList.toggle('on', !!S.nums);
+  root.querySelectorAll('[data-n]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === N); });
+  document.getElementById('s-help').hidden = !S.help;
+  root.querySelector('.hd [data-s="help"]').classList.toggle('on', !!S.help);
 }
 function draw() {
-  var cs = 20, sun = sunPos(S.lat, S.date, S.time), v = sunVec(sun.az), hrs = dayHours();
+  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time), v = sunVec(sun.az), hrs = dayHours();
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#1a261f'; ctx.fillRect(0, 0, 200, 200);
+  ctx.fillStyle = '#1a261f'; ctx.fillRect(0, 0, W, W);
   /* shadows: each obstacle cell projected opposite the sun */
   if (sun.el > 0.5) {
     var L0 = 1 / Math.tan(sun.el * RAD) / S.scale;
@@ -7195,7 +7217,7 @@ function draw() {
       hull(all).forEach(function (p, k) { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
       ctx.closePath(); ctx.fill();
     }
-  } else { ctx.fillStyle = 'rgba(0,0,30,.45)'; ctx.fillRect(0, 0, 200, 200); }
+  } else { ctx.fillStyle = 'rgba(0,0,30,.45)'; ctx.fillRect(0, 0, W, W); }
   ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (var j = 0; j < N * N; j++) {
     var g = S.g[j], x = (j % N) * cs, y = Math.floor(j / N) * cs;
@@ -7213,7 +7235,7 @@ function draw() {
     }
   }
   ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
-  for (var k = 0; k <= N; k++) { ctx.beginPath(); ctx.moveTo(k * cs + .5, 0); ctx.lineTo(k * cs + .5, 200); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, k * cs + .5); ctx.lineTo(200, k * cs + .5); ctx.stroke(); }
+  for (var k = 0; k <= N; k++) { ctx.beginPath(); ctx.moveTo(k * cs + .5, 0); ctx.lineTo(k * cs + .5, W); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, k * cs + .5); ctx.lineTo(W, k * cs + .5); ctx.stroke(); }
   /* north arrow */
   var nr = -S.north * RAD, nx = Math.sin(nr), ny = -Math.cos(nr), bx = 16, by = 16;
   ctx.strokeStyle = '#ff5252'; ctx.fillStyle = '#ff5252'; ctx.lineWidth = 2;
@@ -7222,7 +7244,7 @@ function draw() {
   ctx.font = 'bold 8px sans-serif'; ctx.fillText('N', bx - nx * 9 - ny * 0 + (nx > 0 ? -5 : 5) * 0, by - ny * 9 + 0);
   /* sun marker on edge */
   if (sun.el > 0) {
-    var m = Math.max(Math.abs(v.x), Math.abs(v.y)) || 1, sx = 100 + v.x / m * 92, sy = 100 + v.y / m * 92;
+    var m = Math.max(Math.abs(v.x), Math.abs(v.y)) || 1, sx = W / 2 + v.x / m * (W / 2 - 8), sy = W / 2 + v.y / m * (W / 2 - 8);
     ctx.fillStyle = '#ffd83a'; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 7); ctx.fill();
   }
   /* info */
@@ -7260,14 +7282,20 @@ function paint(e) {
 }
 function stopPlay() { if (playT) { clearInterval(playT); playT = null; } var b = root.querySelector('[data-s="play"]'); if (b) b.textContent = '▶ Simular día'; }
 function bind() {
-  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); painting = true; lastPaint = -1; try { cv.setPointerCapture(e.pointerId); } catch (_) {} paint(e); });
-  cv.addEventListener('pointermove', function (e) { if (painting) { e.preventDefault(); paint(e); } });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { if (painting) { painting = false; save(); } }); });
+  var touchPaint = false;
+  cv.addEventListener('touchstart', function (e) { if (!e.touches.length) return; e.preventDefault(); touchPaint = true; painting = true; lastPaint = -1; paint(e.touches[0]); }, { passive: false });
+  cv.addEventListener('touchmove', function (e) { if (!touchPaint || !e.touches.length) return; e.preventDefault(); paint(e.touches[0]); }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(function (t) { cv.addEventListener(t, function () { if (touchPaint) { touchPaint = false; painting = false; save(); } }); });
+  cv.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; e.preventDefault(); painting = true; lastPaint = -1; try { cv.setPointerCapture(e.pointerId); } catch (_) {} paint(e); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; if (painting) { e.preventDefault(); paint(e); } });
+  ['pointerup', 'pointercancel'].forEach(function (t) { cv.addEventListener(t, function () { if (painting) { painting = false; save(); } }); });
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-tool')) S.tool = b.getAttribute('data-tool');
     else if (b.hasAttribute('data-wh')) { S.wh = +b.getAttribute('data-wh'); S.tool = 'wall'; }
     else if (b.hasAttribute('data-scale')) S.scale = +b.getAttribute('data-scale');
+    else if (b.hasAttribute('data-n')) { var n2 = +b.getAttribute('data-n'); if (n2 !== N) resize(n2); }
+    else if (b.getAttribute('data-s') === 'help') S.help = !S.help;
     else if (b.hasAttribute('data-north')) S.north = +b.getAttribute('data-north');
     else if (b.hasAttribute('data-day')) {
       var d = b.getAttribute('data-day'), y = new Date().getFullYear(), south = S.lat < 0;
@@ -7314,9 +7342,9 @@ function find() {
 function isSol() { return /^#\/sol\/?$/.test(location.hash); }
 function show() {
   if (!root.firstChild) { load(); build(); }
-  root.hidden = false; document.body.style.overflow = 'hidden'; syncInputs(); draw();
+  root.hidden = false; document.body.classList.add('nb34-on'); window.scrollTo(0, 0); syncInputs(); draw();
 }
-function hide() { if (!root.hidden) { stopPlay(); root.hidden = true; document.body.style.overflow = ''; } }
+function hide() { if (!root.hidden) { stopPlay(); root.hidden = true; document.body.classList.remove('nb34-on'); } }
 function check() { if (isSol()) setTimeout(show, 0); else hide(); }
 window.addEventListener('hashchange', check);
 window.addEventListener('load', check);
