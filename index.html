@@ -1333,7 +1333,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.8</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.9</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -3038,7 +3038,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.8</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.9</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4743,7 +4743,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12.8: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.9: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4783,7 +4783,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12.8: soft-fail yield damage ---- */
+  /* ---- v2.12.9: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4819,7 +4819,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12.8: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.9: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4865,7 +4865,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!pest) gsPest = false;
     if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12.8: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.9: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
@@ -7096,7 +7096,9 @@ apply();
 #nb34 input{background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px 8px;min-width:0}
 #nb34 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 #nb34 .lbl{font-size:12px;color:#9fb3a6}
-#nb34 canvas{width:100%;max-width:min(92vw,360px);aspect-ratio:1;display:block;margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px;background:#16211b}
+#nb34 .cvwrap{position:relative;width:min(72vw,250px);max-width:250px;margin:6px auto}
+#nb34 .tbadge{position:absolute;top:5px;right:5px;background:rgba(6,10,8,.82);color:#fff6c8;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.28);pointer-events:none;letter-spacing:.3px;z-index:2}
+#nb34 canvas{width:100%;aspect-ratio:1;display:block;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px;background:#16211b}
 body.nb34-on #app{display:none}
 #nb34 .help{position:relative;background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 34px 8px 10px;margin:4px 0 6px;font-size:13px}
 #nb34 .help ol{margin:2px 0 0;padding-left:20px}#nb34 .help li{margin:2px 0}
@@ -7111,14 +7113,15 @@ body.nb34-on #app{display:none}
 <script id="nb34js">
 (function () {
 'use strict';
-var KEY = 'growDiary.gardenSun.prueba', N = 16, RAD = Math.PI / 180;
-var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 16, help: true };
+var KEY = 'growDiary.gardenSun.prueba', N = 20, RAD = Math.PI / 180;
+var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
 function blank() { var a = []; for (var i = 0; i < N * N; i++) a.push(0); return a; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function load() {
   try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && Array.isArray(o.g)) {
       var on = o.n || Math.round(Math.sqrt(o.g.length));
-      if ([10, 16, 20].indexOf(on) >= 0 && o.g.length === on * on) { for (var k in o) S[k] = o[k]; S.n = on; N = on; }
+      if ([10, 16, 20, 24].indexOf(on) >= 0 && o.g.length === on * on) { for (var k in o) S[k] = o[k]; S.n = on; N = on; }
+      if (!o.nb34v2) { if (N !== 20) resize(20); S.nb34v2 = 1; }
     } } catch (_) {}
   if (!S.g) { S.g = blank(); example(); }
   if (!S.date) S.date = today();
@@ -7133,7 +7136,7 @@ function resize(n2) {
   }
   N = n2; S.n = n2; S.g = ng;
 }
-function cvPx() { return N === 16 ? 224 : 200; }
+function cvPx() { return N * 10; }
 function example() {
   S.g = blank();
   /* 2 garden squares side by side, a 3 m wall two rows south of them (one gap row) (top = north) */
@@ -7193,8 +7196,8 @@ function build() {
   h += '<div class="help" id="s-help"><button type="button" class="hx" data-s="help" aria-label="Ocultar ayuda">✕</button><b>Cómo usar</b><ol><li><b>Dibujá tu patio:</b> elegí 🌱 Jardín, 🧱 Pared (con altura) o 🌳 Árbol y tocá o arrastrá en la grilla.</li><li><b>Ubicá el sol:</b> marcá dónde está el <b>Norte</b> y buscá tu <b>ciudad</b> (o poné la latitud).</li><li><b>Probá el día y el año:</b> mové la hora o tocá <b>Verano / Invierno</b> para ver sombras y horas de sol directo.</li></ol></div>';
   h += '<p class="lbl" style="margin:0 0 4px">Elegí una herramienta y tocá o arrastrá sobre la grilla. El sol y las sombras se calculan con tu latitud, la fecha, la hora y hacia dónde apunta el norte.</p>';
   h += '<div class="row" id="s-tools">' + TOOLS.map(function (t) { return '<button type="button" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button type="button" data-s="clear">🗑 Limpiar</button><button type="button" data-s="example">Ejemplo (2 cuadros)</button></div>';
-  h += '<div class="row" id="s-wh"><span class="lbl">Altura de pared:</span>' + WH.map(function (w) { return '<button type="button" data-wh="' + w + '">' + w + ' m</button>'; }).join('') + '<span class="lbl">Escala:</span><button type="button" data-scale="1">1 cuadro = 1 m</button><button type="button" data-scale="2">1 cuadro = 2 m</button><span class="lbl">Tamaño:</span><button type="button" data-n="10">10×10</button><button type="button" data-n="16">16×16</button><button type="button" data-n="20">20×20</button></div>';
-  h += '<canvas id="s-cv" width="224" height="224" aria-label="Grilla del jardín"></canvas>';
+  h += '<div class="row" id="s-wh"><span class="lbl">Altura de pared:</span>' + WH.map(function (w) { return '<button type="button" data-wh="' + w + '">' + w + ' m</button>'; }).join('') + '<span class="lbl">Escala:</span><button type="button" data-scale="1">1 cuadro = 1 m</button><button type="button" data-scale="2">1 cuadro = 2 m</button><span class="lbl">Tamaño:</span><button type="button" data-n="16">16×16</button><button type="button" data-n="20">20×20</button><button type="button" data-n="24">24×24</button></div>';
+  h += '<div class="cvwrap"><canvas id="s-cv" width="200" height="200" aria-label="Grilla del jardín"></canvas><span class="tbadge" id="s-tbadge">12:00</span></div>';
   h += '<div class="row"><span class="lbl">Norte hacia (arriba de la grilla):</span>' + COMP.map(function (c) { return '<button type="button" data-north="' + c[1] + '">' + c[0] + '</button>'; }).join('') + '</div>';
   h += '<div class="row"><input type="range" id="s-north" min="0" max="359" step="1" aria-label="Grados del norte"><span class="lbl" id="s-northv"></span></div>';
   h += '<div class="row"><input type="text" id="s-city" placeholder="Ciudad" aria-label="Ciudad"><button type="button" data-s="find">Buscar</button><span class="lbl">Latitud</span><input type="number" id="s-lat" step="0.01" min="-90" max="90" aria-label="Latitud"></div>';
@@ -7277,6 +7280,7 @@ function draw() {
   /* info */
   var night = sun.el <= 0;
   document.getElementById('s-tv').textContent = fmtT(S.time);
+  var tbg = document.getElementById('s-tbadge'); if (tbg) tbg.textContent = fmtT(S.time);
   document.getElementById('s-info').textContent = night ? '🌙 Noche · el sol está bajo el horizonte (' + sun.el.toFixed(1).replace('.', ',') + '°)' :
     '☀️ Sol: elevación ' + sun.el.toFixed(1).replace('.', ',') + '° · azimut ' + Math.round(sun.az) + '° desde el norte · sombra ≈ ' + (1 / Math.tan(sun.el * RAD)).toFixed(1).replace('.', ',') + ' m por cada 1 m de altura';
   summary(hrs);
@@ -7332,12 +7336,12 @@ function bind() {
       else S.date = y + '-03-20';
     } else {
       var s = b.getAttribute('data-s');
-      if (s === 'back') { stopPlay(); if (history.length > 1 && depthOk()) history.back(); else location.hash = '#/'; return; }
+      if (s === 'back') { stopPlay(); location.hash = '#/'; return; }
       if (s === 'clear') { if (confirm('¿Borrar toda la grilla?')) S.g = blank(); }
       if (s === 'example') example();
       if (s === 'nums') S.nums = !S.nums;
       if (s === 'play') {
-        if (playT) { stopPlay(); } else { b.textContent = '⏸ Pausa'; if (S.time >= 21) S.time = 5; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 21) { S.time = 21; stopPlay(); save(); } document.getElementById('s-time').value = S.time; draw(); }, 125); }
+        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Detener'; if (S.time >= 21) S.time = 5; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 21) S.time = 5; document.getElementById('s-time').value = S.time; draw(); }, 125); }
         return;
       }
       if (s === 'find') { find(); return; }
