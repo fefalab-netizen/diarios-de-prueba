@@ -1073,6 +1073,7 @@ function thumbFor(p, es) { var e = es.filter(function (x) { return x.photo; })[0
 
 /* ---------- garden name + grow rooms ---------- */
 function gardenName() { var g = (LS.get(KEY_GARDEN) || '').trim(); return g || GARDEN_DEF; }
+window.__nb37RoomList = function () { return sortedRooms().map(function (r) { return { id: r.id, name: r.name, outdoor: (typeof nb27Type === 'function' ? nb27Type(r) === 'outdoor' : true) }; }); };
 function sortedRooms() { return S.rooms.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.created || 0) - (b.created || 0); }); }
 function getRoom(id) { return S.rooms.filter(function (r) { return r.id === id; })[0]; }
 function roomOf(p) { return getRoom(p && p.room) || sortedRooms()[0]; }
@@ -1333,7 +1334,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.11</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.12</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -1344,6 +1345,9 @@ function viewHome() {
   if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Administrar salas">' + ico('dots') + '</button>';
   h += '<button class="rchip add" data-act="roomadd">+ Sala</button></nav>';
   h += homeExtras();
+  if (cr && true) { var si = window.__sunMapRoomInfo ? window.__sunMapRoomInfo(cr.id) : null;
+    h += si ? '<a class="nb37sig" href="#/sol?g=' + encodeURIComponent(si.id) + '">☀️ ' + esc(si.name) + (si.plotCount ? ' · ~' + si.avgHours.toFixed(1).replace('.', ',') + ' h sol hoy' : '') + '</a>'
+      : '<a class="nb37sig todo" href="#/sol?room=' + encodeURIComponent(cr.id) + '">☀️ Vincular mapa de sol</a>'; }
   if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Planta tu primera semilla</h2><p>Agrega una planta y registra fotos, alturas, pH y nutrientes mientras crece.</p><a class="btn pri" href="#/new">+ Nueva planta</a></div>';
   else if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Aún no hay nada en “' + esc(cr.name) + '” yet</h2><p>Agrega una planta aquí, o mueve una desde la página de la planta.</p><a class="btn pri" href="#/new">+ Nueva planta</a></div>';
   else if (sel === 'all' && rooms.length > 1) {
@@ -3038,7 +3042,7 @@ var GAME = window.GAME = (function () {
       '<ul class="gm-how"><li>Oleadas por tiempo: aplasta los bichos antes de que se reproduzcan.</li><li>Entre oleadas: nutrientes y pH en verde.</li><li>Germina, corta, poda, seca y cura tus frascos.</li></ul>' +
       diffPick() + rec() + '<div class="gm-btns"><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button></div>' + '<div class="gm-btns">' +
       (s ? '<button type="button" class="gm-go" data-g="cont">Continuar · ' + nameFor(s.level) + '</button><button type="button" class="gm-alt" data-g="new">Nueva historia</button>' : '<button type="button" class="gm-go" data-g="new">Empezar historia</button>') +
-      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.11</div>');
+      '<button type="button" class="gm-alt" data-g="story">Ver historia</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>' + '<div class="gm-ver">v2.12.12</div>');
   }
   function setPause(v) {
     if (!isOpen) return;
@@ -4743,7 +4747,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (wave !== waves) return;
     plants.forEach(function (p) { if (p.alive && p.fr !== 12) { p.prev = p.fr; p.fr = 12; p.fadeT = 0.6; p.bounce = 0.6; sparkle(p); p.stage = stageOf(p.fr); } });
   }
-  /* ---- v2.12.11: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
+  /* ---- v2.12.12: Don Mateo comic speech bubbles during germination (only on a step change in Info completa, or when Mateo is tapped; never on a timer) ---- */
   var GB_TX = {
     0: 'Primero, la semilla al vaso con agua. Ahí se hidrata y se despierta.',
     1: 'Cayó al vaso. Ahora dejala tomar agua.',
@@ -4783,7 +4787,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       if (infoFull && t) gbSay(t); else if (!first) gbEl.classList.remove('show');
     }
   }
-  /* ---- v2.12.11: soft-fail yield damage ---- */
+  /* ---- v2.12.12: soft-fail yield damage ---- */
   var yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }, ydScale = 1;
   function ydReset() { yd = { pest: 0, dry: 0, over: 0, ph: [], lost: 0, lav: false, base: 0, fin: 0, pens: [], q: '' }; ydScale = 1; }
   function ydTick(dt) {
@@ -4819,7 +4823,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     return h;
   }
 
-  /* ---- v2.12.11: Mateo bubbles across all grow stages ---- */
+  /* ---- v2.12.12: Mateo bubbles across all grow stages ---- */
   var GS_TX = {
     plantula: 'Plántula: raíces nuevas. Humedad alta, luz suave y poquita agua.',
     veg: 'Vegetativo: ahora arma tallos y hojas. Luz larga y buen nitrógeno.',
@@ -4865,7 +4869,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (!pest) gsPest = false;
     if (gbPestOn && st !== 'play') gbHide();
   }
-  /* ---- v2.12.11: developer mode (5 taps on the version counter within 2 s) ---- */
+  /* ---- v2.12.12: developer mode (5 taps on the version counter within 2 s) ---- */
   var DEV_K = 'growDiary.juegoDev.prueba', devOn = LS.get(DEV_K) === '1', devGod = false, devTaps = [], devBtn = null, devEl = null, devMsg = '';
   function devEnsure() {
     if (devBtn) return;
@@ -5041,7 +5045,7 @@ async function exportAll() {
   var plants = [], entries = [], i;
   for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; if (p.archive) { q.archive = clonePlant(p.archive); q.archive.img = p.archive.img ? (typeof p.archive.img === 'string' ? p.archive.img : await blobToDataURL(p.archive.img)) : null; } plants.push(q); }
   for (i = 0; i < S.entries.length; i++) { var e = S.entries[i], r = {}; for (var k2 in e) r[k2] = e[k2]; r.photo = e.photo ? (typeof e.photo === 'string' ? e.photo : await blobToDataURL(e.photo)) : null; entries.push(r); }
-  var json = JSON.stringify({ app: 'grow-diary', version: 3, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), plants: plants, entries: entries });
+  var json = JSON.stringify({ app: 'grow-diary', version: 3, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), gardenSun: (function () { try { return JSON.parse(localStorage.getItem('growDiary.gardenSun.prueba') || 'null') || undefined; } catch (_) { return undefined; } })(), plants: plants, entries: entries });
   var b = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
   a.href = u; a.download = 'diario-de-cultivo-respaldo-' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(u); }, 20000); toast('Respaldo exportado (' + mb(json.length) + ').');
@@ -5083,6 +5087,7 @@ async function importAll(file) {
   await ensureRooms();
   if (j.garden != null && ['The Garden', 'El Jardín'].indexOf(String(j.garden)) < 0 && LS.get(KEY_GARDEN) == null) LS.set(KEY_GARDEN, String(j.garden).slice(0, 32));
   if (j.label != null && ['Grow Log', 'Diario de Cultivo'].indexOf(String(j.label)) < 0 && LS.get(KEY_LABEL) == null) LS.set(KEY_LABEL, String(j.label).slice(0, 32));
+  if (j.gardenSun && typeof j.gardenSun === 'object' && Array.isArray(j.gardenSun.g)) { try { localStorage.setItem('growDiary.gardenSun.prueba', JSON.stringify(j.gardenSun)); } catch (_) {} }
   return { plants: ps.length, entries: es.length };
 }
 
@@ -7107,6 +7112,13 @@ body.nb34-on #app{display:none}
 #nb34 .sum{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
 #nb34 input[type=range]{flex:1;min-width:140px;padding:0}
 #nb34 input[type=number]{width:90px}
+#nb34 .sg select{flex:1;min-width:0;background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px 8px;color:inherit;font:inherit}
+#nb34 .sg button{padding:6px 8px}
+#nb34 .sg button:disabled{opacity:.4}
+#nb34 .sg .lbl{flex:none}
+#nb34 .sgok{color:#8fe39a;font-size:12px}
+.nb37sig{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 8px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,200,90,.45);background:rgba(255,190,70,.10);color:#ffd98a;font-size:13px;text-decoration:none;max-width:100%}
+.nb37sig.todo{opacity:.75;border-style:dashed}
 .nb34btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
 .nb34btn + .bugbtn{margin-left:8px}
 .nb34btn svg{display:block;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(90,30,0,.45))}
@@ -7207,7 +7219,7 @@ function dayHours(sun0) {
   }
   return res;
 }
-window.NB34 = { S: S, sunPos: sunPos, shaded: shaded, dayHours: dayHours, example: example, load: load };
+window.NB34 = { S: S, getN: function () { return N; }, setN: function (v) { N = v; }, sunPos: sunPos, shaded: shaded, dayHours: dayHours, example: example, load: load };
 
 /* ---- UI ---- */
 var root = document.getElementById('nb34'), cv, ctx, playT = null, painting = false, lastPaint = -1;
@@ -7231,9 +7243,30 @@ function build() {
   h += '<div class="info" id="s-info"></div>';
   h += '<div class="row"><button type="button" data-s="nums">🔢 Horas de sol en cada cuadro</button></div>';
   h += '<div class="sum" id="s-sum"></div>';
+  h += '<div class="row sg"><span class="lbl">Jardines guardados</span><select id="s-saved" aria-label="Jardines guardados"></select><button type="button" data-s="sgsave">💾 Guardar</button><button type="button" data-s="sgnew">+ Nuevo</button><button type="button" id="s-sgdel" data-s="sgdel" aria-label="Delete">🗑</button><span class="sgok" id="s-sgok" hidden></span></div>';
+  h += '<div class="row sg"><span class="lbl">Vincular a espacio exterior</span><select id="s-room" aria-label="Vincular a espacio exterior"></select></div>';
   root.innerHTML = h;
   nb34Split();
   cv = document.getElementById('s-cv'); ctx = cv.getContext('2d');
+  root.addEventListener('change', function (e) {
+    var t = e.target; nb37Init();
+    if (t.id === 's-saved') {
+      if (t.value) { var e2 = nb37Find(t.value); if (e2) nb37Apply(e2); }
+      else { S.activeId = null; }
+      save(); syncInputs(); draw();
+    } else if (t.id === 's-room') {
+      var rid = t.value || null, act = S.activeId ? nb37Find(S.activeId) : null;
+      if (!act) {
+        if (!rid) { pendingRoom = null; syncInputs(); return; }
+        var rm = nb37Rooms().filter(function (r) { return r.id === rid; })[0];
+        act = nb37SaveAs(rm ? rm.name : nb37DefaultName(), rid); pendingRoom = null;
+      } else {
+        var ne2 = nb37Snap(act.id, act.name, rid); S.saved[S.saved.indexOf(act)] = ne2;
+        if (rid) nb37UnlinkOthers(rid, act.id);
+      }
+      save(); syncInputs(); draw(); nb37Flash();
+    }
+  });
   bind();
   syncInputs();
 }
@@ -7252,6 +7285,7 @@ function syncInputs() {
   root.querySelectorAll('[data-n]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === N); });
   document.getElementById('s-help').hidden = !S.help;
   root.querySelector('.hd [data-s="help"]').classList.toggle('on', !!S.help);
+  nb37SyncUI();
 }
 function draw() {
   var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time, S.lon, S.tz), v = sunVec(sun.az), hrs = dayHours();
@@ -7370,6 +7404,14 @@ function bind() {
         return;
       }
       if (s === 'find') { find(); return; }
+      if (s === 'sgsave') {
+        nb37Init(); var act = S.activeId ? nb37Find(S.activeId) : null;
+        if (act) { var ne = nb37Snap(act.id, act.name, act.roomId); S.saved[S.saved.indexOf(act)] = ne; }
+        else { var nm = prompt(NB37L.nameSave, nb37DefaultName()); if (nm == null) return; nb37SaveAs(nm.trim() || nb37DefaultName(), pendingRoom); pendingRoom = null; }
+        save(); syncInputs(); draw(); nb37Flash(); return;
+      }
+      if (s === 'sgnew') { nb37Init(); var nm2 = prompt(NB37L.nameNew, NB37L.g1 + (S.saved.length + 1)); if (nm2 == null) return; nb37SaveAs(nm2.trim() || (NB37L.g1 + (S.saved.length + 1)), null); syncInputs(); draw(); nb37Flash(); return; }
+      if (s === 'sgdel') { var ad = S.activeId ? nb37Find(S.activeId) : null; if (!ad) return; if (!confirm(NB37L.delc.replace('%s', ad.name))) return; S.saved = S.saved.filter(function (x) { return x.id !== ad.id; }); S.activeId = null; save(); syncInputs(); draw(); return; }
     }
     save(); syncInputs(); draw();
   });
@@ -7394,15 +7436,90 @@ function find() {
       save(); syncInputs(); draw();
     }).catch(function () { alert('No pude buscar la ciudad (¿sin internet?). Podés escribir la latitud a mano.'); });
 }
+
+/* ---- NB-37: saved gardens + outdoor room links ---- */
+var NB37L = {"saved": "Jardines guardados", "unsaved": "— Sin guardar —", "save": "💾 Guardar", "new": "+ Nuevo", "savedok": "Guardado ✓", "nameNew": "Nombre para este jardín guardado:", "nameSave": "Guardar este jardín como:", "g1": "Jardín ", "delc": "¿Borrar el jardín guardado “%s”?", "link": "Vincular a espacio exterior", "none": "Sin vincular", "norooms": "Sin espacios exteriores", "sig": "h sol hoy", "linkpill": "☀️ Vincular mapa de sol"};
+var pendingRoom = null, lastQuery = null;
+function nb37Init() { if (!Array.isArray(S.saved)) S.saved = []; if (S.activeId === undefined) S.activeId = null; if (S.activeId && !nb37Find(S.activeId)) S.activeId = null; }
+function nb37Find(id) { for (var i = 0; i < S.saved.length; i++) if (S.saved[i].id === id) return S.saved[i]; return null; }
+function nb37Snap(id, name, roomId) {
+  return { id: id, name: name, n: N, g: S.g.slice(), scale: S.scale, north: S.north, lat: S.lat, lon: S.lon == null ? null : S.lon, tz: S.tz || '', city: S.city || '', roomId: roomId || null, updatedAt: Date.now() };
+}
+function nb37Apply(e) {
+  var n2 = [16, 20, 24].indexOf(e.n) >= 0 ? e.n : 20;
+  if (Array.isArray(e.g) && e.g.length === e.n * e.n) { N = e.n; S.n = e.n; if ([16, 20, 24].indexOf(N) < 0) { N = 20; } S.g = e.g.slice(); if (S.n !== N) { S.n = e.n; } }
+  if ([16, 20, 24].indexOf(e.n) < 0 && Array.isArray(e.g)) { N = e.n; S.n = e.n; }
+  S.scale = e.scale || 1; S.north = +e.north || 0;
+  if (isFinite(e.lat)) S.lat = +e.lat;
+  S.lon = e.lon == null ? null : +e.lon; S.tz = e.tz || ''; S.city = e.city || '';
+  S.activeId = e.id; pendingRoom = null;
+}
+function nb37DefaultName() { return S.city ? String(S.city).split(',')[0] : NB37L.g1 + (S.saved.length + 1); }
+function nb37NewId() { return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function nb37SaveAs(name, roomId) {
+  var e = nb37Snap(nb37NewId(), String(name || nb37DefaultName()).slice(0, 40), roomId || null);
+  S.saved.push(e); S.activeId = e.id;
+  if (roomId) nb37UnlinkOthers(roomId, e.id);
+  save(); return e;
+}
+function nb37UnlinkOthers(roomId, keepId) { S.saved.forEach(function (x) { if (x.id !== keepId && x.roomId === roomId) x.roomId = null; }); }
+function nb37Flash() { var el = document.getElementById('s-sgok'); if (!el) return; el.textContent = NB37L.savedok; el.hidden = false; clearTimeout(nb37Flash.t); nb37Flash.t = setTimeout(function () { el.hidden = true; }, 1400); }
+function nb37Rooms() {
+  try { var rs = (typeof S !== 'undefined') && null; } catch (_) {}
+  var out = [];
+  try {
+    var list = window.__nb37RoomList ? window.__nb37RoomList() : [];
+    list.forEach(function (r) { if (r && r.outdoor) out.push(r); });
+  } catch (_) {}
+  return out;
+}
+function nb37SyncUI() {
+  nb37Init();
+  var sel = document.getElementById('s-saved'); if (!sel) return;
+  var h = '<option value="">' + esc(S.activeId ? NB37L.unsaved.replace('— ', '＋ ').replace(' —', '') : NB37L.unsaved) + '</option>';
+  S.saved.forEach(function (e) { h += '<option value="' + esc(e.id) + '"' + (e.id === S.activeId ? ' selected' : '') + '>' + esc(e.name) + (e.roomId ? ' 🔗' : '') + '</option>'; });
+  sel.innerHTML = h; sel.value = S.activeId || '';
+  document.getElementById('s-sgdel').disabled = !S.activeId;
+  var rs = document.getElementById('s-room'), rooms = nb37Rooms(), act = S.activeId ? nb37Find(S.activeId) : null;
+  var cur = act ? (act.roomId || '') : (pendingRoom || '');
+  var rh = '';
+  if (!rooms.length) rh = '<option value="" disabled selected>' + esc(NB37L.norooms) + '</option>';
+  else {
+    rh = '<option value="">' + esc(NB37L.none) + '</option>';
+    rooms.forEach(function (r) { rh += '<option value="' + esc(r.id) + '"' + (r.id === cur ? ' selected' : '') + '>' + esc(r.name) + '</option>'; });
+    if (cur && !rooms.some(function (r) { return r.id === cur; })) cur = '';
+  }
+  rs.innerHTML = rh; rs.disabled = !rooms.length; if (rooms.length) rs.value = cur;
+}
+function nb37Query() {
+  var h = location.hash || '', q = h.indexOf('?') >= 0 ? h.slice(h.indexOf('?') + 1) : '';
+  var m = /(?:^|&)g=([^&]*)/.exec(q), r = /(?:^|&)room=([^&]*)/.exec(q);
+  return { g: m ? decodeURIComponent(m[1]) : null, room: r ? decodeURIComponent(r[1]) : null, raw: q };
+}
+function nb37HandleQuery() {
+  nb37Init();
+  var q = nb37Query();
+  if (!q.raw || q.raw === lastQuery) return;
+  lastQuery = q.raw;
+  if (q.g) { var e = nb37Find(q.g); if (e) nb37Apply(e); }
+  else if (q.room) {
+    var linked = null; S.saved.forEach(function (x) { if (x.roomId === q.room) linked = x; });
+    if (linked) nb37Apply(linked);
+    else pendingRoom = q.room;
+  }
+  save();
+}
 /* ---- routing ---- */
 function nb34Top() { var sc = root.querySelector('.nb34-scroll'); (sc || root).scrollTop = 0; }
 function nb34Split() { var hd = root.querySelector(':scope > .hd'); if (!hd || root.querySelector(':scope > .nb34-scroll')) return; var sc = document.createElement('div'); sc.className = 'nb34-scroll'; Array.prototype.slice.call(root.childNodes).forEach(function (n) { if (n !== hd) sc.appendChild(n); }); root.appendChild(sc); }
-function isSol() { return /^#\/sol\/?$/.test(location.hash); }
+function isSol() { return /^#\/sol\/?(\?.*)?$/.test(location.hash); }
 function show() {
-  if (!root.firstChild) { load(); build(); }
+  if (!root.firstChild) { load(); nb37Init(); build(); }
+  else { try { var fresh = JSON.parse(localStorage.getItem(KEY) || 'null'); if (fresh && Array.isArray(fresh.saved)) S.saved = fresh.saved; } catch (_) {} nb37Init(); }
+  nb37HandleQuery();
   root.hidden = false; document.body.classList.add('nb34-on'); nb34Top(); requestAnimationFrame(function () { nb34Top(); }); setTimeout(function () { if (isSol()) nb34Top(); }, 80); syncInputs(); draw();
 }
-function hide() { if (!root.hidden) { stopPlay(); root.hidden = true; document.body.classList.remove('nb34-on'); } }
+function hide() { lastQuery = null; if (!root.hidden) { stopPlay(); root.hidden = true; document.body.classList.remove('nb34-on'); } }
 function check() { if (isSol()) setTimeout(show, 0); else hide(); }
 window.addEventListener('hashchange', check);
 window.addEventListener('load', check);
@@ -7418,6 +7535,38 @@ new MutationObserver(addBtn).observe(document.getElementById('app'), { childList
 window.addEventListener('hashchange', function () { setTimeout(addBtn, 0); });
 addBtn();
 })();
+</script>
+<script id="nb37sig">
+
+(function () {
+  var cache = {}, cacheAt = 0, cacheDay = '';
+  window.__sunMapRoomInfo = function (roomId) {
+    try {
+      var o = JSON.parse(localStorage.getItem('growDiary.gardenSun.prueba') || 'null'); if (!o || !Array.isArray(o.saved)) return null;
+      var e = null; o.saved.forEach(function (x) { if (x && x.roomId === roomId) e = x; });
+      if (!e) return null;
+      var d = new Date(), ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (Date.now() - cacheAt > 60000 || cacheDay !== ds) { cache = {}; cacheAt = Date.now(); cacheDay = ds; }
+      var ck = roomId + ':' + e.updatedAt;
+      if (cache[ck]) return cache[ck];
+      var M = window.NB34, save = M.S, keep = {};
+      ['g', 'n', 'scale', 'north', 'lat', 'lon', 'tz', 'date'].forEach(function (k) { keep[k] = save[k]; });
+      var keepN = M.getN ? M.getN() : null;
+      var res = { id: e.id, name: e.name, avgHours: 0, minHours: 0, maxHours: 0, plotCount: 0 };
+      try {
+        M.setN(e.n); save.g = e.g; save.scale = e.scale || 1; save.north = +e.north || 0; save.lat = +e.lat; save.lon = e.lon == null ? null : +e.lon; save.tz = e.tz || ''; save.date = ds;
+        var hrs = M.dayHours(), vals = Object.keys(hrs).map(function (k) { return hrs[k]; });
+        res.plotCount = vals.length;
+        if (vals.length) { res.avgHours = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length; res.minHours = Math.min.apply(null, vals); res.maxHours = Math.max.apply(null, vals); }
+      } finally {
+        ['g', 'n', 'scale', 'north', 'lat', 'lon', 'tz', 'date'].forEach(function (k) { save[k] = keep[k]; });
+        if (keepN != null) M.setN(keepN);
+      }
+      cache[ck] = res; return res;
+    } catch (_) { return null; }
+  };
+})();
+
 </script>
 </body>
 </html>
