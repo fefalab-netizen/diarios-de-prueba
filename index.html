@@ -7655,7 +7655,7 @@ var RULES = {
 };
 var REFNAME = {};
 var st = { pid: '', where: 'bajas', what: 'venas', img: null, zoom: 1, px: 0, py: 0, marks: [], tap: 'lechoso', pist: false, cal: false, cmp: null };
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"' }[c]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': String.fromCharCode(38)+'amp;', '<': String.fromCharCode(38)+'lt;', '>': String.fromCharCode(38)+'gt;', '"': String.fromCharCode(38)+'quot;' }[c]; }); }
 function bridge() { return window.__nb38 || null; }
 function plants() { var b = bridge(); return b ? b.plants() : []; }
 function plant() { var ps = plants(); for (var i = 0; i < ps.length; i++) if (ps[i].id === st.pid) return ps[i]; return null; }
