@@ -1340,7 +1340,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.17</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.18</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -4491,13 +4491,22 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       else { scGirl(X + Math.round(w * 0.3), gy + 4, { smile: 1, arm: 'touch' }); scDad(X + Math.round(w * 0.3) - 14, gy + 4, {}); }
     },
     labels: function (X, Y, w, h, t) {
-      pP('#3a2c3a', X, Y, w, h); pP('#e8b870', X + w - 20, Y + 6, 14, 14); pP('#fff0c0', X + w - 19, Y + 7, 12, 12);
-      var ty = Y + Math.round(h * 0.66); pP('#6a4632', X, ty, w, 4); pP('#8a5e42', X, ty, w, 1);
-      for (var i = 0; i < 3; i++) scJar(X + 8 + i * 12, ty - 9, i === 2, 1);
-      var gx = X + w - 16; pP('#d9605a', gx - 4, ty - 12, 9, 12); pP('#c98d6a', gx - 3, ty - 19, 7, 7); pP('#120e18', gx - 4, ty - 21, 9, 3);
-      pP('#120e18', gx - 1, ty - 16, 1, 1); pP('#b8484a', gx, ty - 14, 2, 1);
-      var px = calm() ? 0 : Math.round(Math.sin(t * 8)); pP('#2a2a3a', gx - 8 + px, ty - 8, 4, 1);
-      scDad(X + w - 34, ty + 14, {});
+      pP('#3a2c3a', X, Y, w, h); pP('#e8b870', X + w - 16, Y + 5, 12, 12); pP('#fff0c0', X + w - 15, Y + 6, 10, 10);
+      var ty = Y + Math.round(h * 0.6); pP('#6a4632', X, ty, w, 4); pP('#8a5e42', X, ty, w, 1); pP('#2a1a22', X, ty + 4, w, h);
+      for (var i = 0; i < 3; i++) scJar(X + 5 + i * 10, ty - 9, i === 2, 1);
+      /* dad behind the table, labelling */
+      var dx = X + Math.round(w * 0.52), bob = calm() ? 0 : (Math.sin(t * 2) > 0.4 ? 1 : 0);
+      pP('#2c3660', dx - 6, ty - 17, 12, 17); pP('#232b50', dx - 6, ty - 17, 2, 17);
+      pP('#c98d6a', dx - 3, ty - 25, 7, 7); pP('#120e18', dx - 4, ty - 27, 9, 3);
+      pP('#120e18', dx - 1, ty - 22, 1, 1); pP('#120e18', dx + 2, ty - 22, 1, 1);
+      var hx = calm() ? 0 : Math.round(Math.sin(t * 7)); pP('#2c3660', dx - 9, ty - 12 + bob, 4, 3); pP('#c98d6a', dx - 11, ty - 10 + bob, 3, 2); pP('#2a2a3a', dx - 13 + hx, ty - 9 + bob, 3, 1);
+      /* daughter sitting beside him, watching and smiling */
+      var gx = X + Math.round(w * 0.82), gb = calm() ? 0 : Math.round(Math.sin(t * 2.4) * 0.5);
+      pP('#5a3a2a', gx - 5, ty + 5, 11, 2); pP('#4a2e22', gx - 4, ty + 7, 2, h); pP('#4a2e22', gx + 3, ty + 7, 2, h);
+      pP('#d9605a', gx - 4, ty - 4, 9, 9); pP('#e8d8f0', gx - 6, ty + 2, 4, 3); pP('#e8d8f0', gx - 6, ty + 5, 2, 5);
+      pP('#c98d6a', gx - 3, ty - 12 + gb, 7, 7); pP('#120e18', gx - 4, ty - 14 + gb, 9, 3); pP('#120e18', gx - 4, ty - 12 + gb, 1, 6); pP('#120e18', gx + 4, ty - 12 + gb, 1, 6);
+      pP('#120e18', gx - 2, ty - 9 + gb, 1, 1); pP('#120e18', gx, ty - 9 + gb, 1, 1); pP('#b8484a', gx - 2, ty - 7 + gb, 3, 1);
+      pP('#d9605a', gx - 6, ty - 3, 3, 2);
     },
     deliver: function (X, Y, w, h, t) {
       pP('#241e38', X, Y, w, h); var ty = Y + Math.round(h * 0.68); pP('#5a3f30', X, ty, w, 4);
@@ -4530,21 +4539,22 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     { title: 'Rango 1 · Novato', p: [['nightDose', 0, 'De noche, ella toma su primer remedio del Club.'], ['nightDose', 1, 'Se duerme tranquila, sin encogerse de dolor. Papá se queda junto a la cama.'], ['fenceNight', 0, 'Mateo, bajito desde la cerca: «Vas bien, vecino. Seguí así.»']] },
     { title: 'Rango 2 · Cultivador', p: [['morning', 0, 'A la mañana, ella se despierta sonriendo. Durmió toda la noche.'], ['morning', 0, 'Hija: «Papá, no me desperté ni una vez.»'], ['sprayGift', 0, 'El Club le entrega el spray escudo.'], ['sprayGift', 0, 'Mateo: «Aceite de neem y jabón. Cada capa aguanta tres mordidas, y podés poner hasta tres.»']] },
     { title: 'Rango 3 · De confianza', p: [['clubDoor', 0, 'Club: «Ya no sos nuevo. Ahora te pedimos lo difícil.»'], ['yardDay', 0, 'Por primera vez en mucho tiempo, ella sale al patio.'], ['yardDay', 1, 'Toca una hoja. Hija: «¿Estas son las que me ayudan?»'], ['yardDay', 1, 'Papá: «Estas, y las que vienen.»']] },
-    { title: 'Rango 4 · Socio', p: [['labels', 0, 'Ella se sienta a la mesa y ayuda a etiquetar los frascos.'], ['labels', 0, 'Hija: «Yo pongo los nombres.»'], ['clubDoor', 0, 'Club: «Un pedido más, el grande, y alcanza para el tratamiento completo.»']] },
+    { title: 'Rango 4 · Socio', p: [['labels', 0, 'Papá prepara y etiqueta los frascos en la mesa. Ella se sienta a su lado y mira, sonriendo.'], ['labels', 0, 'Hija: «¿Puedo mirar cómo los preparás?»'], ['clubDoor', 0, 'Club: «Un pedido más, el grande, y alcanza para el tratamiento completo.»']] },
     { title: 'Rango 5 · El pedido grande', p: [['deliver', 0, 'Papá entrega los últimos frascos.'], ['treatment', 0, 'El Club paga el tratamiento completo.'], ['ending', 0, 'Meses después, el patio está lleno y luminoso. Mateo: «Mirá lo que lograste, vecino.»'], ['card', 0, 'Historia completa. Modo arcade desbloqueado.']] }
   ];
   var storyAfter = null, storyReturn = 'start';
   function startStory(id, dev) {
     hideCard(); banner('', ''); if (story) { story.seen[id] = 1; storySave(); }
-    storyReturn = st; scomic = { id: id, i: 0, t: 0, n: 0, dev: !!dev }; st = 'story'; renderTray(); storyBar(); kick();
+    storyReturn = st; scomic = { id: id, i: 0, t: 0, pt: 0, n: 0, dev: !!dev }; st = 'story'; renderTray(); storyBar(); kick();
   }
   function storyPanel() { return STORY_COMICS[scomic.id].p[scomic.i]; }
   function storyFull() { return calm() || scomic.n >= storyPanel()[2].length; }
-  function storyBar() { if (!cbarEl) return; var last = scomic && scomic.i >= STORY_COMICS[scomic.id].p.length - 1 && storyFull();
+  function storyLast() { return scomic.i >= STORY_COMICS[scomic.id].p.length - 1; }
+  function storyBar() { if (!cbarEl) return; var last = scomic && storyLast() && storyFull();
     cbarEl.innerHTML = '<button type="button" class="gm-alt' + (last ? ' gm-go' : '') + '" data-g="skip">' + (last ? 'Continuar ▶' : 'Saltar ▶▶') + '</button>'; cbarEl.classList.add('show'); }
-  function storyTick(dt) { if (!scomic) return; scomic.t += dt; var L0 = storyPanel()[2].length; if (scomic.n < L0) { var was = storyFull(); scomic.n = Math.min(L0, scomic.n + dt * 28); if (!was && storyFull()) storyBar(); } }
+  function storyTick(dt) { if (!scomic) return; scomic.t += dt; scomic.pt += dt; var L0 = storyPanel()[2].length; if (scomic.n < L0) { var was = storyFull(); scomic.n = Math.min(L0, scomic.n + dt * 28); if (!was && storyFull()) storyBar(); } }
   function storyTap() { if (!scomic) return; if (!storyFull()) { scomic.n = storyPanel()[2].length; storyBar(); return; }
-    if (scomic.i < STORY_COMICS[scomic.id].p.length - 1) { scomic.i++; scomic.t = 0; scomic.n = 0; storyBar(); } else storyEnd(); }
+    if (!storyLast()) { scomic.i++; scomic.pt = 0; scomic.n = 0; storyBar(); } else storyEnd(); }
   function storyEnd() {
     if (st !== 'story') return; if (cbarEl) cbarEl.classList.remove('show'); var dev = scomic && scomic.dev; scomic = null;
     if (!dev && story && story.pend && story.pend.length) { var nx = storyTakePend(); storySave(); startStory(nx); return; }
@@ -4555,25 +4565,36 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   }
   function drawStory() {
     lowres(); var bw = LRc.width, bh = LRc.height; pP('#05060f', 0, 0, bw, bh);
-    var top = Math.ceil(L.top / U) + 9, bot = bh - Math.ceil(150 / U), m = 3, px = m, py = top, pw = bw - m * 2, ph = bot - top;
-    var pn = storyPanel(), k = clamp(scomic.t / 0.7, 0, 1); if (calm()) k = 1;
-    var Z = 1.7, VW = Math.ceil(pw / Z), VH = Math.ceil(ph / Z);
-    pP('#e8e0c8', px - 1, py - 1, pw + 2, ph + 2);
-    LRx.save();
-    var slide = Math.round((1 - k) * 6); (SCENES[pn[0]] || SCENES.card)(0, 0, VW, VH, calm() ? 1 : scomic.t, pn[1]); LRx.restore();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e8e0c8'; ctx.fillRect((px - 1) * U, (py - 1) * U, (pw + 2) * U, (ph + 2) * U);
-    ctx.save(); ctx.beginPath(); ctx.rect(px * U, py * U, pw * U, ph * U); ctx.clip();
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(LRc, 0, 0, VW, VH, px * U + slide * U, py * U, VW * Z * U, VH * Z * U);
-    if (k < 1) { ctx.fillStyle = '#05060f'; var R2 = k * Math.hypot(pw * U, ph * U) / 2 * 1.05; ctx.beginPath(); ctx.rect(px * U, py * U, pw * U, ph * U); ctx.arc((px + pw / 2) * U, (py + ph / 2) * U, Math.max(0.1, R2), 0, 6.2832, true); ctx.fill(); }
-    ctx.restore();
-    var C = STORY_COMICS[scomic.id];
+    var C = STORY_COMICS[scomic.id], P = C.p, N = P.length;
+    var top = Math.ceil(L.top / U) + 8, bot = bh - Math.ceil(66 / U), g = 3, m = 3, rects = [];
+    if (N === 3) { var ph3 = Math.floor((bot - top - g * 2) / 3); for (var i3 = 0; i3 < 3; i3++) rects.push([m, top + i3 * (ph3 + g), bw - m * 2, ph3]); }
+    else { var pw = Math.floor((bw - m * 2 - g) / 2), ph = Math.floor((bot - top - g) / 2); for (var i4 = 0; i4 < N; i4++) rects.push([m + (i4 % 2) * (pw + g), top + Math.floor(i4 / 2) * (ph + g), pw, ph]); }
+    var ks = [];
+    for (var i = 0; i < N; i++) {
+      var r = rects[i], px = r[0], py = r[1], pw2 = r[2], ph2 = r[3];
+      var k = i < scomic.i ? 1 : i === scomic.i ? clamp(scomic.pt / 0.7, 0, 1) : 0; if (calm() && i <= scomic.i) k = 1; ks.push(k);
+      pP('#e8e0c8', px - 1, py - 1, pw2 + 2, ph2 + 2);
+      if (k <= 0) { pP('#0a0c1a', px, py, pw2, ph2); continue; }
+      LRx.save(); LRx.beginPath(); LRx.rect(px, py, pw2, ph2); LRx.clip();
+      (SCENES[P[i][0]] || SCENES.card)(px, py, pw2, ph2, calm() ? 1 : scomic.t, P[i][1]); LRx.restore();
+      if (k < 1) { var R = k * Math.hypot(pw2, ph2) / 2 * 1.05, cx = px + pw2 / 2, cy = py + ph2 / 2;
+        for (var y = py; y < py + ph2; y++) { var dy = y + 0.5 - cy; if (Math.abs(dy) >= R) { pP('#05060f', px, y, pw2, 1); continue; } var hw = Math.floor(Math.sqrt(R * R - dy * dy)); var l = Math.round(cx - hw), rr = Math.round(cx + hw); if (l > px) pP('#05060f', px, y, l - px, 1); if (rr < px + pw2) pP('#05060f', rr, y, px + pw2 - rr, 1); } }
+    }
+    blit();
     ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9a8';
-    ctx.fillText(C.title + '  ·  ' + (scomic.i + 1) + '/' + C.p.length, W / 2, (top - 4) * U);
-    var txt = pn[2], shown = txt.slice(0, Math.floor(scomic.n)), ls = wrapT(txt, pw * U - 20), bh2 = ls.length * 15 + 14, by = (py + ph) * U + 8;
-    ctx.fillStyle = 'rgba(242,230,192,.95)'; ctx.fillRect(px * U, by, pw * U, bh2); ctx.fillStyle = '#cdbf95'; ctx.fillRect(px * U, by + bh2 - 2, pw * U, 2);
-    ctx.fillStyle = '#2a2030'; ctx.textAlign = 'left';
-    var left = shown.length; ls.forEach(function (s, j) { if (left <= 0) return; var part = s.slice(0, left); left -= s.length + 1; ctx.fillText(part, px * U + 10, by + 13 + j * 15); });
-    if (storyFull() && (calm() || Math.floor(scomic.t * 2) % 2)) { ctx.fillStyle = '#2a2030'; ctx.fillText('▼', (px + pw) * U - 16, by + bh2 - 10); }
+    ctx.fillText(C.title, W / 2, (top - 4) * U);
+    var fs = N === 3 ? 11 : 10, lh = fs + 2;
+    for (var j = 0; j <= scomic.i && j < N; j++) {
+      if (ks[j] < 0.6) continue; var q = rects[j], txt = P[j][2];
+      var shown = j < scomic.i ? txt : txt.slice(0, Math.floor(scomic.n));
+      ctx.font = '800 ' + fs + 'px ui-monospace,Menlo,monospace';
+      var ls = wrapT(txt, q[2] * U - 10), bh2 = ls.length * lh + 6, by = (q[1] + q[3]) * U - bh2;
+      ctx.globalAlpha = Math.min(1, (ks[j] - 0.6) / 0.3);
+      ctx.fillStyle = 'rgba(242,230,192,.93)'; ctx.fillRect(q[0] * U, by, q[2] * U, bh2);
+      ctx.fillStyle = '#2a2030'; ctx.textAlign = 'left';
+      var left = shown.length; ls.forEach(function (sx, jj) { if (left <= 0) return; var part = sx.slice(0, left); left -= sx.length + 1; ctx.fillText(part, q[0] * U + 5, by + 3 + lh / 2 + jj * lh); });
+      ctx.globalAlpha = 1;
+    }
   }
   /* shield spray layers: drawn over plants */
   function drawShield() { plants.forEach(function (p) { if (!p.sh || !p.alive || p.harvested) return;
