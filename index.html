@@ -551,7 +551,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .gm-lv{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}.gm-lv i{width:8px;height:8px;background:#3b3946;border:1px solid #000}.gm-lv i.on{background:#c4f02e}
 .gm-buy{flex:none;min-width:76px;min-height:40px;padding:0 8px;border:3px solid #000;background:#c4f02e;color:#1b1530;font:900 12px/1 var(--mono);cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center}
 .gm-buy.no{background:#3b3946;color:#8a8f99;cursor:not-allowed}.gm-buy.no .gm-coin-old{filter:grayscale(1) brightness(.7)}
-.gm-note{margin:8px 0 0;font:600 11px/1.35 var(--mono);color:#9fb3c8}
+.gm-tabs.sd4{grid-template-columns:repeat(4,1fr)}.gm-tabs.sd4 .gm-tab{font-size:9.5px;padding:0 2px}.gm-sdtag{display:inline-block;margin-left:4px;padding:0 4px;font:800 9px/1.5 var(--mono);background:#c4f02e;color:#111;border-radius:3px;vertical-align:1px}.gm-sdpot{display:flex;align-items:center;gap:6px;margin:4px 0}.gm-sdpot>b{flex:0 0 62px;font-size:12px}.gm-sdpot select{flex:1;min-width:0;font:700 12px var(--mono);padding:6px;background:#14121f;color:#f1f5ea;border:2px solid #4a4560}.gm-note{margin:8px 0 0;font:600 11px/1.35 var(--mono);color:#9fb3c8}
 .gm-msg{min-height:16px;margin:8px 0 0;font:800 12px/1.3 var(--mono);color:#fff3a0;text-align:center}
 .gm-tray{position:absolute;left:0;right:0;bottom:0;height:40px;display:none;align-items:center;gap:6px;padding:0 max(10px,env(safe-area-inset-left));background:#120f18;border-top:3px solid #000;box-shadow:inset 0 2px 0 #2a2733;z-index:2}
 .gm-tray.show{display:flex}.gm-tray.dim .gm-tool{opacity:.45}
@@ -1340,7 +1340,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.18</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.19</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2971,8 +2971,8 @@ var GAME = window.GAME = (function () {
   function saveProgress() {
     var sm = st === 'summary';
     LS.set(K.save, JSON.stringify({ level: sm ? level + 1 : level, score: sm ? score : levelScore0, coins: coins, inv: inv, up: up, diff: diff,
-      rooms: rooms.map(function (d) { return d ? { strain: d.strain, purple: d.purple, pn: d.pn, nugs: d.nugs, grams: d.grams, q: d.q, qs: d.qs, qn: d.qn, dw: d.dw, dq: d.dq, fan: d.fan, dh: d.dh } : null; }), queue: queue.map(function (w) { return { pur: w.pur, q: w.q, g: w.g }; }),
-      jars: jars.map(function (j) { return { strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0, dq: j.dq || 0 }; }) }));
+      rooms: rooms.map(function (d) { return d ? { vr: d.vr || 0, strain: d.strain, purple: d.purple, pn: d.pn, nugs: d.nugs, grams: d.grams, q: d.q, qs: d.qs, qn: d.qn, dw: d.dw, dq: d.dq, fan: d.fan, dh: d.dh } : null; }), queue: queue.map(function (w) { return { vr: w.vr || undefined, pur: w.pur, q: w.q, g: w.g }; }),
+      jars: jars.map(function (j) { return { vr: j.vr || 0, strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0, dq: j.dq || 0 }; }) }));
   }
   function bests() { if (score > best) { best = score; LS.set(K.best, String(best)); } if (level > bestLvl) { bestLvl = level; LS.set(K.lvl, String(bestLvl)); }
     var r = recs[diff] || { s: 0, l: 0 }; if (score > r.s) r.s = score; if (level > r.l) r.l = level; recs[diff] = r; LS.set(K.recs, JSON.stringify(recs)); }
@@ -2997,7 +2997,7 @@ var GAME = window.GAME = (function () {
       else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
       else if (g === 'ctab') { clubTab = b.getAttribute('data-t'); clubMsg = ''; showClub(); var cp = cardEl.querySelector('.gm-panel'); if (cp) cp.scrollTop = 0; }
       else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); if (storyPlayPend(st)) return; showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
-      else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') clubClose();
+      else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') { if (clubBack === 'seedpick') { showSeedPick(seedPickN); return; } clubClose(); } else if (g === 'sbuy') { buySeeds(b.getAttribute('data-s')); showClub(); } else if (g === 'sp') { seedPickSet(+b.getAttribute('data-i'), b.value); showSeedPick(seedPickN); } else if (g === 'sall') { seedFillAll(); showSeedPick(seedPickN); } else if (g === 'sgo') { seedPlant(); } else if (g === 'sshop') { seedPickN = seedPickN; clubBack = 'seedpick'; clubTab = 'seeds'; clubMsg = ''; showClub(); }
       else if (g === 'feed') { if (feed && !feed.k) { feedChosen(b.getAttribute('data-k')); } }
       else if (g === 'ph') measurePh(); else if (g === 'skip') { if (st === 'story') storyEnd(); else comicEnd(); } else if (g === 'cpick') { if (storyOn()) { story.pick = +b.getAttribute('data-i'); storySave(); } showClub(); } else if (g === 'info') infoToggle(); else if (g === 'story') startComic(false);
       else if (g === 'tool') useTool(b.getAttribute('data-t'));
@@ -3086,23 +3086,26 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   function contGame() {
     var s = loadSave(); if (!s) return newGame();
     score = s.score || 0; kills = 0; markSeen('intro'); coins = s.coins || 0; inv = s.inv || {}; up = s.up || {}; armed = null;
-    jars = (s.jars || []).map(function (j) { return mkJar(j); }); rooms = (s.rooms || (s.dry ? [s.dry] : [])).map(function (d) { return d ? mkDry(d) : null; }); fitRooms(); queue = (s.queue || []).map(function (w) { return { pur: !!w.pur, q: +w.q || 0, g: +w.g || 0 }; });
+    jars = (s.jars || []).map(function (j) { return mkJar(j); }); rooms = (s.rooms || (s.dry ? [s.dry] : [])).map(function (d) { return d ? mkDry(d) : null; }); fitRooms(); queue = (s.queue || []).map(function (w) { return { vr: w.vr || undefined, pur: !!w.pur, q: +w.q || 0, g: +w.g || 0 }; });
     startLevel(s.level);
   }
   function mkDry(o) {
     var n = o.nugs || 0, q = o.q == null ? 80 : o.q;
-    return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: n, grams: o.grams || 0, q: q, qs: o.qs != null ? o.qs : q * Math.max(1, n), qn: o.qn || Math.max(1, n),
+    return { id: ++uid, vr: o.vr ? 1 : 0, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: n, grams: o.grams || 0, q: q, qs: o.qs != null ? o.qs : q * Math.max(1, n), qn: o.qn || Math.max(1, n),
       pn: o.pn != null ? o.pn : (o.purple ? n : 0), res: n, dw: o.dw || 0, dq: o.dq || 0, fan: o.fan == null ? 24 : o.fan, dh: o.dh == null ? 8 : o.dh, bob: 0, moldT: 0, good: 0, early: 0, late: 0 };
   }
   function newBatch() { var d = mkDry({ q: 0, nugs: 0 }); d.qs = 0; d.qn = 0; d.grams = 0; d.pn = 0; d.res = 0; d.bob = 0.4; return d; }
-  function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, dq: o.dq || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
+  function mkJar(o) { return { id: ++uid, vr: o.vr ? 1 : 0, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, dq: o.dq || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
+    if (!seedPlan && story && story.plan) seedPlan = story.plan;
+    if (n >= 5 && !story) storyNew();
+    if (n >= 5 && story && story.on && !(seedPlan && seedPlan.level === n)) { if (seedPlan && seedPlan.level != null && seedPlan.level !== n) seedPlan = null; showSeedPick(n); return; }
     hideCard(); paused = false; hudEl.classList.remove('paused'); tutClear(); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; ydReset(); tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0; escudoUses = 0;
     level = n; waves = n <= 4 ? 4 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
     if (dryAll().length) tip('dry', 'Secadero: durante 2 oleadas toca el mini fan y el deshumidificador cuando su medidor esté en verde. Si fallas, baja la calidad.');
     var np = n <= 4 ? 1 : Math.min(n - 3 + (story && story.rw && story.rw[1] ? 1 : 0), 4); plants = [];
-    for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
+    for (var i = 0; i < np; i++) plants.push({ i: i, strain: seedPlan && seedPlan.level === n ? (seedInfo(seedPlan.picks[i]).tr === 'purple' ? 'C' : 'B') : pickStrain(i), variety: seedPlan && seedPlan.level === n ? seedPlan.picks[i] : null, fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
     layout(); saveProgress();
     st = 'germ'; germ = { step: 0, t: 0, a: 0, drops: 0, dropT: 0, clk: 0, taps: 0, need: 3 + Math.floor(Math.random() * 3), ck: null };
@@ -3150,7 +3153,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     parts.push({ x: q[0], y: q[1], vx: 0, vy: 0, t: 0, life: 0.3, ring: 1, c: '#ffffff', z: 8 });
     parts.push({ x: q[0] - 10, y: q[1] - 6, vx: 80, vy: 40, g: 0, t: 0, life: 0.18, c: '#ffffff', z: 4 }); parts.push({ x: q[0] + 10, y: q[1] - 6, vx: -80, vy: 40, g: 0, t: 0, life: 0.18, c: '#ffffff', z: 4 });
   }
-  function drain(p) { return (1.3 + 0.35 * p.stage) * (1 + 0.12 * (plants.length - 1)) * (1 - 0.12 * UL('maceta')); }
+  function drain(p) { return (p.variety && seedInfo(p.variety).tr === 'sativa' ? 1.15 : 1) * (1.3 + 0.35 * p.stage) * (1 + 0.12 * (plants.length - 1)) * (1 - 0.12 * UL('maceta')); }
   function startWave() {
     wave++; cfg(); spawned = 0; nextSpawn = 0.5; waveT = 0; spAcc = 0.6; st = 'play'; waveHits = 0; waveKills = 0; waveCoins = 0; renderTray();
     banner('Oleada ' + wave, (wave === waves ? '¡Última oleada! · ' : '') + Math.round(waveDur() / tmul) + ' s');
@@ -3263,7 +3266,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     coins -= u.c[lv]; up[k] = lv + 1; clubMsg = u.n + ' nivel ' + (lv + 1) + '.'; if (k === 'estante') placeJars(); if (k === 'secadero') { fitRooms(); layout(); fillQueue(); render(); } saveProgress(); renderTray(); return true;
   }
   function showClub() {
-    var mt = !clubOn(), tabs = mt ? [['sell', 'Darle frascos'], ['tools', 'Trueque']] : [['sell', 'Entregar al club'], ['tools', 'Herramientas'], ['ups', 'Mejoras']], h = ''; if (mt && clubTab === 'ups') clubTab = 'sell';
+    var mt = !clubOn(), tabs = mt ? [['sell', 'Darle frascos'], ['tools', 'Trueque']] : [['sell', 'Entregar'], ['tools', 'Herram.'], ['ups', 'Mejoras'], ['seeds', 'Semillas']], h = ''; if (mt && clubTab === 'ups') clubTab = 'sell';
     if (clubTab === 'sell') {
       var js = jars.filter(function (j) { return j !== newJar || st !== 'harvest'; });
       rooms.forEach(function (d, i) { if (d) h += '<div class="gm-row"><div class="gm-ri"><b>' + d.strain + (d.purple ? ' <i class="gm-pur">★ púrpura</i>' : '') + '</b><small>' + (Math.round(d.grams) || 0) + ' g · secadero ' + (i + 1) + ': ' + Math.round(Math.min(1, d.dw / DRYW) * 100) + '% seco · secado ' + sg(d.dq) + '</small></div><button type="button" class="gm-buy no" aria-disabled="true" disabled>Secando</button></div>'; });
@@ -3281,6 +3284,8 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(t) + '"><div class="gm-ri"><b>' + T.n + (n ? ' <i>×' + n + '</i>' : '') + '</b><small>' + T.d + ' Un uso.</small></div>' +
           '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-tk" aria-hidden="true"></span>' + T.p + '</button></div>';
       }).join('') + '<p class="gm-note">Se usan en la bandeja de abajo durante una oleada.</p>';
+    } else if (clubTab === 'seeds' && !mt) {
+      h = seedShopHTML();
     } else {
       h = Object.keys(UPS).map(function (k) {
         var u = UPS[k], lv = UL(k), mx = lv >= u.c.length, can = !mx && coins >= u.c[lv], dots = '';
@@ -3289,7 +3294,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
           (mx ? '<button type="button" class="gm-buy no" disabled>Máx.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-tk" aria-hidden="true"></span>' + u.c[lv] + '</button>') + '</div>';
       }).join('') + '<p class="gm-note">Mejoras permanentes para esta partida.</p>';
     }
-    var html = '<h2>' + (mt ? 'Don Mateo · trueque' : 'Club') + '</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs" role="tablist">' + tabs.map(function (t) {
+    var html = '<h2>' + (mt ? 'Don Mateo · trueque' : 'Club') + '</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs' + (mt ? '' : ' sd4') + '" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (t[0] === clubTab) + '" class="gm-tab' + (t[0] === clubTab ? ' on' : '') + '" data-g="ctab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="gm-list" data-tab="' + clubTab + '">' + (mt ? '' : storyNote()) + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="cback">Volver</button></div>';
@@ -3470,7 +3475,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     nugs = nugs.filter(function (n) {
       if (n.delay > 0) { n.delay -= dt; return true; }
       n.t += dt / 0.65; if (n.t < 1) return true;
-      if (rooms.indexOf(n.tgt) >= 0) { addNug(n.tgt, n.q, n.g, n.pur); n.tgt.bob = 0.25; } return false;
+      if (rooms.indexOf(n.tgt) >= 0) { addNug(n.tgt, n.q, n.g, n.pur, n.vr); n.tgt.bob = 0.25; } return false;
     });
     parts = parts.filter(function (q) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; return q.t < q.life; });
     pops = pops.filter(function (q) { q.t += dt; return q.t < 1; });
@@ -3480,7 +3485,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     var slow = 1 - 0.15 * (UL('clima') || 0);
     if (d.fanRate == null) d.fanRate = DRY_FAN * (1 + Math.random() * 0.9) * slow;
     if (d.dhRate == null) d.dhRate = DRY_DH * (1 + Math.random() * 0.9) * slow;
-    d.fan = Math.min(100, d.fan + d.fanRate * dt); d.dh = Math.min(100, d.dh + d.dhRate * dt);
+    var pm = d.vr && d.purple ? 1.15 : 1; d.fan = Math.min(100, d.fan + d.fanRate * pm * dt); d.dh = Math.min(100, d.dh + d.dhRate * pm * dt);
     if (d.fan >= 100 || d.dh >= 100) {
       d.dq = Math.max(DRY_MIN, d.dq - 2 * dt * ((d.fan >= 100 ? 1 : 0) + (d.dh >= 100 ? 1 : 0)));
       d.moldT += dt; if (d.moldT > 1.5) { d.moldT = 0; var r = L.dries[i] || L.dry; pop(r.x + r.w * r.s / 2 + 40, r.y + r.h * r.s + 20, d.fan >= 100 ? '¡Fan sin tocar!' : '¡Deshum. sin tocar!', '#ff5a4a', 12); }
@@ -3503,13 +3508,13 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     pop(pt[0] + 36 * (r.s || 1), r.y + r.h * (r.s || 1) + 20, msg, col, 12); return true;
   }
   /* one nug arrives in a room: the only place where a batch gains nugs, grams and quality (so nothing is counted twice) */
-  function addNug(d, q, g, pur) { d.nugs++; d.grams += g; d.qs += q; d.qn++; d.q = Math.round(d.qs / d.qn); if (pur) d.pn++; d.purple = d.pn * 2 >= d.nugs; }
+  function addNug(d, q, g, pur, vr) { if (vr && !d.nugs) { d.strain = vr; d.vr = 1; } d.nugs++; d.grams += g; d.qs += q; d.qn++; d.q = Math.round(d.qs / d.qn); if (pur) d.pn++; d.purple = d.pn * 2 >= d.nugs; }
   /* a room finished its 2 waves: its nugs and grams go to a jar. Grams are conserved exactly: a jar being topped up gets a proportional share and a new jar gets the exact remainder. */
   function finishDry(i, info) {
     var d = rooms[i]; if (!d) return; rooms[i] = null;
     var N = d.nugs || 0, G = d.grams || 0, qAdd = clamp(Math.round(d.q + d.dq), 0, 100), left = N, gLeft = G; info.dried = info.dried || [];
     if (N <= 0) return;
-    var tg = jars.filter(function (j) { return j !== newJar && j.purple === !!d.purple && (j.nugs || 0) < JAR_CAP && (j.cw || 0) < CURE; })[0];
+    var tg = jars.filter(function (j) { return j !== newJar && j.purple === !!d.purple && (!d.vr || j.strain === d.strain) && (j.nugs || 0) < JAR_CAP && (j.cw || 0) < CURE; })[0];
     if (tg) {
       var n0 = tg.nugs || 0, add = Math.min(JAR_CAP - n0, left), gm = add === left ? gLeft : G * add / N;
       tg.q = Math.round((tg.q * n0 + qAdd * add) / (n0 + add)); tg.grams = (tg.grams || 0) + gm; tg.nugs = n0 + add;
@@ -3518,7 +3523,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       info.dried.push({ strain: tg.strain, q: tg.q, dq: d.dq, purple: tg.purple, filled: true });
     }
     if (left > 0) {
-      var j = mkJar({ strain: d.strain, purple: d.purple, nugs: left, grams: gLeft, q: qAdd, hum: 30, age: 0 });
+      var j = mkJar({ vr: d.vr, strain: d.strain, purple: d.purple, nugs: left, grams: gLeft, q: qAdd, hum: 30, age: 0 });
       j.dq = r1(d.dq); j.cw = 0; j.cb = 0; j.bob = 0.4;
       if (jars.length >= maxJ()) { var oj = jars.filter(sellable)[0]; if (oj) quickSell(oj); else bankJar(jars[0]); }
       jars.push(j); placeJars();
@@ -3531,7 +3536,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     for (var i = 0; i < rooms.length && queue.length; i++) {
       if (rooms[i]) continue;
       var d = newBatch(); rooms[i] = d;
-      while (queue.length && d.nugs < dryCap()) { var w = queue.shift(); addNug(d, w.q, w.g, w.pur); }
+      var qi = 0, qv0 = queue[0].vr; while (qi < queue.length && d.nugs < dryCap()) { if (queue[qi].vr !== qv0) { qi++; continue; } var w = queue.splice(qi, 1)[0]; addNug(d, w.q, w.g, w.pur, w.vr); }
       d.res = d.nugs;
     }
   }
@@ -3577,7 +3582,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     } else {
       if (T.fly) { p.x = tg[0] + Math.cos(p.age * 6 + p.ph) * 12; p.y = tg[1] + Math.sin(p.age * 8.5 + p.ph) * 7; }
       else { p.x = tg[0] + Math.sin(p.age * 3 + p.ph) * 2; p.y = tg[1] + Math.cos(p.age * 2.3 + p.ph) * 1.5; }
-      if (!(p.warn > 0)) { pl.hp -= dmg; if (dmg) pl.hurtT = 0.2; if (st === 'play' && !peaceful) repro(p, pl, dt); }
+      if (!(p.warn > 0)) { if (dmg && pl.variety && seedInfo(pl.variety).tr === 'indica') dmg *= 0.8; pl.hp -= dmg; if (dmg) pl.hurtT = 0.2; if (st === 'play' && !peaceful) repro(p, pl, dt); }
     }
     if (p.att && !p.hit && p.type !== 'mildew') { if (sil && p.warn == null) p.warn = 1.1; if (p.warn > 0) p.warn -= dt; else { p.hit = true; contact(p, pl); } }
     p.f = Math.floor(p.age * (T.fly ? 12 : p.type === 'mite' ? 10 : 5)) % 2;
@@ -3586,7 +3591,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   function contact(p, pl) {
     if (peaceful || st !== 'play' || !pl.alive || dbg.legacy) return;
     if (pl.shc > 0) { pl.shc--; if (pl.shc % 3 === 0) pl.sh = Math.max(0, (pl.sh || 1) - 1); pop(p.x + rnd(-8, 8), p.y - 18, 'bloqueado', '#c8ffdc', 12); return; }
-    var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (lvE() - 1)); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1; waveHits++;
+    var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (lvE() - 1)) * (pl.variety && seedInfo(pl.variety).tr === 'indica' ? 0.8 : 1); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1; waveHits++;
     pop(p.x + rnd(-8, 8), p.y - 18, '−' + (Math.round(h * 10) / 10), '#ff5a4a', 13);
     if (!calm() && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
   }
@@ -3760,22 +3765,23 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
         else { for (var i = p.fans.length - 1; i >= 0; i--) { var q = fanPos(p, p.fans[i]); if (Math.hypot(q[0] - x, q[1] - y) < 26) trimFan(p, i); } if (!p.fans.length) { cut(p); return; } } }
     });
   }
-  function pickRoom() {
+  function pickRoom(vr) {
     var i, d;
-    for (i = 0; i < rooms.length; i++) if (rooms[i] && rooms[i].res < dryCap()) return rooms[i];
-    for (i = 0; i < rooms.length; i++) if (!rooms[i]) { d = newBatch(); rooms[i] = d; return d; }
+    for (i = 0; i < rooms.length; i++) if (rooms[i] && rooms[i].res < dryCap() && (!vr || rooms[i].strain === vr)) return rooms[i];
+    for (i = 0; i < rooms.length; i++) if (!rooms[i]) { d = newBatch(); if (vr) { d.strain = vr; d.vr = 1; } rooms[i] = d; return d; }
     return null;
   }
   function cut(p) {
     p.harvested = true; p.cutT = 0; fitRooms(); if (!hv) hv = { n: 0, g: 0, qs: 0, pn: 0, strain: '' };
+    var vr = p.variety || null, tr = vr ? seedInfo(vr).tr : 'basic';
     var n = Math.round(3 + 9 * p.hp / 100), pur = p.strain === 'C';
     var baseQ = Math.max(5, Math.min(100, 40 + 0.45 * p.hp + (pur ? 4 : 0) + UL('luz') + 3 * nut.flora + 4 * nut.flush - 3 * (p.leftFans || 0)));
-    var gPer = (2.6 + Math.random() * 1.6) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1) * (1 + 0.08 * UL('luz')) * (1 + 0.08 * nut.flora), queued = 0;
+    var gPer = (tr === 'sativa' ? 1.15 : tr === 'indica' ? 0.9 : 1) * (2.6 + Math.random() * 1.6) * (0.6 + 0.4 * p.hp / 100) * (pur ? 1.35 : 1) * (1 + 0.08 * UL('luz')) * (1 + 0.08 * nut.flora), queued = 0;
     for (var i = 0; i < n; i++) {
-      var d = pickRoom();
-      if (!d) { queue.push({ pur: pur, q: baseQ, g: gPer }); queued++; continue; }
+      var d = pickRoom(vr);
+      if (!d) { queue.push({ vr: vr || undefined, pur: pur, q: baseQ, g: gPer }); queued++; continue; }
       d.res++; if (!hv.strain) hv.strain = d.strain;
-      nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), tgt: d, pur: pur, q: baseQ, t: 0, delay: 0.25 + i * 0.07, g: gPer, r: rnd(-1, 1) });
+      nugs.push({ x0: p.x + rnd(-0.18, 0.18) * FM(p).w * p.k, y0: p.base - rnd(0.45, 0.8) * ht(p), tgt: d, vr: vr || undefined, pur: pur, q: baseQ, t: 0, delay: 0.25 + i * 0.07, g: gPer, r: rnd(-1, 1) });
     }
     hv.n += n; hv.g += n * gPer; hv.qs += n * baseQ; if (pur) hv.pn += n; if (!hv.strain) hv.strain = (rooms.filter(Boolean)[0] || { strain: STRAINS[0] }).strain;
     if (queued) tip('queue', 'Los secaderos están llenos: los cogollos que sobran esperan en fila. Se secan cuando se libere uno (o compra "Secadero extra" en el Club).');
@@ -4266,6 +4272,72 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   function pDisc(cx, cy, r, c) { for (var dy = -r; dy <= r; dy++) { var hw = Math.floor(Math.sqrt(r * r - dy * dy)); pP(c, cx - hw, cy + dy, hw * 2 + 1, 1); } }
   function pLine(x0, y0, x1, y1, c) { var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (var i = 0; i <= n; i++) pP(c, x0 + (x1 - x0) * i / (n || 1), y0 + (y1 - y0) * i / (n || 1), 1, 1); }
 
+
+  /* ==== NB-44: seed varieties, packs of 3, pre-grow picker ==== */
+  var PATIO = 'Semilla de patio';
+  var SEEDS = [
+    { n: 'Lemon Haze', tr: 'sativa', p: 3, r: 1 }, { n: 'Blue Dream', tr: 'sativa', p: 3, r: 1 }, { n: 'Gelato', tr: 'indica', p: 4, r: 1 }, { n: 'Mimosa', tr: 'sativa', p: 4, r: 1 },
+    { n: 'Wedding Cake', tr: 'indica', p: 4, r: 2 }, { n: 'Sour Diesel', tr: 'sativa', p: 4, r: 2 },
+    { n: 'Purple Punch', tr: 'purple', p: 6, r: 3 },
+    { n: 'Runtz', tr: 'purple', p: 7, r: 4 }, { n: 'Gorilla Glue', tr: 'indica', p: 7, r: 4 }, { n: 'Zkittlez', tr: 'purple', p: 8, r: 4 }];
+  var TR_TXT = { sativa: 'Sativa · +15% cosecha, el agua baja 15% más rápido', indica: 'Indica · −10% cosecha, 20% más dura contra mordidas', purple: 'Púrpura ★ · vale 1.3×, secado un poco más exigente', basic: 'Básica · sin ventajas ni contras' };
+  var TR_SHORT = { sativa: 'Sativa', indica: 'Indica', purple: 'Púrpura ★', basic: 'Básica' };
+  function seedInfo(n) { for (var i = 0; i < SEEDS.length; i++) if (SEEDS[i].n === n) return SEEDS[i]; return { n: PATIO, tr: 'basic', p: 0, r: 0 }; }
+  function seedRank() { return story && story.on ? Math.min(5, story.rank || 1) : 0; }
+  function seedUnlocked(sd) { return seedRank() >= sd.r; }
+  function seedUnlockedNames() { return SEEDS.filter(seedUnlocked).map(function (s) { return s.n; }); }
+  function seedBag() { if (!story) return {}; if (!story.seeds || typeof story.seeds !== 'object') story.seeds = {}; if (!story.seedGift) { story.seedGift = 1; story.seeds['Lemon Haze'] = (story.seeds['Lemon Haze'] || 0) + 3; } return story.seeds; }
+  function seedHave(n) { if (n === PATIO) return Infinity; var b = seedBag(); return b[n] || 0; }
+  function buySeeds(n) {
+    var sd = seedInfo(n); if (sd.n === PATIO) return false;
+    if (!seedUnlocked(sd)) { clubMsg = sd.n + ' se desbloquea en el rango ' + sd.r + '.'; return false; }
+    if (coins < sd.p) { clubMsg = 'Te faltan ' + cup(sd.p - coins) + ' para ' + sd.n + '.'; return false; }
+    coins -= sd.p; var b = seedBag(); b[n] = (b[n] || 0) + 3; playSfx('purchase'); clubMsg = 'Compraste 3 semillas de ' + n + '.'; storySave(); saveProgress(); renderTray(); return true;
+  }
+  function seedShopHTML() {
+    seedBag();
+    var h = '<div class="gm-row"><div class="gm-ri"><b>' + PATIO + ' <i>×∞</i></b><small>' + TR_TXT.basic + '. Siempre gratis.</small></div><button type="button" class="gm-buy no" disabled>Gratis</button></div>';
+    h += SEEDS.map(function (sd) {
+      var un = seedUnlocked(sd), have = seedHave(sd.n), can = un && coins >= sd.p;
+      return '<div class="gm-row"><div class="gm-ri"><b' + (sd.tr === 'purple' ? ' class="gm-pur"' : '') + '>' + sd.n + (have ? ' <i>×' + have + '</i>' : '') + '</b><small>' + TR_TXT[sd.tr] + (un ? '' : ' · Rango ' + sd.r) + '</small></div>' +
+        (un ? '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="sbuy" data-s="' + sd.n + '"><span>3 sem.</span><b><span class="gm-tk" aria-hidden="true"></span>' + sd.p + '</b></button>' : '<button type="button" class="gm-buy no" disabled>Rango ' + sd.r + '</button>') + '</div>';
+    }).join('');
+    return h + '<p class="gm-note">Cada paquete trae 3 semillas. Eliges qué sembrar en cada maceta antes de cada cultivo del Club.</p>';
+  }
+  var seedPlan = null, seedPickN = 0, seedPicks = [], seedSel = 0;
+  function seedPotCount(n) { return n <= 4 ? 1 : Math.min(n - 3 + (story && story.rw && story.rw[1] ? 1 : 0), 4); }
+  function seedWanted() {
+    var o = curOrder(), w = { names: [], purple: false }; if (!o) return w; var s = story.strains || [];
+    if (o.k === 'strain' || o.k === 'strainq') w.names = [s[0]]; else if (o.k === 'two') w.names = [s[0], s[1]];
+    if (o.k === 'purple' || o.k === 'purq') w.purple = true; return w;
+  }
+  function showSeedPick(n) {
+    hideCard(); paused = false; seedPickN = n; level = n;
+    var np = seedPotCount(n); if (seedPicks.length !== np || seedPicks._n !== n) { seedPicks = []; for (var i = 0; i < np; i++) seedPicks.push(PATIO); seedPicks._n = n; seedSel = 0; }
+    seedFixPicks();
+    var w = seedWanted(), bag = seedBag();
+    var owned = [PATIO].concat(SEEDS.filter(function (sd) { return (bag[sd.n] || 0) > 0; }).map(function (sd) { return sd.n; }));
+    function badge(nm) { var sd = seedInfo(nm); return (w.names.indexOf(nm) >= 0 || (w.purple && sd.tr === 'purple')) ? ' [Pedido]' : ''; }
+    var h = '<h2>Elige tus semillas</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p>' + storyNote();
+    for (var k = 0; k < np; k++) {
+      h += '<div class="gm-sdpot"><b>Maceta ' + (k + 1) + '</b><select data-g="sp" data-i="' + k + '" aria-label="Semilla de la maceta ' + (k + 1) + '">' + owned.map(function (nm) {
+        return '<option value="' + nm + '"' + (seedPicks[k] === nm ? ' selected' : '') + '>' + nm + (nm === PATIO ? ' (∞)' : ' ×' + seedHave(nm)) + badge(nm) + '</option>'; }).join('') + '</select></div>';
+    }
+    h += '<p class="gm-note">Tus semillas: ' + owned.map(function (nm) { return nm + ' ' + (nm === PATIO ? '∞' : '×' + seedHave(nm)) + (badge(nm) ? ' <span class="gm-sdtag">Pedido</span>' : ''); }).join(' · ') + '</p>';
+    h += '<div class="gm-btns"><button type="button" class="gm-go" data-g="sgo">Plantar ▶</button>' + (np > 1 ? '<button type="button" class="gm-alt" data-g="sall">Llenar todas con ' + seedPicks[0] + '</button>' : '') + '<button type="button" class="gm-alt gm-clubb" data-g="sshop">Comprar semillas</button></div>';
+    card(h); cardEl.querySelector('.gm-panel').classList.add('gm-club');
+    cardEl.querySelectorAll('select[data-g=sp]').forEach(function (sl) { sl.addEventListener('change', function () { seedPickSet(+sl.getAttribute('data-i'), sl.value); showSeedPick(seedPickN); }); });
+  }
+  function seedUsed(nm, except) { var c = 0; seedPicks.forEach(function (x, i) { if (x === nm && i !== except) c++; }); return c; }
+  function seedFixPicks() { seedPicks.forEach(function (x, i) { if (x !== PATIO && seedUsed(x, -1) > seedHave(x)) seedPicks[i] = PATIO; }); }
+  function seedPickSet(i, nm) { if (nm !== PATIO && seedUsed(nm, i) + 1 > seedHave(nm)) { seedPicks[i] = PATIO; return; } seedPicks[i] = nm; seedSel = i; }
+  function seedFillAll() { var nm = seedPicks[0], left = seedHave(nm); for (var i = 0; i < seedPicks.length; i++) { if (nm === PATIO || left > 0) { seedPicks[i] = nm; left--; } else seedPicks[i] = PATIO; } }
+  function seedPlant() {
+    seedFixPicks(); var bag = seedBag();
+    seedPicks.forEach(function (nm) { if (nm !== PATIO) bag[nm] = Math.max(0, (bag[nm] || 0) - 1); });
+    seedPlan = { level: seedPickN, picks: seedPicks.slice() }; if (story) { story.plan = seedPlan; storySave(); }
+    seedPicks = []; startLevel(seedPickN); kick();
+  }
   /* ==== NB-43: Club orders, ranks, shield spray and story comics ==== */
   var STORY_K = K.save + '.club43';
   var story = (function () { try { return JSON.parse(LS.get(STORY_K) || 'null'); } catch (e) { return null; } })();
@@ -4282,7 +4354,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     [{ k: 'nq', n: 3, q: 2, min: 85, t: 'Lote de primera: 3 frascos, al menos 2 con 85% o más.' }, { k: 'strainq', n: 1, min: 80, t: 'Trae 1 frasco de {A} con 80% o más.' }, { k: 'purq', n: 1, min: 80, t: 'Trae 1 frasco púrpura ★ con 80% o más.' }, { k: 'final', n: 3, min: 80, t: 'El pedido grande: 3 frascos de cepas distintas, todos con 80% o más.' }]];
   var CHOICES = [{ k: 'n', n: 4, t: 'Trae 4 frascos curados' }, { k: 'qual', n: 2, min: 80, t: 'Trae 2 frascos con 80% o más' }];
   var ORDER_PAY = [0, 4, 5, 6, 7, 9];
-  function storyPickStrains() { var a = STRAINS.filter(function (s) { return PURPLES.indexOf(s) < 0; }), A = a[Math.floor(Math.random() * a.length)], B; do { B = a[Math.floor(Math.random() * a.length)]; } while (B === A); story.strains = [A, B]; }
+  function storyPickStrains() { var a = seedUnlockedNames().filter(function (s) { return seedInfo(s).tr !== 'purple'; }); if (a.length < 2) a = ['Lemon Haze', 'Blue Dream']; var A = a[Math.floor(Math.random() * a.length)], B; do { B = a[Math.floor(Math.random() * a.length)]; } while (B === A); story.strains = [A, B]; }
   function curOrder() { if (!storyOn()) return null; var o = ORDERS[story.rank][story.oi]; if (o && o.k === 'choice' && story.pick != null) o = CHOICES[story.pick]; return o; }
   function ordText(o) { var s = story.strains || ['Gelato', 'Mimosa']; return o.t.replace('{A}', s[0]).replace('{B}', s[1]); }
   function penMul() { var g = story.g; return g <= 3 ? 1 : g === 4 ? 0.8 : g === 5 ? 0.6 : 0.5; }
@@ -4324,10 +4396,10 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   function rankReward(r) {
     story.rw[r] = 1;
     if (r === 3) { up.clima = Math.min(3, UL('clima') + 1); }
-    if (r === 4) { story.pur = 1; }
+    if (r === 4) { story.pur = 0; }
     if (r === 5) { story.arcade = 1; }
   }
-  var REWARD_TXT = ['', 'Segundo lugar para plantas', 'Spray escudo (neem y jabón)', 'Clima controlado +1 gratis', 'Más plantas púrpura', 'Tratamiento completo · modo arcade'];
+  var REWARD_TXT = ['', 'Segundo lugar para plantas', 'Spray escudo (neem y jabón)', 'Clima controlado +1 gratis', 'Semillas raras: Runtz, Gorilla Glue y Zkittlez', 'Tratamiento completo · modo arcade'];
   function storyGrowEnd() {
     if (!story || !story.on) { if (level >= 4 && clubOn()) { storyNew(); story.pend.push(0); storySave(); return; } else return; }
     if (level < 5) return;
@@ -5273,7 +5345,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       '<button type="button" data-dv="skip10">Saltar a 10 s</button>' +
       '<button type="button" data-dv="jug">Juego del bidón</button>' +
       '<button type="button" data-dv="info"' + (infoFull ? ' class="on"' : '') + '>' + (infoFull ? 'Info completa' : 'Solo juego') + '</button>' +
-      '<button type="button" data-dv="coins">+5 cupones</button>' +
+      '<button type="button" data-dv="coins">+5 cupones</button><button type="button" data-dv="seeds">+3 semillas de cada una</button>' +
       '<button type="button" data-dv="god"' + (devGod ? ' class="on"' : '') + '>Planta invulnerable: ' + (devGod ? 'sí' : 'no') + '</button>' +
       '</div><h4>Historias del Club</h4><div class="gm-devg">' + ['Club abre', 'Rango 1', 'Rango 2', 'Rango 3', 'Rango 4', 'Final'].map(function (n, i) { return '<button type="button" data-dv="story" data-v="' + i + '">' + n + '</button>'; }).join('') + '</div><div class="gm-devmsg">' + devMsg + '</div><div class="gm-devg"><button type="button" data-dv="close">Cerrar</button></div></div>';
     devEl.innerHTML = h;
@@ -5305,6 +5377,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       feed = { k: 'veg', ph: null }; devClose(); tiltStart(); return;
     }
     if (a === 'info') { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); infoRefresh(); devRender(); return; }
+    if (a === 'seeds') { if (!story) storyNew(); var bg = seedBag(); SEEDS.forEach(function (sd) { bg[sd.n] = (bg[sd.n] || 0) + 3; }); storySave(); devMsg = 'Semillas agregadas'; devRender(); return; }
     if (a === 'coins') { coins += 5; devMsg = 'Cupones: ' + coins; devRender(); renderTray(); return; }
     if (a === 'god') { devGod = !devGod; devRender(); return; }
     if (a === 'story') { devClose(); paused = false; hudEl.classList.remove('paused'); if (cbarEl) cbarEl.classList.remove('show'); comic = null; germ = null; tutClear(); storyReturn = st; startStory(+v, true); return; }
@@ -5364,7 +5437,8 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       goLevel: function (n) { score = 0; jars = []; rooms = [null]; queue = []; fitRooms(); startLevel(n); },
       tapAt: function (x, y) { handleTap(x, y); }, tapTool: function (t) { var b = trayEl.querySelector('[data-t=' + t + ']'); if (b) b.click(); return !!b; }, render: function () { render(); },
       tuning: function (w, l) { var ow = wave, ol = level; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap() }; wave = ow; level = ol; return r; },
-      rate: function (i) { return jars[i] ? jarRate(jars[i]) : 0; }
+      rate: function (i) { return jars[i] ? jarRate(jars[i]) : 0; },
+      storyGet: function () { return story; }, seeds: function () { return seedBag(); }, buySeeds: function (n) { return buySeeds(n); }, setRank: function (r) { if (story) { story.rank = r; story.oi = 0; storySave(); } }, plantVars: function () { return plants.map(function (p) { return { v: p.variety, s: p.strain, shc: p.shc || 0, hp: p.hp, hits: p.hits || 0 }; }); }, roomsInfo: function () { return rooms.map(function (d) { return d ? { strain: d.strain, purple: d.purple, nugs: d.nugs, vr: d.vr } : null; }); }, jarsInfo: function () { return jars.map(function (j) { return { strain: j.strain, purple: j.purple }; }); }, picker: function () { return { n: seedPickN, picks: seedPicks.slice() }; }
     }
   };
 })();
