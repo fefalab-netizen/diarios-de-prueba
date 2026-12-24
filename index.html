@@ -611,6 +611,7 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .pruebatag{flex:none;margin-left:-6px;padding:3px 8px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(241,245,234,.7);background:rgba(255,255,255,.05)}
 .topbar:has(.pruebatag){gap:10px}.topbar:has(.pruebatag) .eyebrow{margin-right:auto}
 #gm .gm-hud .gm-st{padding:4px 6px}
+.gm-cnote{margin:6px 0 8px;padding:7px 9px;border-radius:8px;background:#f2e6c0;color:#2a2030;font-size:12px;line-height:1.35;border:1px solid #cdbf95}.gm-cnh{display:flex;justify-content:space-between;gap:6px}.gm-cnm{letter-spacing:1px}.gm-cnt{margin-top:2px}.gm-cnp{display:flex;justify-content:space-between;gap:6px;margin-top:2px;font-size:11px;opacity:.85}.gm-cnp .late{color:#a8322a;font-weight:800}.gm-cnc{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.gm-cnc button{font-size:11px;padding:4px 8px}
 .gm-cbar{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:none;justify-content:center;z-index:5}
 .gm-cbar.show{display:flex}.gm-cbar button{min-width:160px;padding:0 18px}
 .gm-mateo{display:flex;gap:8px;align-items:center;text-align:left;margin:8px 0;padding:6px 8px;background:#1b1a26;border:2px solid #000}
@@ -1339,7 +1340,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.16</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.17</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2866,6 +2867,7 @@ var GAME = window.GAME = (function () {
     secadero:{ n: 'Secadero extra',     c: [14, 28],     d: '+1 cámara de secado (máx. 2 extra). Cada una seca hasta 24 cogollos a la vez; los que no caben esperan en fila.' },
     clima:   { n: 'Clima controlado',   c: [10, 20, 32], d: 'Fan y deshumidificador 15% más lentos (por nivel).' }
   };
+  TOOLS.escudo = { n: 'Spray escudo (neem y jabón)', p: 5, d: '3 usos. Toca una planta: suma 1 capa (máx. 3). Cada capa bloquea 3 mordidas.' };
   var TOOLMAX = 3, CURE = 2;
   /* Drying rack (secadero): 2 waves. Two meters (mini fan, deshumidificador) work like the jar burp meter: tap in the green zone (70-90).
      good +2, ok (50-70) +0.8, too early (<50) -1 and no reset, late (>=90) -3, a meter left at 100 costs 2/s. Total drying delta is kept in -30..+10 and is added to the batch quality. */
@@ -2881,6 +2883,7 @@ var GAME = window.GAME = (function () {
   var best = +LS.get(K.best) || 0, bestLvl = +LS.get(K.lvl) || 0;
   var diff = DIFFS[LS.get(K.diff)] ? LS.get(K.diff) : 'normal';
   var recs = (function () { try { return JSON.parse(LS.get(K.recs) || '{}') || {}; } catch (e) { return {}; } })();
+  var escudoUses = 0;
   var coins = 0, inv = {}, up = {}, armed = null, neemUses = 0, neemZones = [], noMildew = false, fx = { trap: 0, lady: 0, tt: 0, lt: 0, caught: 0 }, clubBack = 'break', clubTab = 'sell', clubMsg = '', sumData = null;
   var waveHits = 0, waveKills = 0, waveCoins = 0, brk = null, trayEl = null, trayCache = '';
   function UL(k) { return up[k] || 0; }
@@ -2993,10 +2996,10 @@ var GAME = window.GAME = (function () {
       else if (g === 'diff') { setDiff(b.getAttribute('data-d')); showStart(); var nb = cardEl.querySelector('[data-d=' + diff + ']'); if (nb) nb.focus(); }
       else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
       else if (g === 'ctab') { clubTab = b.getAttribute('data-t'); clubMsg = ''; showClub(); var cp = cardEl.querySelector('.gm-panel'); if (cp) cp.scrollTop = 0; }
-      else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
+      else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); if (storyPlayPend(st)) return; showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
       else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') clubClose();
       else if (g === 'feed') { if (feed && !feed.k) { feedChosen(b.getAttribute('data-k')); } }
-      else if (g === 'ph') measurePh(); else if (g === 'skip') comicEnd(); else if (g === 'info') infoToggle(); else if (g === 'story') startComic(false);
+      else if (g === 'ph') measurePh(); else if (g === 'skip') { if (st === 'story') storyEnd(); else comicEnd(); } else if (g === 'cpick') { if (storyOn()) { story.pick = +b.getAttribute('data-i'); storySave(); } showClub(); } else if (g === 'info') infoToggle(); else if (g === 'story') startComic(false);
       else if (g === 'tool') useTool(b.getAttribute('data-t'));
       else if (g === 'theme') { theme = theme === 'tent' ? 'out' : 'tent'; LS.set(K.theme, theme); bg = drawBg(); render(); var tb = cardEl.querySelector('[data-g=theme]'); if (tb) tb.textContent = themeLabel(); }
     });
@@ -3057,7 +3060,7 @@ var GAME = window.GAME = (function () {
     if (paused) { stop(); render(); card('<h2>Pausa</h2>' + rec() + '<div class="gm-btns"><button type="button" class="gm-go" data-g="resume">Continuar</button><button type="button" class="gm-alt" data-g="info">' + infoLabel() + '</button><button type="button" class="gm-alt" data-g="theme">' + themeLabel() + '</button><button type="button" class="gm-alt" data-g="exit">Salir al diario</button></div>'); }
     else { hideCard(); kick(); }
   }
-  function live() { return st === 'comic' || st === 'germ' || st === 'intro' || st === 'play' || st === 'clear' || st === 'harvest'; }
+  function live() { return st === 'story' || st === 'comic' || st === 'germ' || st === 'intro' || st === 'play' || st === 'clear' || st === 'harvest'; }
   /* ---- game flow ---- */
   
   var sfx = {}, sfxPool = {};
@@ -3079,7 +3082,7 @@ var GAME = window.GAME = (function () {
   loadSfx('splat3', 'data:audio/mpeg;base64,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');
   loadSfx('splat4', 'data:audio/mpeg;base64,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');
 
-function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); coins = 3; startComic(true); }
+function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [null]; queue = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); coins = 3; startComic(true); }
   function contGame() {
     var s = loadSave(); if (!s) return newGame();
     score = s.score || 0; kills = 0; markSeen('intro'); coins = s.coins || 0; inv = s.inv || {}; up = s.up || {}; armed = null;
@@ -3095,10 +3098,10 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function mkJar(o) { return { id: ++uid, purple: !!o.purple, strain: o.strain || (o.purple ? PURPLES : STRAINS)[Math.floor(Math.random() * (o.purple ? PURPLES : STRAINS).length)], nugs: o.nugs || 0, grams: o.grams || 0, q: o.q == null ? 80 : o.q, hum: o.hum == null ? 30 : o.hum, age: o.age || 0, cw: o.cw || 0, cb: o.cb || 0, dq: o.dq || 0, good: false, bad: false, lidT: 0, bob: 0, born: gt, x: 0, moldT: 0 }; }
   function startLevel(n) {
     if (!sprReady()) { setTimeout(function () { if (isOpen) startLevel(n); }, 80); return; }
-    hideCard(); paused = false; hudEl.classList.remove('paused'); tutClear(); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; ydReset(); tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0;
+    hideCard(); paused = false; hudEl.classList.remove('paused'); tutClear(); armed = null; sil = false; deOn = false; nut = { veg: 0, flora: 0, flush: 0 }; ydReset(); tmul = 1; feed = null; brk = null; pendDried = []; fx.trap = fx.lady = 0; noMildew = false; neemZones = []; neemUses = 0; escudoUses = 0;
     level = n; waves = n <= 4 ? 4 : 5; wave = 0; levelScore0 = score; levelKills = 0; newJar = null;
     if (dryAll().length) tip('dry', 'Secadero: durante 2 oleadas toca el mini fan y el deshumidificador cuando su medidor esté en verde. Si fallas, baja la calidad.');
-    var np = n <= 4 ? 1 : Math.min(n - 3, 4); plants = [];
+    var np = n <= 4 ? 1 : Math.min(n - 3 + (story && story.rw && story.rw[1] ? 1 : 0), 4); plants = [];
     for (var i = 0; i < np; i++) plants.push({ i: i, strain: pickStrain(i), fr: 0, prev: 0, fadeT: 0, leaves: [], dryT: 0, autoW: false, flashT: 0, shakeT: 0, water: 75, droopT: 0, canT: 0, hp: 100, stage: 0, alive: true, harvested: false, bounce: 0.01, hurtT: 0, cutT: -1, x: 0, base: 0, k: 1 });
     pests = []; parts = []; pops = []; nugs = [];
     layout(); saveProgress();
@@ -3110,11 +3113,11 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   /* Tuning (v2, harder from wave 1): wave 1 = 18 pests (was 9), speed x1.5 (was x1.0), spawn gap ~0.65s (was ~1.4s), cap 13 (was 6), max 30 (was 24).
      The per-wave / per-level growth is applied on top. dbg.legacy restores the v1 numbers (for the balance sim only). */
-  function pickStrain(i) { if (dbg.strains) return dbg.strains[i % dbg.strains.length]; return Math.random() < 0.2 ? 'C' : 'B'; }
+  function pickStrain(i) { if (dbg.strains) return dbg.strains[i % dbg.strains.length]; return Math.random() < (story && story.pur ? 0.35 : 0.2) ? 'C' : 'B'; }
   function cfg() {
     if (dbg.legacy) { quota = 6 + wave * 3 + (level - 1) * 4; cap = Math.min(24, 4 + wave * 2 + (level - 1) * 3); mult = 1 + 0.12 * (wave - 1) + 0.14 * (level - 1); return; }
     var d = D();
-    quota = Math.max(4, Math.round((12 + wave * 6 + (lvE() - 1) * 4) * d.spawn));
+    quota = Math.max(4, Math.round((12 + wave * 6 + (lvE() - 1) * 4) * d.spawn * (storyHeavy() ? 1.35 : 1)));
     cap = Math.max(4, Math.min(MAXP, Math.round((10 + wave * 3 + (lvE() - 1) * 2) * d.cap)));
     mult = 1.5 * (1 + 0.12 * (wave - 1) + 0.09 * (lvE() - 1)) * d.speed;
   }
@@ -3220,7 +3223,9 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     var nj = hv ? { grams: r1(hv.g), nugs: hv.n, q: hv.n ? hv.qs / hv.n : 0, strain: hv.strain, purple: hv.n > 0 && hv.pn * 2 >= hv.n } : { grams: 0, nugs: 0, q: 0, strain: '' };
     bests();
     saveProgress();
+    storyGrowEnd();
     sumData = { stars: stars, nj: { grams: nj.grams, nugs: nj.nugs, q: nj.q, strain: nj.strain, purple: nj.purple }, jarAvg: jarAvg, old: old.length, killPts: killPts, plantB: plantB, jarB: jarB };
+    var pc = storyTakePend(); if (pc != null) { storySave(); startStory(pc); storyReturn = 'summary'; render(); return; }
     showSummary();
     render();
   }
@@ -3236,12 +3241,14 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">' + (clubOn() ? 'Club y Herramientas' : 'Trueque con Don Mateo') + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
   }
   /* ---- Club (dispensary): sell cured jars, buy single-use tools and permanent upgrades ---- */
-  function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; showClub(); }
-  function clubClose() { clubMsg = ''; if (clubBack === 'summary' && st === 'summary') showSummary(); else if (st === 'break') showBreak(); else hideCard(); }
+  function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; if (clubOn() && !story) { storyNew(); story.pend.push(0); storySave(); }
+    if (clubOn() && story && story.pend && story.pend.length) { var pc = storyTakePend(); storySave(); storyReturn = st; startStory(pc); return; } showClub(); }
+  function storyPlayPend(back) { if (!(story && story.pend && story.pend.length)) return false; var pc = storyTakePend(); storySave(); startStory(pc); storyReturn = back; return true; }
+  function clubClose() { clubMsg = ''; if (storyPlayPend(st)) return; if (clubBack === 'summary' && st === 'summary') showSummary(); else if (st === 'break') showBreak(); else hideCard(); }
   function sellJar(id) {
     var j = jars.filter(function (x) { return x.id === id; })[0]; if (!j) return false;
     if (!sellable(j)) { clubMsg = 'Ese frasco sigue curando (' + Math.floor(j.cw || 0) + '/' + CURE + ' oleadas).'; return false; }
-    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Entregaste ' + j.strain + ' al club: +' + cup(c) + '.'; saveProgress(); renderTray(); return true;
+    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Entregaste ' + j.strain + ' al club: +' + cup(c) + '.'; if (clubOn()) storyJar(j); saveProgress(); renderTray(); return true;
   }
   function buyTool(t) {
     var T = TOOLS[t]; if (!T) return false;
@@ -3269,7 +3276,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       }).join('') : '<p class="gm-sub">No tienes frascos. Cosecha, seca 2 oleadas y cura otras 2 antes de entregarlos al club.</p>';
       h += '<p class="gm-note">Cupones = gramos × calidad (púrpura vale más). La calidad final suma el secado (fan y deshumidificador) y el curado (burp a tiempo, hasta +15%).</p>';
     } else if (clubTab === 'tools') {
-      h = Object.keys(TOOLS).filter(function (t) { return !mt || MATEO_T.indexOf(t) >= 0; }).map(function (t) {
+      h = Object.keys(TOOLS).filter(function (t) { return (!mt || MATEO_T.indexOf(t) >= 0) && (t !== 'escudo' || (story && story.rw && story.rw[2])); }).map(function (t) {
         var T = TOOLS[t], n = inv[t] || 0, can = coins >= T.p && n < TOOLMAX;
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(t) + '"><div class="gm-ri"><b>' + T.n + (n ? ' <i>×' + n + '</i>' : '') + '</b><small>' + T.d + ' Un uso.</small></div>' +
           '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-tk" aria-hidden="true"></span>' + T.p + '</button></div>';
@@ -3284,7 +3291,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     }
     var html = '<h2>' + (mt ? 'Don Mateo · trueque' : 'Club') + '</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (t[0] === clubTab) + '" class="gm-tab' + (t[0] === clubTab ? ' on' : '') + '" data-g="ctab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="gm-list" data-tab="' + clubTab + '">' + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
+      '<div class="gm-list" data-tab="' + clubTab + '">' + (mt ? '' : storyNote()) + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="cback">Volver</button></div>';
     var pn = cardEl.classList.contains('show') && cardEl.querySelector('.gm-panel.gm-club');
     if (pn) { var sy = pn.scrollTop; pn.innerHTML = html; pn.scrollTop = sy; } /* re-render in place: no pop-in animation on every tap */
@@ -3414,7 +3421,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (tutP) return;
     if (st === 'harvest' && man && !paused) manTick(dt);
     ydTick(dt);
-    if (st === 'comic') comicTick(dt); else if (st === 'germ') germTick(dt);
+    if (st === 'comic') comicTick(dt); else if (st === 'story') storyTick(dt); else if (st === 'germ') germTick(dt);
     if (st === 'intro') { phaseT -= dt; if (phaseT <= 0) startWave(); }
     else if (st === 'play' && !dbg.quiet) {
       if (tutPlay()) return;
@@ -3578,6 +3585,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   /* a pest that touches a plant hurts it at once: instant hit + red flash + shake (continued feeding is a smaller extra drain) */
   function contact(p, pl) {
     if (peaceful || st !== 'play' || !pl.alive || dbg.legacy) return;
+    if (pl.shc > 0) { pl.shc--; if (pl.shc % 3 === 0) pl.sh = Math.max(0, (pl.sh || 1) - 1); pop(p.x + rnd(-8, 8), p.y - 18, 'bloqueado', '#c8ffdc', 12); return; }
     var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (lvE() - 1)); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1; waveHits++;
     pop(p.x + rnd(-8, 8), p.y - 18, '−' + (Math.round(h * 10) / 10), '#ff5a4a', 13);
     if (!calm() && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
@@ -3616,6 +3624,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     maceta: ['................', '.....g...g......', '......g.g.......', '.......g........', '..kkkkkkkkkkkk..', '..koooooooooook.', '...kddddddddk...', '...kooooooook...', '....kddddddk....', '....kooooook....', '.....kkkkkk.....', '................', '................', '................', '................', '................']
   };
   ICO.lastchance = ['................', '..kkkk....kkkk..', '.krrrrk..krrrrk.', 'krrwwrrkkrrrrrrk', 'krwrrrrwwrrrrrrk', 'krrrrrrwwrrrrrrk', 'krrrrwwwwwwrrrrk', 'krrrrwwwwwwrrrrk', '.krrrrrwwrrrrrk.', '.krrrrrwwrrrrrk.', '..krrrrrrrrrrk..', '...krrrrrrrrk...', '....krrrrrrk....', '.....krrrrk.....', '......krrk......', '.......kk.......'];
+  ICO.escudo = ICO.neem;
   ICO.secadero = ['................', 'kkkkkkkkkkkkkkkk', 'kssssssssssssssk', 'kkkkkkkkkkkkkkkk', '..k....k....k...', '..k....k....k...', '.kgk..kgk..kgk..', '.kGgk.kGgk.kGgk.', '.kgGk.kgGk.kgGk.', '..kgk..kgk..kgk.', '...k....k....k..', '.......yy.......', '.....yyyyyy.....', '.....yyyyyy.....', '.......yy.......', '................'];
   ICO.clima = ['................', '....kkk.....k...', '...kwwwk...kbk..', '...kwwwk..kbbbk.', '...kwrwk..kbbbk.', '...kwrwk.kbbbbbk', '...kwrwk.kbwbbBk', '...kwrwk.kbbbbBk', '...kwrwk..kBBBk.', '..kkwrwkk..kkk..', '.krrrrrrrk......', '.krrwrrrrk......', '.krrrrrrrk......', '..kkrrrkk.......', '....kkk.........', '................'];
   var IPAL = { k: '#1b1530', r: '#e8483b', s: '#d9dde6', w: '#ffffff', g: '#5bbf3a', G: '#2f7d22', y: '#f2d33b', b: '#49a7ff', B: '#2a6fc0', o: '#d9733a', d: '#9b4a22', p: '#b565e6' };
@@ -3635,7 +3644,8 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function useTool(t) {
     if (!(inv[t] > 0) || paused || !(st === 'play' || st === 'intro')) return false;
     if ((t === 'silice' && sil) || (t === 'de' && deOn)) { pop(W / 2, L.top + 120, 'Ya está activo todo el cultivo', '#bff4ff', 13); return false; }
-    if (t === 'neem' || t === 'regadera' || t === 'lastchance') {
+    if (t === 'escudo' && !(story && story.rw && story.rw[2])) return false;
+    if (t === 'neem' || t === 'regadera' || t === 'lastchance' || t === 'escudo') {
       armed = armed === t ? null : t; renderTray();
       kick(); return true;
     }
@@ -3649,6 +3659,15 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   function applyArmed(x, y) {
     var t = armed; armed = null;
+    if (t === 'escudo') {
+      var a4 = alivePlants().filter(function (p) { return !p.harvested; }); if (!a4.length) { renderTray(); return; }
+      a4.sort(function (p, q) { return Math.abs(p.x - x) - Math.abs(q.x - x); }); var p4 = a4[0];
+      if ((p4.sh || 0) >= 3) { pop(p4.x, ptop(p4) - 8, 'Ya tiene 3 capas', '#c8ffdc', 13); armed = 'escudo'; renderTray(); return; }
+      p4.sh = (p4.sh || 0) + 1; p4.shc = (p4.shc || 0) + 3; escudoUses = (escudoUses || 3) - 1;
+      pop(p4.x, ptop(p4) - 8, 'Escudo ' + p4.sh + '/3 capas', '#c8ffdc', 13);
+      if (escudoUses > 0) armed = 'escudo'; else consume(t);
+      renderTray(); return;
+    }
     if (t === 'neem') {
       neemUses = (neemUses || 3) - 1;
       neemZones.push({ x: x, y: y, r: 70, life: 999 });
@@ -3701,6 +3720,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   }
   function handleTap(x, y) {
     if (isOpen && !paused && st === 'comic') { comicTap(); return; }
+    if (isOpen && !paused && st === 'story') { storyTap(); return; }
     if (isOpen && !paused && st === 'germ') { germTap(x, y); return; }
     if (!isOpen || paused || !live()) return;
     if (armed && (st === 'play' || st === 'intro') && y < L.shelfTop) { applyArmed(x, y); return; }
@@ -3801,6 +3821,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, W, H);
     if (st === 'comic' && comic) { drawComic(); hud(); return; }
+    if (st === 'story' && scomic) { drawStory(); return; }
     if (bg) ctx.drawImage(bg, 0, 0, bg.width * U, bg.height * U);
     if (curTheme() === 'tent') { ctx.globalAlpha = 0.05 + 0.03 * Math.sin(gt * 2); ctx.fillStyle = '#ffd9f0'; ctx.fillRect(0, L.top, W, L.shelfTop - L.top); ctx.globalAlpha = 1; }
     var order = plants.slice().sort(function (a, b) { return a.base - b.base; });
@@ -3915,8 +3936,9 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       for (var k = 0; k < 2; k++) { var an = gt * (1.6 + k * 0.4) + i * 2 + k * 3.1, r = potD(p) * 0.6, x = p.x + Math.cos(an) * r, y = p.base - ht(p) * 0.45 + Math.sin(an) * ht(p) * 0.3;
         ctx.drawImage(icoC('mariquitas'), x - 11, y - 11, 22, 22); }
     });
+    drawShield();
     if (armed) {
-      var t = armed === 'neem' ? 'TOCA DÓNDE ROCIAR' : armed === 'lastchance' ? 'TOCA LA PLANTA A CURAR' : 'TOCA LA PLANTA A REGAR';
+      var t = armed === 'neem' ? 'TOCA DÓNDE ROCIAR' : armed === 'escudo' ? 'TOCA LA PLANTA A PROTEGER' : armed === 'lastchance' ? 'TOCA LA PLANTA A CURAR' : 'TOCA LA PLANTA A REGAR';
       ctx.font = '800 13px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.65 + 0.35 * Math.sin(gt * 6);
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,8,20,.85)'; ctx.strokeText(t, W / 2, L.top + 62); ctx.fillStyle = armed === 'regadera' ? '#49a7ff' : '#c4f02e'; ctx.fillText(t, W / 2, L.top + 62); ctx.globalAlpha = 1;
     }
@@ -4243,6 +4265,323 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
   function pP(c, a, b, w, h) { LRx.fillStyle = c; LRx.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }
   function pDisc(cx, cy, r, c) { for (var dy = -r; dy <= r; dy++) { var hw = Math.floor(Math.sqrt(r * r - dy * dy)); pP(c, cx - hw, cy + dy, hw * 2 + 1, 1); } }
   function pLine(x0, y0, x1, y1, c) { var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (var i = 0; i <= n; i++) pP(c, x0 + (x1 - x0) * i / (n || 1), y0 + (y1 - y0) * i / (n || 1), 1, 1); }
+
+  /* ==== NB-43: Club orders, ranks, shield spray and story comics ==== */
+  var STORY_K = K.save + '.club43';
+  var story = (function () { try { return JSON.parse(LS.get(STORY_K) || 'null'); } catch (e) { return null; } })();
+  function storySave() { try { LS.set(STORY_K, JSON.stringify(story)); } catch (e) {} }
+  function storyNew() { story = { on: 1, rank: 1, oi: 0, g: 0, n: 0, q: 0, s: [0, 0], pick: null, strains: null, rw: {}, seen: {}, pend: [] }; storyPickStrains(); storySave(); }
+  function storyReset() { story = null; try { LS.del(STORY_K); } catch (e) {} }
+  function storyOn() { return !!(story && story.on && story.rank <= 5); }
+  var RANKS = ['', 'Novato', 'Cultivador', 'De confianza', 'Socio', 'El pedido grande'];
+  var ORDERS = [null,
+    [{ k: 'n', n: 2, t: 'Trae 2 frascos curados, cualquiera.' }, { k: 'nq', n: 3, q: 1, min: 70, t: 'Trae 3 frascos; al menos 1 con 70% o más.' }],
+    [{ k: 'strain', n: 2, t: 'Trae 2 frascos de {A}.' }, { k: 'qual', n: 1, min: 80, t: 'Trae 1 frasco con 80% o más.' }, { k: 'bites', max: 6, t: 'Sin mordidas: termina un cultivo con 6 mordidas o menos.' }],
+    [{ k: 'purple', n: 1, t: 'Trae 1 frasco púrpura ★.' }, { k: 'two', t: 'Trae 1 frasco de {A} y 1 de {B}.' }, { k: 'heavy', n: 2, t: 'Pedido con plaga fuerte: trae 2 frascos curados. Hay más bichos.' }],
+    [{ k: 'choice', t: 'Elige un pedido:' }, { k: 'n', n: 5, t: 'Lote grande: trae 5 frascos curados.' }, { k: 'qual', n: 1, min: 90, t: 'Pedido de muestra: 1 frasco con 90% o más.' }, { k: 'purple', n: 1, t: 'Trae 1 frasco púrpura ★.' }],
+    [{ k: 'nq', n: 3, q: 2, min: 85, t: 'Lote de primera: 3 frascos, al menos 2 con 85% o más.' }, { k: 'strainq', n: 1, min: 80, t: 'Trae 1 frasco de {A} con 80% o más.' }, { k: 'purq', n: 1, min: 80, t: 'Trae 1 frasco púrpura ★ con 80% o más.' }, { k: 'final', n: 3, min: 80, t: 'El pedido grande: 3 frascos de cepas distintas, todos con 80% o más.' }]];
+  var CHOICES = [{ k: 'n', n: 4, t: 'Trae 4 frascos curados' }, { k: 'qual', n: 2, min: 80, t: 'Trae 2 frascos con 80% o más' }];
+  var ORDER_PAY = [0, 4, 5, 6, 7, 9];
+  function storyPickStrains() { var a = STRAINS.filter(function (s) { return PURPLES.indexOf(s) < 0; }), A = a[Math.floor(Math.random() * a.length)], B; do { B = a[Math.floor(Math.random() * a.length)]; } while (B === A); story.strains = [A, B]; }
+  function curOrder() { if (!storyOn()) return null; var o = ORDERS[story.rank][story.oi]; if (o && o.k === 'choice' && story.pick != null) o = CHOICES[story.pick]; return o; }
+  function ordText(o) { var s = story.strains || ['Gelato', 'Mimosa']; return o.t.replace('{A}', s[0]).replace('{B}', s[1]); }
+  function penMul() { var g = story.g; return g <= 3 ? 1 : g === 4 ? 0.8 : g === 5 ? 0.6 : 0.5; }
+  function storyHeavy() { var o = curOrder(); return !!(o && o.k === 'heavy'); }
+  function progReset() { story.n = 0; story.q = 0; story.s = [0, 0]; story.fs = []; }
+  function storyJar(j) {
+    var o = curOrder(); if (!o || o.k === 'choice' || o.k === 'bites') return;
+    var jq = Math.round(j.q), s = story.strains || [];
+    if (o.k === 'n') story.n++;
+    else if (o.k === 'nq') { story.n++; if (jq >= o.min) story.q++; }
+    else if (o.k === 'qual') { if (jq >= o.min) story.n++; }
+    else if (o.k === 'strain') { if (j.strain === s[0] && !j.purple) story.n++; }
+    else if (o.k === 'strainq') { if (j.strain === s[0] && !j.purple && jq >= o.min) story.n++; }
+    else if (o.k === 'purple') { if (j.purple) story.n++; }
+    else if (o.k === 'purq') { if (j.purple && jq >= o.min) story.n++; }
+    else if (o.k === 'heavy') story.n++;
+    else if (o.k === 'two') { if (!j.purple && j.strain === s[0]) story.s[0] = 1; if (!j.purple && j.strain === s[1]) story.s[1] = 1; }
+    else if (o.k === 'final') { if (jq >= o.min && story.fs.indexOf(j.strain) < 0) story.fs.push(j.strain); }
+    storyCheck();
+  }
+  function orderDone(o) {
+    if (!o || o.k === 'choice' || o.k === 'bites') return false;
+    if (o.k === 'nq') return story.n >= o.n && story.q >= o.q;
+    if (o.k === 'two') return story.s[0] && story.s[1];
+    if (o.k === 'final') return (story.fs || []).length >= o.n;
+    return story.n >= o.n;
+  }
+  function storyCheck() { var o = curOrder(); if (orderDone(o)) orderComplete(); else storySave(); }
+  function orderComplete() {
+    var pay = Math.round(ORDER_PAY[story.rank] * penMul()); coins += pay;
+    clubMsg = '¡Pedido cumplido! +' + cup(pay) + (penMul() < 1 ? ' (tarde: ' + Math.round(penMul() * 100) + '%)' : '') + '.';
+    story.oi++; story.g = 0; story.pick = null; progReset(); storyPickStrains();
+    var list = ORDERS[story.rank];
+    if (story.oi >= list.length) {
+      var r = story.rank; story.pend.push(r); rankReward(r); story.rank = r + 1; story.oi = 0;
+    }
+    storySave(); saveProgress(); renderTray();
+  }
+  function rankReward(r) {
+    story.rw[r] = 1;
+    if (r === 3) { up.clima = Math.min(3, UL('clima') + 1); }
+    if (r === 4) { story.pur = 1; }
+    if (r === 5) { story.arcade = 1; }
+  }
+  var REWARD_TXT = ['', 'Segundo lugar para plantas', 'Spray escudo (neem y jabón)', 'Clima controlado +1 gratis', 'Más plantas púrpura', 'Tratamiento completo · modo arcade'];
+  function storyGrowEnd() {
+    if (!story || !story.on) { if (level >= 4 && clubOn()) { storyNew(); story.pend.push(0); storySave(); return; } else return; }
+    if (level < 5) return;
+    if (!storyOn() && !(story.pend && story.pend.length)) return;
+    var o = curOrder();
+    if (o) {
+      story.g++;
+      if (o.k === 'bites') { var hits = plants.reduce(function (a, p) { return a + (p.hits || 0); }, 0); if (hits <= o.max) orderComplete(); }
+      storySave();
+    }
+  }
+  function storyTakePend() { if (story && story.pend && story.pend.length) return story.pend.shift(); return null; }
+  /* note in the Club */
+  function storyNote() {
+    if (!story || !story.on || !clubOn()) return '';
+    if (story.rank > 5) return '<div class="gm-cnote"><b>Club · Historia completa</b> <span>Modo arcade</span></div>';
+    var list = ORDERS[story.rank], o = curOrder(), marks = '';
+    for (var i = 0; i < list.length; i++) marks += i < story.oi ? '✓' : '○';
+    var h = '<div class="gm-cnote"><div class="gm-cnh"><b>Club · Rango ' + story.rank + ': ' + RANKS[story.rank] + '</b><span class="gm-cnm">' + marks + '</span></div>';
+    h += '<div class="gm-cnt">Pedido ' + (story.oi + 1) + '/' + list.length + ': ' + (o && o.k === 'choice' ? 'Elige un pedido:' : ordText(o)) + '</div>';
+    if (o && o.k === 'choice') h += '<div class="gm-cnc">' + CHOICES.map(function (c, i) { return '<button type="button" class="gm-alt" data-g="cpick" data-i="' + i + '">' + c.t + '</button>'; }).join('') + '</div>';
+    else if (o) {
+      var pr = '';
+      if (o.k === 'two') pr = (story.s[0] ? '✓' : '○') + ' ' + story.strains[0] + '  ' + (story.s[1] ? '✓' : '○') + ' ' + story.strains[1];
+      else if (o.k === 'final') pr = 'Cepas distintas: ' + (story.fs || []).length + '/' + o.n;
+      else if (o.k === 'nq') pr = 'Frascos ' + Math.min(story.n, o.n) + '/' + o.n + ' · con ' + o.min + '%+ ' + Math.min(story.q, o.q) + '/' + o.q;
+      else if (o.k !== 'bites') pr = 'Llevas ' + Math.min(story.n, o.n) + '/' + o.n;
+      var m = penMul(), tm = story.g < 3 ? (3 - story.g) + ' cultivo' + (3 - story.g === 1 ? '' : 's') + ' sin penalización' : m === 1 ? 'Último cultivo sin penalización' : 'Tarde: −' + Math.round((1 - m) * 100) + '% cupones';
+      h += '<div class="gm-cnp">' + (pr ? '<span>' + pr + '</span>' : '') + '<span class="' + (m < 1 ? 'late' : '') + '">' + tm + '</span></div>';
+    }
+    return h + '</div>';
+  }
+  /* ---- story comics ---- */
+  var scomic = null;
+  function scRect(c, x, y, w, h) { pP(c, x, y, w, h); }
+  function scSky(X, Y, w, h, cols, hz) { for (var y = 0; y < hz; y++) { var k = y / hz * (cols.length - 1), i = Math.min(cols.length - 2, Math.floor(k)); pP(cols[i], X, Y + y, w, 1); } }
+  function scStars(X, Y, w, h, t, n) { for (var s = 0; s < n; s++) { var on = calm() || Math.floor(t * 2 + s * 1.7) % 5 !== 0; if (on) pP(s % 3 ? '#c9d4ff' : '#fff3a0', X + (s * 37 + 5) % w, Y + 3 + (s * 23) % h, 1, 1); } }
+  function scMoon(x, y) { pDisc(x, y, 5, '#e8f0ff'); pP('#c7d2f0', x - 3, y - 2, 2, 2); }
+  function scSun(x, y, t, c) { pDisc(x, y, 6, c || '#ffe27a'); if (!calm()) for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4 + t * 0.3; pP(c || '#ffe27a', x + Math.cos(a) * 9, y + Math.sin(a) * 9, 1, 1); } }
+  function scFence(X, Y, w, fy, c1, c2) { for (var fx = X; fx < X + w; fx += 6) { pP(c1 || '#4b3426', fx, fy, 5, 22); pP(c2 || '#6b4a32', fx, fy, 1, 22); pP('#7a5a40', fx + 1, fy, 2, 1); } pP('#3a281d', X, fy + 4, w, 2); pP('#3a281d', X, fy + 14, w, 2); }
+  function scGround(X, Y, w, h, gy, c) { pP(c || '#132a22', X, gy, w, Y + h - gy); }
+  function scDad(x, y, o) { /* feet at y, center x; same palette as the intro */
+    o = o || {}; var b = o.bob || 0; y += b;
+    pP('#1a1f38', x - 4, y - 8, 3, 8); pP('#1a1f38', x + 1, y - 8, 3, 8);
+    pP('#2c3660', x - 5, y - 24, 10, 16); pP('#232b50', x - 5, y - 24, 2, 16);
+    pP('#c98d6a', x - 3, y - 31, 7, 7); pP('#120e18', x - 4, y - 33, 9, 3); pP('#120e18', x - 4, y - 31, 1, 3);
+    if (o.arm === 'out') { pP('#2c3660', x + 5, y - 21, 6, 3); pP('#c98d6a', x + 11, y - 21, 2, 3); }
+    else if (o.arm === 'up') { pP('#2c3660', x + 4, y - 27, 3, 6); pP('#c98d6a', x + 4, y - 29, 3, 2); }
+    else { pP('#2c3660', x + 5, y - 22, 2, 8); }
+    if (o.face !== 'back') { pP(o.sad ? '#3a2a2a' : '#120e18', x + (o.flip ? -2 : 1), y - 28, 1, 1); }
+  }
+  function scDadSit(x, y, t) { var br = calm() ? 0 : Math.round(Math.sin(t * 1.5) * 0.5);
+    pP('#2c3660', x - 6, y - 14 + br, 12, 14); pP('#1a1f38', x + 4, y - 5, 7, 5);
+    pP('#c98d6a', x - 4, y - 22 + br, 7, 7); pP('#120e18', x - 5, y - 24 + br, 9, 3); pP('#3a2a2a', x + 1, y - 19 + br, 1, 1); }
+  function scMateo(x, y, o) { /* behind fence, head top at y */
+    o = o || {};
+    pP('#5a6b4a', x - 6, y + 8, 12, 14); pP('#c98d6a', x - 3, y, 7, 8); pP('#e6e6ee', x - 4, y - 1, 9, 2); pP('#e6e6ee', x - 3, y + 5, 7, 3);
+    pP('#120e18', x - 2, y + 2, 1, 1); pP('#120e18', x + 2, y + 2, 1, 1);
+    pP('#3a3a4a', x - 5, y - 3, 10, 2); pP('#3a3a4a', x - 7, y - 2, 3, 1);
+    var wv = o.wave ? (calm() ? -2 : Math.round(Math.sin(o.t * 6) * 2)) : 0;
+    if (o.wave) { pP('#5a6b4a', x - 11, y + 4 + wv, 5, 3); pP('#c98d6a', x - 13, y + 1 + wv, 3, 4); }
+    else if (o.arm) { pP('#5a6b4a', x - 12, y + 10, 7, 3); }
+  }
+  function scGirl(x, y, o) { /* standing, feet y */
+    o = o || {}; var run = o.run && !calm() ? Math.round(Math.sin(o.t * 10) * 2) : 0, b = o.run && !calm() ? -Math.abs(Math.round(Math.sin(o.t * 10))) : 0; y += b;
+    pP('#e8d8f0', x - 2 - run, y - 4, 2, 4); pP('#e8d8f0', x + 1 + run, y - 4, 2, 4);
+    pP('#d9605a', x - 4, y - 14, 9, 10); pP('#b8484a', x - 4, y - 6, 9, 2);
+    pP('#c98d6a', x - 3, y - 21, 7, 7); pP('#120e18', x - 4, y - 23, 9, 3); pP('#120e18', x - 4, y - 21, 1, 6); pP('#120e18', x + 4, y - 21, 1, 6);
+    pP('#120e18', x - 1, y - 18, 1, 1); pP('#120e18', x + 2, y - 18, 1, 1);
+    if (o.smile) { pP('#b8484a', x, y - 16, 3, 1); } 
+    if (o.arm === 'touch') { pP('#d9605a', x + 4, y - 13, 5, 2); pP('#c98d6a', x + 9, y - 13, 2, 2); }
+    if (o.run) { pP('#d9605a', x - 7, y - 13 - run, 3, 2); pP('#d9605a', x + 5, y - 13 + run, 3, 2); }
+  }
+  function scBed(x, y, w) { pP('#2a1f3a', x, y, w, 9); pP('#4a3a6a', x + 1, y - 5, w - 2, 6); pP('#5a4a80', x + 1, y - 5, w - 2, 1); pP('#d8dcf0', x + 1, y - 9, 9, 4); }
+  function scGirlBed(x, y, o) { o = o || {}; pP('#c98d6a', x + 3, y - 12, 6, 5); pP('#120e18', x + 2, y - 13, 8, 2); pP('#120e18', x + 1, y - 12, 2, 5);
+    if (o.awake) { pP('#120e18', x + 4, y - 10, 1, 1); pP('#120e18', x + 7, y - 10, 1, 1); } else { pP('#6a3a3a', x + 4, y - 10, 2, 1); pP('#6a3a3a', x + 7, y - 10, 2, 1); }
+    if (o.smile) pP('#b8484a', x + 5, y - 8, 2, 1); if (o.pain) { pP('#d9605a', x + 4, y - 9, 1, 1); pP('#d9605a', x + 7, y - 9, 1, 1); }
+    pP(o.blanket || '#4a3a6a', x + 1, y - 6, 22, 6); }
+  function scBottle(x, y, empty) { pP('#d9733a', x, y, 6, 8); pP('#ffb27a', x, y, 6, 1); pP('#e8e8f0', x + 1, y - 2, 4, 2); if (!empty) pP('#f2b36b', x + 1, y + 3, 4, 4); else pP('#8a4a2a', x + 2, y + 6, 2, 1); }
+  function scNote(x, y, t, fold) { var f = fold && !calm() ? Math.round(Math.sin(t * 3)) : 0; pP('#f2e6c0', x, y + f, 8, 6); pP('#cdbf95', x + 1, y + 2 + f, 6, 1); pP('#cdbf95', x + 1, y + 4 + f, 4, 1); }
+  function scJar(x, y, purple, label) { pP('rgba(200,230,255,.55)', x, y, 7, 9); pP('#bff4ff', x, y, 7, 1); pP('#9fc6ff', x, y, 1, 9); pP('#9fc6ff', x + 6, y, 1, 9); pP(purple ? '#7a4aa8' : '#6b8f3a', x + 1, y + 3, 5, 5); if (label) { pP('#f2e6c0', x + 1, y + 4, 5, 3); pP('#5a4a30', x + 2, y + 5, 3, 1); } }
+  function scPlant(x, y, s, c) { s = s || 1; pP('#b5654a', x - 3 * s, y - 4 * s, 6 * s, 4 * s); pP('#3f8f2f', x, y - 14 * s, 1, 10 * s); pDisc(x, y - 12 * s, 4 * s, c || '#4fae3a'); pDisc(x - 4 * s, y - 9 * s, 3 * s, c || '#3f8f2f'); pDisc(x + 4 * s, y - 9 * s, 3 * s, c || '#5bbf3a'); }
+  function scClub(x, y, t) { /* hooded club member */ pP('#3b3358', x - 6, y - 22, 12, 22); pP('#2a2440', x - 5, y - 30, 10, 9); pP('#1a1428', x - 3, y - 27, 6, 5); pP('#c9a24a', x - 6, y - 14, 12, 1); }
+  function scSpray(x, y) { pP('#e8e8f0', x + 2, y - 3, 4, 3); pP('#9aa3b8', x + 5, y - 3, 3, 1); pP('#7ccf5a', x, y, 8, 11); pP('#f2e6c0', x + 1, y + 3, 6, 5); pP('#3f8f2f', x + 3, y + 4, 2, 3); }
+  function scLamp(X, lx, Y, ty, t) { pP('#2a2f4a', lx, Y, 1, 18); pP('#3a3f5a', lx - 4, Y + 18, 9, 3); pP('#ffd36b', lx - 2, Y + 21, 5, 1);
+    var fl = calm() ? 0.12 : 0.11 + 0.03 * Math.sin(t * 5); for (var yy = Y + 22; yy < ty; yy++) { var sp = (yy - Y - 22) * 0.5; for (var xx = Math.round(lx - sp); xx <= lx + sp; xx++) if ((xx + yy) % 2 === 0) pP('rgba(255,211,107,' + fl.toFixed(3) + ')', xx, yy, 1, 1); } }
+  function scZzz(x, y, t) { var k = calm() ? 0 : Math.floor(t * 1.5) % 3; pP('#bff4ff', x, y - k * 3, 3, 1); pP('#bff4ff', x + 1, y + 1 - k * 3, 1, 1); pP('#bff4ff', x, y + 2 - k * 3, 3, 1); }
+  /* scenes: each returns nothing; draws into low-res buffer */
+  var SCENES = {
+    fenceDusk: function (X, Y, w, h, t, v) {
+      scSky(X, Y, w, h, ['#1a1640', '#3a2456', '#7a3f5a', '#b8614f'], Math.round(h * 0.8)); scStars(X, Y, w, Math.round(h * 0.3), t, 8);
+      var gy = Y + Math.round(h * 0.82), fy = gy - 18; scGround(X, Y, w, h, gy, '#1a2a22'); scFence(X, Y, w, fy);
+      var dx = X + 13, bob = calm() ? 0 : Math.round(Math.sin(t * 2) * 0.6); scDad(dx, gy + 4, { bob: bob, sad: v === 0 });
+      var mx = X + w - 13, mb = calm() ? 0 : Math.round(Math.sin(t * 1.6 + 1) * 0.6); scMateo(mx, fy - 20 + mb, { arm: 1 });
+      scNote(mx - 15, fy - 12 + mb, t, 1);
+    },
+    note: function (X, Y, w, h, t) {
+      pP('#2a2030', X, Y, w, h); var cx = X + Math.round(w / 2), cy = Y + Math.round(h * 0.45), nw = Math.min(w - 16, 64), nh = Math.round(h * 0.5);
+      var dy = calm() ? 0 : Math.round(Math.sin(t * 2));
+      pP('#f2e6c0', cx - nw / 2, cy - nh / 2 + dy, nw, nh); pP('#cdbf95', cx - nw / 2, cy + nh / 2 - 1 + dy, nw, 1);
+      for (var i = 0; i < 4; i++) { var lw = Math.round((nw - 12) * (calm() ? 1 : clamp(t * 1.2 - i * 0.4, 0, 1))); pP('#6a5a40', cx - nw / 2 + 6, cy - nh / 2 + 7 + i * 6 + dy, lw, 1); }
+      pP('#c94a4a', cx + nw / 2 - 9, cy + nh / 2 - 9 + dy, 5, 5);
+    },
+    table: function (X, Y, w, h, t) {
+      pP('#0b0f26', X, Y, w, h); for (var i = 2; i < h; i += 5) pP('#0d1230', X, Y + i, w, 1);
+      var ty = Y + Math.round(h * 0.7), lx0 = X + Math.round(w * 0.62); scLamp(X, lx0, Y, ty, t);
+      pP('#3a2a2a', X, ty, w, 3); pP('#5a4038', X, ty, w, 1);
+      var dx = X + Math.round(w * 0.36); pP('#2c3660', dx - 9, ty - 17, 18, 12); pP('#2c3660', dx - 11, ty - 5, 22, 4);
+      var hd = calm() ? 0 : (Math.sin(t * 1.2) > 0.3 ? 1 : 0);
+      pP('#8a5a48', dx - 4, ty - 11 + hd, 9, 6); pP('#120e18', dx - 5, ty - 13 + hd, 11, 4); pP('#c98d6a', dx - 12, ty - 3, 3, 2); pP('#c98d6a', dx + 10, ty - 3, 3, 2);
+      scBottle(X + w - 16, ty - 8, true);
+    },
+    dadDecide: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#0a0d22', '#12163a'], Math.round(h * 0.8)); var wx = X + w - 18, wy = Y + 8; pP('#1f2a5a', wx, wy, 14, 16); scMoon(wx + 8, wy + 6);
+      var gy = Y + Math.round(h * 0.84); pP('#121633', X, gy, w, h);
+      scDad(X + Math.round(w * 0.45), gy + 2, { arm: 'up', bob: calm() ? 0 : Math.round(Math.sin(t * 2) * 0.5) });
+      scPlant(X + w - 16, gy + 2, 1);
+    },
+    nightDose: function (X, Y, w, h, t, v) {
+      pP('#0a0d22', X, Y, w, h); var wx = X + 4, wy = Y + 8; pP('#1f2a5a', wx, wy, 14, 16); pP('#33448a', wx + 1, wy + 1, 12, 14); scMoon(wx + 5, wy + 5);
+      var fy = Y + Math.round(h * 0.78); pP('#121633', X, fy, w, h);
+      var bx = X + 4, by = fy - 9, bw2 = Math.max(26, w - 24); scBed(bx, by, bw2);
+      if (v === 0) { /* sitting up, taking dose */ pP('#c98d6a', bx + 3, by - 13, 6, 6); pP('#120e18', bx + 2, by - 15, 8, 3); pP('#d9605a', bx + 2, by - 8, 9, 4);
+        var sx = calm() ? 0 : Math.round(Math.sin(t * 3)); scBottle(bx + 11, by - 12 + sx, false);
+        var dx = X + w - 11; scDad(dx, fy + 2, { arm: 'out' }); scBottle(dx - 12, fy - 24, false); }
+      else { scGirlBed(bx, by, {}); scZzz(bx + 14, by - 14, t); scDadSit(X + w - 12, fy + 2, t); }
+    },
+    fenceNight: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#070a1c', '#0d1230', '#141a44'], Math.round(h * 0.8)); scStars(X, Y, w, Math.round(h * 0.45), t, 14); scMoon(X + w - 12, Y + 10);
+      var gy = Y + Math.round(h * 0.82), fy = gy - 18; scGround(X, Y, w, h, gy, '#0f2018'); scFence(X, Y, w, fy);
+      scDad(X + 13, gy + 4, {}); var mb = calm() ? 0 : Math.round(Math.sin(t * 1.5) * 0.6); scMateo(X + w - 13, fy - 20 + mb, { arm: 1 });
+      if (!calm() && Math.floor(t * 2) % 2) { pP('#bff4ff', X + w - 24, fy - 16, 1, 1); pP('#bff4ff', X + w - 27, fy - 18, 1, 1); }
+    },
+    morning: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#f6c98a', '#f9dcae', '#fff1cf'], Math.round(h * 0.8)); var wx = X + w - 20, wy = Y + 7; pP('#a8744a', wx, wy, 16, 18); pP('#bfe6ff', wx + 1, wy + 1, 14, 16); scSun(wx + 8, wy + 9, t);
+      for (var yy = wy; yy < wy + 30; yy++) for (var xx = wx - 2 - (yy - wy); xx < wx + 18; xx++) if (xx > X && (xx + yy) % 3 === 0) pP('rgba(255,240,180,0.25)', xx, yy, 1, 1);
+      var fy = Y + Math.round(h * 0.78); pP('#7a5a48', X, fy, w, h);
+      var bx = X + 5, by = fy - 9; scBed(bx, by, Math.max(26, w - 30)); scGirlBed(bx, by, { awake: 1, smile: 1, blanket: '#c46a7a' });
+      var st = calm() ? 0 : Math.round(Math.sin(t * 3)); pP('#c98d6a', bx + 12, by - 11 + st, 3, 3); pP('#d9605a', bx + 11, by - 8, 12, 3);
+      scDad(X + w - 10, fy + 2, { sad: 0 });
+    },
+    sprayGift: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#5aa0e0', '#8cc4f0', '#c8e8ff'], Math.round(h * 0.8)); scSun(X + 12, Y + 10, t);
+      var gy = Y + Math.round(h * 0.82), fy = gy - 18; scGround(X, Y, w, h, gy, '#3a7a3a'); scFence(X, Y, w, fy, '#6b4a32', '#8a6242');
+      scDad(X + 13, gy + 4, { arm: 'out' }); scMateo(X + w - 13, fy - 20, { arm: 1 });
+      var sb = calm() ? 0 : Math.round(Math.sin(t * 3)); scSpray(X + Math.round(w / 2) - 4, fy - 8 + sb);
+      if (!calm() && Math.floor(t * 3) % 2) pP('#ffffff', X + Math.round(w / 2) + 5, fy - 12 + sb, 1, 1);
+    },
+    clubDoor: function (X, Y, w, h, t) {
+      pP('#1c1830', X, Y, w, h); var cx = X + Math.round(w / 2); pP('#3a2a22', cx - 14, Y + 6, 28, h); pP('#5a3f30', cx - 12, Y + 8, 24, h); pP('#c9a24a', cx + 8, Y + Math.round(h * 0.5), 2, 2);
+      var gl = calm() ? 0.25 : 0.2 + 0.08 * Math.sin(t * 2); pP('rgba(255,200,110,' + gl.toFixed(3) + ')', cx - 12, Y + 8, 24, 2);
+      var gy = Y + Math.round(h * 0.86); pP('#2a2230', X, gy, w, h);
+      scClub(cx + 2, gy + 2, t); scDad(X + 12, gy + 2, {});
+    },
+    yardDay: function (X, Y, w, h, t, v) {
+      scSky(X, Y, w, h, ['#4f9be0', '#86c4f2', '#cdeeff'], Math.round(h * 0.8)); scSun(X + w - 12, Y + 10, t);
+      var cx = X + 8 + (calm() ? 0 : Math.round((t * 3) % (w + 20))) - 10; pP('#ffffff', cx, Y + 16, 10, 3); pP('#ffffff', cx + 2, Y + 14, 6, 2);
+      var gy = Y + Math.round(h * 0.84); scGround(X, Y, w, h, gy, '#4a8a3a');
+      for (var i = 0; i < 3; i++) { var sw = calm() ? 0 : Math.round(Math.sin(t * 2 + i) * 0.8); scPlant(X + 16 + i * Math.round((w - 24) / 2) + sw, gy + 3, 1); }
+      if (v === 0) { var gx = X + Math.round(w * 0.3) + (calm() ? 0 : Math.min(8, Math.round(t * 4))); scGirl(gx, gy + 4, { smile: 1 }); }
+      else { scGirl(X + Math.round(w * 0.3), gy + 4, { smile: 1, arm: 'touch' }); scDad(X + Math.round(w * 0.3) - 14, gy + 4, {}); }
+    },
+    labels: function (X, Y, w, h, t) {
+      pP('#3a2c3a', X, Y, w, h); pP('#e8b870', X + w - 20, Y + 6, 14, 14); pP('#fff0c0', X + w - 19, Y + 7, 12, 12);
+      var ty = Y + Math.round(h * 0.66); pP('#6a4632', X, ty, w, 4); pP('#8a5e42', X, ty, w, 1);
+      for (var i = 0; i < 3; i++) scJar(X + 8 + i * 12, ty - 9, i === 2, 1);
+      var gx = X + w - 16; pP('#d9605a', gx - 4, ty - 12, 9, 12); pP('#c98d6a', gx - 3, ty - 19, 7, 7); pP('#120e18', gx - 4, ty - 21, 9, 3);
+      pP('#120e18', gx - 1, ty - 16, 1, 1); pP('#b8484a', gx, ty - 14, 2, 1);
+      var px = calm() ? 0 : Math.round(Math.sin(t * 8)); pP('#2a2a3a', gx - 8 + px, ty - 8, 4, 1);
+      scDad(X + w - 34, ty + 14, {});
+    },
+    deliver: function (X, Y, w, h, t) {
+      pP('#241e38', X, Y, w, h); var ty = Y + Math.round(h * 0.68); pP('#5a3f30', X, ty, w, 4);
+      var mv = calm() ? 0 : Math.round(Math.min(10, t * 5)); for (var i = 0; i < 3; i++) scJar(X + Math.round(w * 0.36) + i * 9 + mv, ty - 9, i === 1, 1);
+      var gy = ty + 16; scDad(X + 14, gy, { arm: 'out' }); scClub(X + w - 14, gy, t);
+    },
+    treatment: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#f3b27a', '#f7d3a0', '#fff0d0'], Math.round(h * 0.8));
+      var fy = Y + Math.round(h * 0.8); pP('#8a6a58', X, fy, w, h);
+      var bx = X + 6, by = fy - 9; scBed(bx, by, Math.max(26, w - 26)); scGirlBed(bx, by, { awake: 1, smile: 1, blanket: '#d98aa0' });
+      scDadSit(X + w - 14, fy + 2, t); scBottle(bx + 26, by - 12, false);
+      if (!calm()) for (var s = 0; s < 4; s++) { var sy = Y + 8 + ((s * 13 + Math.floor(t * 8)) % 30); pP('#fff3a0', X + 10 + s * 17, sy, 1, 1); }
+    },
+    ending: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#3f95e8', '#7cc0f5', '#d6f2ff'], Math.round(h * 0.8)); scSun(X + 12, Y + 10, t, '#fff0a0');
+      var gy = Y + Math.round(h * 0.84), fy = gy - 18; scGround(X, Y, w, h, gy, '#55a040');
+      scFence(X + Math.round(w * 0.55), Y, Math.round(w * 0.45), fy, '#7a5638', '#9a7050');
+      for (var i = 0; i < 4; i++) { var sw = calm() ? 0 : Math.round(Math.sin(t * 2.2 + i * 1.3)); scPlant(X + 8 + i * Math.round(w / 4.5) + sw, gy + 3, 1, i % 2 ? '#5bbf3a' : '#4fae3a'); }
+      var rx = X + 10 + (calm() ? Math.round(w * 0.3) : Math.round((t * 14) % (w * 0.6))); scGirl(rx, gy + 6, { run: 1, smile: 1, t: t });
+      scMateo(X + w - 12, fy - 20, { wave: 1, t: t });
+    },
+    card: function (X, Y, w, h, t) {
+      scSky(X, Y, w, h, ['#1a2450', '#243066', '#2e3c7a'], h); scStars(X, Y, w, h, t, 18);
+      var cx = X + Math.round(w / 2), cy = Y + Math.round(h * 0.45); pDisc(cx, cy, 16, '#2f7d22'); pDisc(cx, cy, 14, '#4fae3a');
+      var b = calm() ? 0 : Math.round(Math.sin(t * 3)); scPlant(cx, cy + 12 + b, 2);
+    }
+  };
+  var STORY_COMICS = [
+    { title: 'El Club', p: [['fenceDusk', 0, 'Don Mateo se asoma por la cerca con una nota doblada.'], ['note', 0, 'Mateo: «Hay un Club que compra frascos bien curados. Pagan en cupones, y los cupones compran cosas que yo no tengo.»'], ['table', 0, 'Papá mira la botella de remedio vacía.'], ['dadDecide', 0, 'Papá: «Entonces cultivo para ellos.»']] },
+    { title: 'Rango 1 · Novato', p: [['nightDose', 0, 'De noche, ella toma su primer remedio del Club.'], ['nightDose', 1, 'Se duerme tranquila, sin encogerse de dolor. Papá se queda junto a la cama.'], ['fenceNight', 0, 'Mateo, bajito desde la cerca: «Vas bien, vecino. Seguí así.»']] },
+    { title: 'Rango 2 · Cultivador', p: [['morning', 0, 'A la mañana, ella se despierta sonriendo. Durmió toda la noche.'], ['morning', 0, 'Hija: «Papá, no me desperté ni una vez.»'], ['sprayGift', 0, 'El Club le entrega el spray escudo.'], ['sprayGift', 0, 'Mateo: «Aceite de neem y jabón. Cada capa aguanta tres mordidas, y podés poner hasta tres.»']] },
+    { title: 'Rango 3 · De confianza', p: [['clubDoor', 0, 'Club: «Ya no sos nuevo. Ahora te pedimos lo difícil.»'], ['yardDay', 0, 'Por primera vez en mucho tiempo, ella sale al patio.'], ['yardDay', 1, 'Toca una hoja. Hija: «¿Estas son las que me ayudan?»'], ['yardDay', 1, 'Papá: «Estas, y las que vienen.»']] },
+    { title: 'Rango 4 · Socio', p: [['labels', 0, 'Ella se sienta a la mesa y ayuda a etiquetar los frascos.'], ['labels', 0, 'Hija: «Yo pongo los nombres.»'], ['clubDoor', 0, 'Club: «Un pedido más, el grande, y alcanza para el tratamiento completo.»']] },
+    { title: 'Rango 5 · El pedido grande', p: [['deliver', 0, 'Papá entrega los últimos frascos.'], ['treatment', 0, 'El Club paga el tratamiento completo.'], ['ending', 0, 'Meses después, el patio está lleno y luminoso. Mateo: «Mirá lo que lograste, vecino.»'], ['card', 0, 'Historia completa. Modo arcade desbloqueado.']] }
+  ];
+  var storyAfter = null, storyReturn = 'start';
+  function startStory(id, dev) {
+    hideCard(); banner('', ''); if (story) { story.seen[id] = 1; storySave(); }
+    storyReturn = st; scomic = { id: id, i: 0, t: 0, n: 0, dev: !!dev }; st = 'story'; renderTray(); storyBar(); kick();
+  }
+  function storyPanel() { return STORY_COMICS[scomic.id].p[scomic.i]; }
+  function storyFull() { return calm() || scomic.n >= storyPanel()[2].length; }
+  function storyBar() { if (!cbarEl) return; var last = scomic && scomic.i >= STORY_COMICS[scomic.id].p.length - 1 && storyFull();
+    cbarEl.innerHTML = '<button type="button" class="gm-alt' + (last ? ' gm-go' : '') + '" data-g="skip">' + (last ? 'Continuar ▶' : 'Saltar ▶▶') + '</button>'; cbarEl.classList.add('show'); }
+  function storyTick(dt) { if (!scomic) return; scomic.t += dt; var L0 = storyPanel()[2].length; if (scomic.n < L0) { var was = storyFull(); scomic.n = Math.min(L0, scomic.n + dt * 28); if (!was && storyFull()) storyBar(); } }
+  function storyTap() { if (!scomic) return; if (!storyFull()) { scomic.n = storyPanel()[2].length; storyBar(); return; }
+    if (scomic.i < STORY_COMICS[scomic.id].p.length - 1) { scomic.i++; scomic.t = 0; scomic.n = 0; storyBar(); } else storyEnd(); }
+  function storyEnd() {
+    if (st !== 'story') return; if (cbarEl) cbarEl.classList.remove('show'); var dev = scomic && scomic.dev; scomic = null;
+    if (!dev && story && story.pend && story.pend.length) { var nx = storyTakePend(); storySave(); startStory(nx); return; }
+    if (storyReturn === 'summary' && sumData) { st = 'summary'; showSummary(); }
+    else if (storyReturn === 'break') { st = 'break'; showBreak(); }
+    else { st = 'start'; showStart(); }
+    render(); renderTray();
+  }
+  function drawStory() {
+    lowres(); var bw = LRc.width, bh = LRc.height; pP('#05060f', 0, 0, bw, bh);
+    var top = Math.ceil(L.top / U) + 9, bot = bh - Math.ceil(150 / U), m = 3, px = m, py = top, pw = bw - m * 2, ph = bot - top;
+    var pn = storyPanel(), k = clamp(scomic.t / 0.7, 0, 1); if (calm()) k = 1;
+    var Z = 1.7, VW = Math.ceil(pw / Z), VH = Math.ceil(ph / Z);
+    pP('#e8e0c8', px - 1, py - 1, pw + 2, ph + 2);
+    LRx.save();
+    var slide = Math.round((1 - k) * 6); (SCENES[pn[0]] || SCENES.card)(0, 0, VW, VH, calm() ? 1 : scomic.t, pn[1]); LRx.restore();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e8e0c8'; ctx.fillRect((px - 1) * U, (py - 1) * U, (pw + 2) * U, (ph + 2) * U);
+    ctx.save(); ctx.beginPath(); ctx.rect(px * U, py * U, pw * U, ph * U); ctx.clip();
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(LRc, 0, 0, VW, VH, px * U + slide * U, py * U, VW * Z * U, VH * Z * U);
+    if (k < 1) { ctx.fillStyle = '#05060f'; var R2 = k * Math.hypot(pw * U, ph * U) / 2 * 1.05; ctx.beginPath(); ctx.rect(px * U, py * U, pw * U, ph * U); ctx.arc((px + pw / 2) * U, (py + ph / 2) * U, Math.max(0.1, R2), 0, 6.2832, true); ctx.fill(); }
+    ctx.restore();
+    var C = STORY_COMICS[scomic.id];
+    ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9a8';
+    ctx.fillText(C.title + '  ·  ' + (scomic.i + 1) + '/' + C.p.length, W / 2, (top - 4) * U);
+    var txt = pn[2], shown = txt.slice(0, Math.floor(scomic.n)), ls = wrapT(txt, pw * U - 20), bh2 = ls.length * 15 + 14, by = (py + ph) * U + 8;
+    ctx.fillStyle = 'rgba(242,230,192,.95)'; ctx.fillRect(px * U, by, pw * U, bh2); ctx.fillStyle = '#cdbf95'; ctx.fillRect(px * U, by + bh2 - 2, pw * U, 2);
+    ctx.fillStyle = '#2a2030'; ctx.textAlign = 'left';
+    var left = shown.length; ls.forEach(function (s, j) { if (left <= 0) return; var part = s.slice(0, left); left -= s.length + 1; ctx.fillText(part, px * U + 10, by + 13 + j * 15); });
+    if (storyFull() && (calm() || Math.floor(scomic.t * 2) % 2)) { ctx.fillStyle = '#2a2030'; ctx.fillText('▼', (px + pw) * U - 16, by + bh2 - 10); }
+  }
+  /* shield spray layers: drawn over plants */
+  function drawShield() { plants.forEach(function (p) { if (!p.sh || !p.alive || p.harvested) return;
+    var y = ptop(p) - 4; ctx.font = '800 11px ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(124,207,90,.9)'; ctx.fillText('🛡' + p.sh + '·' + (p.shc || 0), p.x, y);
+    if (!calm()) { ctx.strokeStyle = 'rgba(200,255,220,' + (0.25 + 0.15 * Math.sin(gt * 3)).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.base - ht(p) * 0.5, potD(p) * 0.5, ht(p) * 0.5, 0, 0, 6.29); ctx.stroke(); } }); }
+  /* ==== end NB-43 ==== */
+
   /* ---- comic intro: 4 pixel-art panels, dark midnight palette, vignette reveal ---- */
   function pan1(X, Y, w, h, t) {
     pP('#0b0f26', X, Y, w, h); for (var i = 2; i < h; i += 5) pP('#0d1230', X, Y + i, w, 1);
@@ -4915,7 +5254,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
       '<button type="button" data-dv="info"' + (infoFull ? ' class="on"' : '') + '>' + (infoFull ? 'Info completa' : 'Solo juego') + '</button>' +
       '<button type="button" data-dv="coins">+5 cupones</button>' +
       '<button type="button" data-dv="god"' + (devGod ? ' class="on"' : '') + '>Planta invulnerable: ' + (devGod ? 'sí' : 'no') + '</button>' +
-      '</div><div class="gm-devmsg">' + devMsg + '</div><div class="gm-devg"><button type="button" data-dv="close">Cerrar</button></div></div>';
+      '</div><h4>Historias del Club</h4><div class="gm-devg">' + ['Club abre', 'Rango 1', 'Rango 2', 'Rango 3', 'Rango 4', 'Final'].map(function (n, i) { return '<button type="button" data-dv="story" data-v="' + i + '">' + n + '</button>'; }).join('') + '</div><div class="gm-devmsg">' + devMsg + '</div><div class="gm-devg"><button type="button" data-dv="close">Cerrar</button></div></div>';
     devEl.innerHTML = h;
   }
   function devAct(a, v) {
@@ -4947,6 +5286,7 @@ function newGame() { score = 0; kills = 0; jars = []; rooms = [null]; queue = []
     if (a === 'info') { infoFull = !infoFull; LS.set(INFO_K, infoFull ? 'full' : 'game'); infoRefresh(); devRender(); return; }
     if (a === 'coins') { coins += 5; devMsg = 'Cupones: ' + coins; devRender(); renderTray(); return; }
     if (a === 'god') { devGod = !devGod; devRender(); return; }
+    if (a === 'story') { devClose(); paused = false; hudEl.classList.remove('paused'); if (cbarEl) cbarEl.classList.remove('show'); comic = null; germ = null; tutClear(); storyReturn = st; startStory(+v, true); return; }
   }
   devBindVer();
   function devShow() { devEnsure(); devSync(); }
