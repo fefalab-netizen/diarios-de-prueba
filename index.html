@@ -1340,7 +1340,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.19</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.20</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2864,14 +2864,14 @@ var GAME = window.GAME = (function () {
     estante: { n: 'Estante grande',     c: [8, 16, 28],  d: '+1 lugar para frascos (empiezas con 3).' },
     boveda:  { n: 'Bóveda de humedad', c: [8, 16, 28], d: 'Los frascos se humedecen 15% más lento (por nivel).' },
     maceta:  { n: 'Maceta grande',      c: [10, 20, 34], d: 'El agua dura 12% más (por nivel).' },
-    secadero:{ n: 'Secadero extra',     c: [14, 28],     d: '+1 cámara de secado (máx. 2 extra). Cada una seca hasta 24 cogollos a la vez; los que no caben esperan en fila.' },
+    secadero:{ n: 'Secadero extra',     c: [14, 28],     d: '+1 cámara de secado (máx. 2 extra). Cada una seca hasta 18 cogollos a la vez; los que no caben esperan en fila.' },
     clima:   { n: 'Clima controlado',   c: [10, 20, 32], d: 'Fan y deshumidificador 15% más lentos (por nivel).' }
   };
-  TOOLS.escudo = { n: 'Spray escudo (neem y jabón)', p: 5, d: '3 usos. Toca una planta: suma 1 capa (máx. 3). Cada capa bloquea 3 mordidas.' };
+  TOOLS.escudo = { n: 'Spray escudo (neem y jabón)', p: 5, d: '3 usos. Toca una planta: suma 1 capa (máx. 3). Cada capa bloquea 3 mordidas o 3 s de bichos comiendo.' };
   var TOOLMAX = 3, CURE = 2;
   /* Drying rack (secadero): 2 waves. Two meters (mini fan, deshumidificador) work like the jar burp meter: tap in the green zone (70-90).
      good +2, ok (50-70) +0.8, too early (<50) -1 and no reset, late (>=90) -3, a meter left at 100 costs 2/s. Total drying delta is kept in -30..+10 and is added to the batch quality. */
-  var DRYW = 2, DRY_FAN = 3.0, DRY_DH = 2.4, DRY_MIN = -30, DRY_MAX = 10, DRY_CAP = 24, JAR_CAP = 24;
+  var DRYW = 2, DRY_FAN = 3.0, DRY_DH = 2.4, DRY_MIN = -30, DRY_MAX = 10, DRY_CAP = 18, JAR_CAP = 18;
   var dbg = { feed: 0.35, manual: false, quiet: false, legacy: false, dmg: 1, strains: null };
   var DROP = ['................', '.......kk.......', '......kcuk......', '......kcuk......', '.....kcuuuk.....', '.....kcuuuk.....', '....kcuuuuuk....', '....kcuuuuuk....', '...kcuuuuuuUk...', '...kcuuuuuuUk...', '...kuuuuuuUUk...', '...kuuuuuuUUk...', '....kuuuuUUk....', '.....kUUUUk.....', '......kkkk......', '................'];
   var root, cv, ctx, hudEl, cardEl, bannerEl, tipEl, probe, W = 0, H = 0, DPR = 1, bg = null, L = {};
@@ -2894,6 +2894,7 @@ var GAME = window.GAME = (function () {
   function sellable(j) { return j !== newJar && (j.cw || 0) >= CURE; }
   /* Drying rooms (secadero cameras): rooms[i] is one batch or null. Each room dries up to DRY_CAP nugs at a time; nugs that do not fit wait in queue (saved, shown on screen, nothing is lost). hv = totals of the harvest in progress. */
   var rooms = [null], queue = [], hv = null;
+  var bags = []; /* v2.12.20: ziploc bags (dried batches waiting for a free jar slot). Each loses 10% of its nugs at the end of every wave. */
   function numDry() { return 1 + Math.min(2, UL('secadero') || 0); }
   function fitRooms() { while (rooms.length < numDry()) rooms.push(null); }
   function dryAll() { return rooms.filter(Boolean); }
@@ -2972,7 +2973,8 @@ var GAME = window.GAME = (function () {
     var sm = st === 'summary';
     LS.set(K.save, JSON.stringify({ level: sm ? level + 1 : level, score: sm ? score : levelScore0, coins: coins, inv: inv, up: up, diff: diff,
       rooms: rooms.map(function (d) { return d ? { vr: d.vr || 0, strain: d.strain, purple: d.purple, pn: d.pn, nugs: d.nugs, grams: d.grams, q: d.q, qs: d.qs, qn: d.qn, dw: d.dw, dq: d.dq, fan: d.fan, dh: d.dh } : null; }), queue: queue.map(function (w) { return { vr: w.vr || undefined, pur: w.pur, q: w.q, g: w.g }; }),
-      jars: jars.map(function (j) { return { vr: j.vr || 0, strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0, dq: j.dq || 0 }; }) }));
+      jars: jars.map(function (j) { return { vr: j.vr || 0, strain: j.strain, purple: j.purple, nugs: j.nugs, grams: j.grams, q: j.q, hum: j.hum, age: j.age, cw: j.cw || 0, cb: j.cb || 0, dq: j.dq || 0 }; }),
+      bags: bags.map(function (b) { return { vr: b.vr || 0, strain: b.strain, purple: b.purple, nugs: b.nugs, grams: b.grams, q: b.q, dq: b.dq || 0 }; }) }));
   }
   function bests() { if (score > best) { best = score; LS.set(K.best, String(best)); } if (level > bestLvl) { bestLvl = level; LS.set(K.lvl, String(bestLvl)); }
     var r = recs[diff] || { s: 0, l: 0 }; if (score > r.s) r.s = score; if (level > r.l) r.l = level; recs[diff] = r; LS.set(K.recs, JSON.stringify(recs)); }
@@ -3020,7 +3022,7 @@ var GAME = window.GAME = (function () {
     scroll0 = (appScroll().scrollTop || 0) || 0; ovf0 = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     isOpen = true; window.GAME_ON = true; root.classList.add('open'); fxNotify();
-    paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null; rooms = [null]; queue = [];
+    paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null; rooms = [null]; queue = []; bags = [];
     var s = loadSave(); jars = []; level = s ? s.level : 1;
     layout(); showStart(); render(); renderTray();
   }
@@ -3082,11 +3084,12 @@ var GAME = window.GAME = (function () {
   loadSfx('splat3', 'data:audio/mpeg;base64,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');
   loadSfx('splat4', 'data:audio/mpeg;base64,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');
 
-function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [null]; queue = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); coins = 3; startComic(true); }
+function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [null]; queue = []; bags = []; coins = 0; inv = {}; up = {}; armed = null; markSeen('intro'); coins = 3; startComic(true); }
   function contGame() {
     var s = loadSave(); if (!s) return newGame();
     score = s.score || 0; kills = 0; markSeen('intro'); coins = s.coins || 0; inv = s.inv || {}; up = s.up || {}; armed = null;
     jars = (s.jars || []).map(function (j) { return mkJar(j); }); rooms = (s.rooms || (s.dry ? [s.dry] : [])).map(function (d) { return d ? mkDry(d) : null; }); fitRooms(); queue = (s.queue || []).map(function (w) { return { vr: w.vr || undefined, pur: !!w.pur, q: +w.q || 0, g: +w.g || 0 }; });
+    bags = (s.bags || []).map(function (b) { return { vr: b.vr ? 1 : 0, strain: b.strain, purple: !!b.purple, nugs: +b.nugs || 0, grams: +b.grams || 0, q: +b.q || 0, dq: +b.dq || 0 }; }).filter(function (b) { return b.nugs > 0; });
     startLevel(s.level);
   }
   function mkDry(o) {
@@ -3121,7 +3124,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (dbg.legacy) { quota = 6 + wave * 3 + (level - 1) * 4; cap = Math.min(24, 4 + wave * 2 + (level - 1) * 3); mult = 1 + 0.12 * (wave - 1) + 0.14 * (level - 1); return; }
     var d = D();
     quota = Math.max(4, Math.round((12 + wave * 6 + (lvE() - 1) * 4) * d.spawn * (storyHeavy() ? 1.35 : 1)));
-    cap = Math.max(4, Math.min(MAXP, Math.round((10 + wave * 3 + (lvE() - 1) * 2) * d.cap)));
+    cap = Math.max(4, Math.min(MAXP, Math.round((10 + wave * 3 + (lvE() - 1) * 2) * d.cap * (storyHeavy() ? 1.2 : 1))));
     mult = 1.5 * (1 + 0.12 * (wave - 1) + 0.09 * (lvE() - 1)) * d.speed;
   }
   function DMG() { return dbg.legacy ? 1 : dbg.dmg * D().hit; }
@@ -3173,6 +3176,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     brk = { from: os, to: plants.length ? plants[0].stage : 0, kills: waveKills, hits: waveHits, coin: waveCoins };
     brk.dried = [];
     brk.dried = pendDried; pendDried = []; tmul = 1;
+    bagDecay();
     fillQueue();
     banner('¡Oleada superada!', STAGES[ns]);
     if (wave === 1) tip('grow', 'Cada oleada superada, la planta crece una etapa.');
@@ -3202,7 +3206,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     tip('harvest', 'Desliza sobre la planta para cortar el tallo; luego toca o desliza sobre las hojas grandes. Los cogollos se cuelgan en el secadero.');
   }
   function gameOver() {
-    st = 'over'; bests(); LS.del(K.save); rooms = [null]; queue = []; stop();
+    st = 'over'; bests(); LS.del(K.save); rooms = [null]; queue = []; bags = []; stop();
     banner('', '');
     setTimeout(function () {
       if (!isOpen || st !== 'over') return;
@@ -3222,7 +3226,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     score += plantB + jarB;
     var rate = jarAvg == null ? avgHp : avgHp * 0.6 + jarAvg * 0.4, stars = rate >= 85 ? 3 : rate >= 60 ? 2 : 1;
     jars.forEach(function (j) { j.age++; });
-    if (hv && hv.g > 0 && !hv.yd) { hv.yd = 1; yd.lav = true; var fin = ydCompute(); yd.base = 26; var r = fin / hv.g; hv.g = fin; ydScaleAll(r); }
+    if (hv && hv.g > 0 && !hv.yd) { hv.yd = 1; yd.lav = true; var base0 = hv.g, fin = ydCompute(base0); yd.base = Math.round(base0 * 10) / 10; var r = fin / hv.g; hv.g = fin; ydScaleAll(r); } /* v2.12.20: no static 26 g rescale; penalties apply to the real grown grams */
     var nj = hv ? { grams: r1(hv.g), nugs: hv.n, q: hv.n ? hv.qs / hv.n : 0, strain: hv.strain, purple: hv.n > 0 && hv.pn * 2 >= hv.n } : { grams: 0, nugs: 0, q: 0, strain: '' };
     bests();
     saveProgress();
@@ -3244,26 +3248,32 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="next">Siguiente nivel</button><button type="button" class="gm-alt gm-clubb" data-g="club">' + (clubOn() ? 'Club y Herramientas' : 'Trueque con Don Mateo') + '</button><button type="button" class="gm-alt" data-g="exit">Volver al diario</button></div>');
   }
   /* ---- Club (dispensary): sell cured jars, buy single-use tools and permanent upgrades ---- */
-  function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; if (clubOn() && !story) { storyNew(); story.pend.push(0); storySave(); }
+  function openClub(back) { clubBack = back; clubTab = 'sell'; clubMsg = ''; rescueSeeds(); if (clubOn() && !story) { storyNew(); story.pend.push(0); storySave(); }
     if (clubOn() && story && story.pend && story.pend.length) { var pc = storyTakePend(); storySave(); storyReturn = st; startStory(pc); return; } showClub(); }
   function storyPlayPend(back) { if (!(story && story.pend && story.pend.length)) return false; var pc = storyTakePend(); storySave(); startStory(pc); storyReturn = back; return true; }
   function clubClose() { clubMsg = ''; if (storyPlayPend(st)) return; if (clubBack === 'summary' && st === 'summary') showSummary(); else if (st === 'break') showBreak(); else hideCard(); }
   function sellJar(id) {
     var j = jars.filter(function (x) { return x.id === id; })[0]; if (!j) return false;
     if (!sellable(j)) { clubMsg = 'Ese frasco sigue curando (' + Math.floor(j.cw || 0) + '/' + CURE + ' oleadas).'; return false; }
-    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); clubMsg = 'Entregaste ' + j.strain + ' al club: +' + cup(c) + '.'; if (clubOn()) storyJar(j); saveProgress(); renderTray(); return true;
+    var c = price(j); coins += c; jars.splice(jars.indexOf(j), 1); placeJars(); promoteBags(); clubMsg = 'Entregaste ' + j.strain + ' al club: +' + cup(c) + '.'; if (clubOn()) storyJar(j); saveProgress(); renderTray(); return true;
   }
+  /* v2.12.20: Rank 3 reward also gives a permanent 20% discount on everything in the Club shop (tools, upgrades, seeds). */
+  function hasShopDisc() { return !!(story && story.rw && story.rw[3]); }
+  function shopPrice(p) { return hasShopDisc() ? Math.max(1, Math.round(p * 0.8)) : p; }
+  function priceTag(p) { var d = shopPrice(p); return d === p ? '' + p : '<s class="gm-oldp" style="opacity:.55;font-weight:600;margin-right:3px">' + p + '</s>' + d; }
   function buyTool(t) {
     var T = TOOLS[t]; if (!T) return false;
     if ((inv[t] || 0) >= TOOLMAX) { clubMsg = 'Puedes llevar como máximo ' + TOOLMAX + '.'; return false; }
-    if (coins < T.p) { clubMsg = 'Te faltan ' + cup(T.p - coins) + ' para ' + T.n + '.'; return false; }
-    coins -= T.p; inv[t] = (inv[t] || 0) + 1; playSfx('purchase'); clubMsg = 'Compraste ' + T.n + '.'; saveProgress(); renderTray(); return true;
+    var tp = shopPrice(T.p);
+    if (coins < tp) { clubMsg = 'Te faltan ' + cup(tp - coins) + ' para ' + T.n + '.'; return false; }
+    coins -= tp; inv[t] = (inv[t] || 0) + 1; playSfx('purchase'); clubMsg = 'Compraste ' + T.n + '.'; saveProgress(); renderTray(); return true;
   }
   function buyUp(k) {
     var u = UPS[k], lv = UL(k); if (!u) return false;
     if (lv >= u.c.length) { clubMsg = u.n + ' ya está al máximo.'; return false; }
-    if (coins < u.c[lv]) { clubMsg = 'Te faltan ' + cup(u.c[lv] - coins) + ' para ' + u.n + '.'; return false; }
-    coins -= u.c[lv]; up[k] = lv + 1; clubMsg = u.n + ' nivel ' + (lv + 1) + '.'; if (k === 'estante') placeJars(); if (k === 'secadero') { fitRooms(); layout(); fillQueue(); render(); } saveProgress(); renderTray(); return true;
+    var uc = shopPrice(u.c[lv]);
+    if (coins < uc) { clubMsg = 'Te faltan ' + cup(uc - coins) + ' para ' + u.n + '.'; return false; }
+    coins -= uc; up[k] = lv + 1; clubMsg = u.n + ' nivel ' + (lv + 1) + '.'; if (k === 'estante') { placeJars(); promoteBags(); } if (k === 'secadero') { fitRooms(); layout(); fillQueue(); render(); } saveProgress(); renderTray(); return true;
   }
   function showClub() {
     var mt = !clubOn(), tabs = mt ? [['sell', 'Darle frascos'], ['tools', 'Trueque']] : [['sell', 'Entregar'], ['tools', 'Herram.'], ['ups', 'Mejoras'], ['seeds', 'Semillas']], h = ''; if (mt && clubTab === 'ups') clubTab = 'sell';
@@ -3271,6 +3281,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       var js = jars.filter(function (j) { return j !== newJar || st !== 'harvest'; });
       rooms.forEach(function (d, i) { if (d) h += '<div class="gm-row"><div class="gm-ri"><b>' + d.strain + (d.purple ? ' <i class="gm-pur">★ púrpura</i>' : '') + '</b><small>' + (Math.round(d.grams) || 0) + ' g · secadero ' + (i + 1) + ': ' + Math.round(Math.min(1, d.dw / DRYW) * 100) + '% seco · secado ' + sg(d.dq) + '</small></div><button type="button" class="gm-buy no" aria-disabled="true" disabled>Secando</button></div>'; });
       if (queue.length) h += '<div class="gm-row"><div class="gm-ri"><b>En fila</b><small>' + nugsT(queue.length) + ' · ' + (Math.round(queue.reduce(function (a, w) { return a + w.g; }, 0)) || 0) + ' g · esperan un secadero libre</small></div><button type="button" class="gm-buy no" aria-disabled="true" disabled>Espera</button></div>';
+      if (bags.length) h += '<div class="gm-row"><div class="gm-ri"><b>Bolsa ziploc ×' + bags.length + '</b><small>' + nugsT(Math.round(bagNugs() * 10) / 10) + ' · ' + (Math.round(bags.reduce(function (a, b) { return a + b.grams; }, 0) * 10) / 10) + ' g · pierde 10% de los cogollos por oleada hasta que haya un frasco libre</small></div><button type="button" class="gm-buy no" aria-disabled="true" disabled>En bolsa</button></div>';
       h += js.length ? js.map(function (j) {
         var ok = sellable(j), cw = Math.floor(j.cw || 0);
         return '<div class="gm-row"><div class="gm-ri"><b>' + j.strain + (j.purple ? ' <i class="gm-pur">★ púrpura</i>' : '') + '</b><small>' + (Math.round(j.grams) || 0) + ' g · calidad ' + Math.round(j.q) + '%' + (j.dq ? ' (secado ' + sg(j.dq) + ')' : '') + ' · ' +
@@ -3280,23 +3291,23 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       h += '<p class="gm-note">Cupones = gramos × calidad (púrpura vale más). La calidad final suma el secado (fan y deshumidificador) y el curado (burp a tiempo, hasta +15%).</p>';
     } else if (clubTab === 'tools') {
       h = Object.keys(TOOLS).filter(function (t) { return (!mt || MATEO_T.indexOf(t) >= 0) && (t !== 'escudo' || (story && story.rw && story.rw[2])); }).map(function (t) {
-        var T = TOOLS[t], n = inv[t] || 0, can = coins >= T.p && n < TOOLMAX;
+        var T = TOOLS[t], n = inv[t] || 0, can = coins >= shopPrice(T.p) && n < TOOLMAX;
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(t) + '"><div class="gm-ri"><b>' + T.n + (n ? ' <i>×' + n + '</i>' : '') + '</b><small>' + T.d + ' Un uso.</small></div>' +
-          '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-tk" aria-hidden="true"></span>' + T.p + '</button></div>';
+          '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="buy" data-t="' + t + '"><span class="gm-tk" aria-hidden="true"></span>' + priceTag(T.p) + '</button></div>';
       }).join('') + '<p class="gm-note">Se usan en la bandeja de abajo durante una oleada.</p>';
     } else if (clubTab === 'seeds' && !mt) {
       h = seedShopHTML();
     } else {
       h = Object.keys(UPS).map(function (k) {
-        var u = UPS[k], lv = UL(k), mx = lv >= u.c.length, can = !mx && coins >= u.c[lv], dots = '';
+        var u = UPS[k], lv = UL(k), mx = lv >= u.c.length, can = !mx && coins >= shopPrice(u.c[lv]), dots = '';
         for (var i = 0; i < u.c.length; i++) dots += '<i class="' + (i < lv ? 'on' : '') + '"></i>';
         return '<div class="gm-row"><img class="gm-ti" alt="" src="' + toolIcon(k) + '"><div class="gm-ri"><b>' + u.n + ' <span class="gm-lv" aria-label="nivel ' + lv + ' de 3">' + dots + '</span></b><small>' + u.d + '</small></div>' +
-          (mx ? '<button type="button" class="gm-buy no" disabled>Máx.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-tk" aria-hidden="true"></span>' + u.c[lv] + '</button>') + '</div>';
+          (mx ? '<button type="button" class="gm-buy no" disabled>Máx.</button>' : '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="upg" data-u="' + k + '"><span class="gm-tk" aria-hidden="true"></span>' + priceTag(u.c[lv]) + '</button>') + '</div>';
       }).join('') + '<p class="gm-note">Mejoras permanentes para esta partida.</p>';
     }
     var html = '<h2>' + (mt ? 'Don Mateo · trueque' : 'Club') + '</h2><p class="gm-coins">Tienes ' + coinH(coins) + '</p><div class="gm-tabs' + (mt ? '' : ' sd4') + '" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (t[0] === clubTab) + '" class="gm-tab' + (t[0] === clubTab ? ' on' : '') + '" data-g="ctab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="gm-list" data-tab="' + clubTab + '">' + (mt ? '' : storyNote()) + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
+      '<div class="gm-list" data-tab="' + clubTab + '">' + (mt ? '' : storyNote()) + (!mt && hasShopDisc() ? '<p class="gm-disc" style="margin:4px 0 6px;text-align:center"><b style="display:inline-block;padding:3px 9px;border:2px solid #000;background:#c4f02e;color:#1b1530;font:900 11px/1.2 var(--mono)">−20% Rango 3 · descuento en todo el Club</b></p>' : '') + h + '</div><p class="gm-msg" aria-live="polite">' + clubMsg + '</p>' +
       '<div class="gm-btns"><button type="button" class="gm-go" data-g="cback">Volver</button></div>';
     var pn = cardEl.classList.contains('show') && cardEl.querySelector('.gm-panel.gm-club');
     if (pn) { var sy = pn.scrollTop; pn.innerHTML = html; pn.scrollTop = sy; } /* re-render in place: no pop-in animation on every tap */
@@ -3512,23 +3523,45 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   /* a room finished its 2 waves: its nugs and grams go to a jar. Grams are conserved exactly: a jar being topped up gets a proportional share and a new jar gets the exact remainder. */
   function finishDry(i, info) {
     var d = rooms[i]; if (!d) return; rooms[i] = null;
-    var N = d.nugs || 0, G = d.grams || 0, qAdd = clamp(Math.round(d.q + d.dq), 0, 100), left = N, gLeft = G; info.dried = info.dried || [];
+    var N = d.nugs || 0, G = d.grams || 0, qAdd = clamp(Math.round(d.q + d.dq), 0, 100); info.dried = info.dried || [];
     if (N <= 0) return;
-    var tg = jars.filter(function (j) { return j !== newJar && j.purple === !!d.purple && (!d.vr || j.strain === d.strain) && (j.nugs || 0) < JAR_CAP && (j.cw || 0) < CURE; })[0];
-    if (tg) {
-      var n0 = tg.nugs || 0, add = Math.min(JAR_CAP - n0, left), gm = add === left ? gLeft : G * add / N;
-      tg.q = Math.round((tg.q * n0 + qAdd * add) / (n0 + add)); tg.grams = (tg.grams || 0) + gm; tg.nugs = n0 + add;
-      tg.cw = Math.floor((tg.cw || 0) * n0 / tg.nugs); tg.cb = (tg.cb || 0) * n0 / tg.nugs; tg.bob = 0.4;
-      left -= add; gLeft -= gm;
-      info.dried.push({ strain: tg.strain, q: tg.q, dq: d.dq, purple: tg.purple, filled: true });
-    }
-    if (left > 0) {
-      var j = mkJar({ vr: d.vr, strain: d.strain, purple: d.purple, nugs: left, grams: gLeft, q: qAdd, hum: 30, age: 0 });
-      j.dq = r1(d.dq); j.cw = 0; j.cb = 0; j.bob = 0.4;
-      if (jars.length >= maxJ()) { var oj = jars.filter(sellable)[0]; if (oj) quickSell(oj); else bankJar(jars[0]); }
+    /* v2.12.20: no topping off existing jars. Each dried batch is its own jar, or goes to a ziploc bag if the shelf is full. */
+    promoteBags(true);
+    var j = mkJar({ vr: d.vr, strain: d.strain, purple: d.purple, nugs: N, grams: G, q: qAdd, hum: 30, age: 0 });
+    j.dq = r1(d.dq); j.cw = 0; j.cb = 0; j.bob = 0.4;
+    if (jars.length >= maxJ()) {
+      bags.push({ vr: j.vr, strain: j.strain, purple: j.purple, nugs: N, grams: G, q: qAdd, dq: j.dq });
+      pop(W - 60, L.shelfTop - 12, 'Estante lleno → bolsa ziploc', '#ffe08a', 12);
+      tip('ziploc', 'El estante está lleno: lo seco espera en una bolsa ziploc y pierde 10% de los cogollos por oleada. Entrega un frasco curado o compra "Estante grande".');
+      info.dried.push({ strain: j.strain, q: j.q, dq: d.dq, purple: j.purple, filled: false, bag: true });
+    } else {
       jars.push(j); placeJars();
       info.dried.push({ strain: j.strain, q: j.q, dq: d.dq, purple: j.purple, filled: false });
     }
+  }
+  function bagNugs() { return bags.reduce(function (a, b) { return a + (b.nugs || 0); }, 0); }
+  /* move the oldest bags into free jar slots (curing starts fresh: hum 30, cw 0) */
+  function promoteBags(quiet) {
+    var moved = 0;
+    while (bags.length && jars.length < maxJ()) {
+      var b = bags.shift();
+      var j = mkJar({ vr: b.vr, strain: b.strain, purple: b.purple, nugs: b.nugs, grams: b.grams, q: b.q, hum: 30, age: 0 });
+      j.dq = b.dq || 0; j.cw = 0; j.cb = 0; j.bob = 0.4; jars.push(j); moved++;
+    }
+    if (moved) { placeJars(); if (!quiet) pop(W / 2, L.shelfTop - 12, moved === 1 ? 'Bolsa ziploc → frasco' : moved + ' bolsas → frascos', '#c4f02e', 12); saveProgress(); }
+    return moved;
+  }
+  function bagDecay() {
+    if (!bags.length) return;
+    var keep = [], lost = 0, spoiled = 0;
+    bags.forEach(function (b) {
+      var old = b.nugs || 0, loss = Math.max(1, Math.round(old * 0.10)), nn = old - loss;
+      if (nn <= 0) { spoiled++; return; }
+      b.grams = (b.grams || 0) * nn / old; b.nugs = nn; lost += loss; keep.push(b);
+    });
+    bags = keep;
+    if (spoiled) pop(W - 60, L.shelfTop - 12, 'Bolsa arruinada', '#ff5a4a', 12);
+    else if (lost) pop(W - 60, L.shelfTop - 12, 'Ziploc −' + nugsT(lost), '#ffe08a', 11);
   }
   /* free rooms take the next nugs from the queue (no loss, no penalty: waiting only delays drying) */
   function fillQueue() {
@@ -3566,7 +3599,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
         p.warn -= dt;
         if (p.warn <= 0 && !p.hit) { p.hit = true; contact(p, pl); }
       } else {
-        pl.hp -= dmg * (p.s / pestScale()); if (dmg) pl.hurtT = 0.2;
+        if (dmg && shieldFeed(pl, dt)) dmg = 0; pl.hp -= dmg * (p.s / pestScale()); if (dmg) pl.hurtT = 0.2;
       }
       p.sp -= dt * mult * vf;
       if (p.sp <= 0) { p.sp = 7; if (st === 'play' && pests.length < Math.min(MAXP, cap + 3)) addPest('mildew', 0, 0, pl, p.pt + 2 + Math.floor(Math.random() * 5)); }
@@ -3582,7 +3615,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     } else {
       if (T.fly) { p.x = tg[0] + Math.cos(p.age * 6 + p.ph) * 12; p.y = tg[1] + Math.sin(p.age * 8.5 + p.ph) * 7; }
       else { p.x = tg[0] + Math.sin(p.age * 3 + p.ph) * 2; p.y = tg[1] + Math.cos(p.age * 2.3 + p.ph) * 1.5; }
-      if (!(p.warn > 0)) { if (dmg && pl.variety && seedInfo(pl.variety).tr === 'indica') dmg *= 0.8; pl.hp -= dmg; if (dmg) pl.hurtT = 0.2; if (st === 'play' && !peaceful) repro(p, pl, dt); }
+      if (!(p.warn > 0)) { if (pl.variety && seedInfo(pl.variety).tr === 'indica') dmg *= 0.8; if (dmg && shieldFeed(pl, dt)) dmg = 0; pl.hp -= dmg; if (dmg) pl.hurtT = 0.2; if (st === 'play' && !peaceful) repro(p, pl, dt); }
     }
     if (p.att && !p.hit && p.type !== 'mildew') { if (sil && p.warn == null) p.warn = 1.1; if (p.warn > 0) p.warn -= dt; else { p.hit = true; contact(p, pl); } }
     p.f = Math.floor(p.age * (T.fly ? 12 : p.type === 'mite' ? 10 : 5)) % 2;
@@ -3594,6 +3627,14 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     var h = TYPES[p.type].hit * DMG() * (1 + 0.1 * (lvE() - 1)) * (pl.variety && seedInfo(pl.variety).tr === 'indica' ? 0.8 : 1); pl.hp -= h; pl.flashT = 0.35; pl.shakeT = 0.3; pl.hits = (pl.hits || 0) + 1; waveHits++;
     pop(p.x + rnd(-8, 8), p.y - 18, '−' + (Math.round(h * 10) / 10), '#ff5a4a', 13);
     if (!calm() && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  }
+  /* v2.12.20: shield layers also block feeding. Every 1 s of feeding on a shielded plant (summed over all pests eating it) spends 1 charge. */
+  function shieldFeed(pl, dt) {
+    if (!(pl.shc > 0)) return false;
+    pl.shT = (pl.shT || 0) + dt;
+    while (pl.shT >= 1 && pl.shc > 0) { pl.shT -= 1; pl.shc--; if (pl.shc % 3 === 0) pl.sh = Math.max(0, (pl.sh || 1) - 1); pop(pl.x + rnd(-10, 10), ptop(pl) - 6, 'escudo', '#c8ffdc', 11); }
+    if (!(pl.shc > 0)) { pl.shT = 0; pl.sh = 0; }
+    return true;
   }
   function gone(p) { var i = pests.indexOf(p); if (i >= 0) pests.splice(i, 1); }
   function killPlant(p) {
@@ -3736,6 +3777,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
         return;
       }
     }
+    if (bagRect && x >= bagRect.x - 4 && x <= bagRect.x + bagRect.w + 4 && y >= bagRect.y - 4 && y <= bagRect.y + bagRect.h + 4) { if (st === 'play' || st === 'intro') pop(bagRect.x + bagRect.w / 2, bagRect.y - 8, 'Estante lleno: entrega un frasco o compra Estante grande', '#ffe08a', 11); else openClub(st === 'summary' ? 'summary' : 'break'); return; }
     if (y >= L.shelfTop) { var j = jarAt(x, y); if (j) { burp(j); return; } }
     if (watering() && !pests.some(function (p) { return Math.hypot(p.x - x, p.y - y) < 20; })) {
       var lh = leafHit(x, y); if (lh) { trim(lh); return; }
@@ -3858,7 +3900,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     drawSpecial();
     drawFx();
     drawDry();
-    drawJars();
+    drawJars(); drawBags();
     nugs.forEach(function (n) {
       if (n.delay > 0) return; var ri = rooms.indexOf(n.tgt), rr = L.dries[ri < 0 ? 0 : ri], t = n.t, x1 = rr.x + (rr.w / 2 + n.r * 24) * rr.s, y1 = rr.y + 30 * rr.s;
       var x = n.x0 + (x1 - n.x0) * t, y = n.y0 + (y1 - n.y0) * t - Math.sin(t * Math.PI) * 90;
@@ -3996,7 +4038,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (st === 'start') return;
     L.dries.forEach(function (r, ri) { drawCam(r, rooms[ri], ri); });
     if (queue.length) {
-      var q0 = L.dries[0], qy = q0.y + q0.h * q0.s + 15, qt = 'EN FILA: ' + queue.length;
+      var q0 = L.dries[0], qy = q0.y + q0.h * q0.s + 15, qt = 'Fila: ' + nugsT(queue.length);
       ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       var qw = Math.ceil(ctx.measureText(qt).width) + 10; ctx.fillStyle = '#000'; ctx.fillRect(q0.x - 6, qy - 8, qw + 2, 16); ctx.fillStyle = '#6b1f18'; ctx.fillRect(q0.x - 5, qy - 7, qw, 14); ctx.fillStyle = '#ffb4a8'; ctx.fillText(qt, q0.x, qy + 1);
     }
@@ -4051,6 +4093,23 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     ctx.fillStyle = pur ? '#5a2a8a' : '#2f7d22'; ctx.fillRect(Math.round(x - u), Math.round(y - u), 2 * u, 2 * u);
     ctx.fillStyle = pur ? '#b565e6' : '#5bbf3a'; ctx.fillRect(Math.round(x - u), Math.round(y - u), u, u);
     ctx.fillStyle = pur ? '#ffd0f0' : '#ff9a3c'; ctx.fillRect(Math.round(x), Math.round(y - u), Math.max(1, u / 2), Math.max(1, u / 2));
+  }
+  /* v2.12.20: ziploc bag badge beside the jar shelf */
+  var bagRect = null;
+  function drawBags() {
+    bagRect = null;
+    if (!bags.length || st === 'start') return;
+    var label = 'ZIPLOC ' + bags.length + ' · ' + (Math.round(bagNugs() * 10) / 10) + ' cog. · −10%/ol.';
+    ctx.save(); ctx.font = '800 9px ui-monospace,Menlo,monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    var tw = Math.ceil(ctx.measureText(label).width), w = tw + 26, h = 18;
+    var x = W - w - 6, y = L.shelfTop - h - 3;
+    bagRect = { x: x, y: y, w: w, h: h };
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = 'rgba(214,232,240,.92)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#e8483b'; ctx.fillRect(x, y, w, 3);
+    ctx.fillStyle = 'rgba(120,170,200,.55)'; ctx.fillRect(x + 4, y + 6, 12, 9);
+    ctx.fillStyle = '#2b3a44'; ctx.fillText(label, x + 20, y + 10);
+    ctx.restore();
   }
   function drawJars() {
     var u = 3;
@@ -4116,7 +4175,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   ICO.mateo = ['................', '....kkkkkkk.....', '...kssssssskk...', '..kssssssssssk..', '..kswwwwwwwwsk..', '..kwoooooooowk..', '..kookkookkook..', '..koooooooooo k.', '..kowwwoowwwok..', '..kwwwwwwwwwwk..', '...kwwwwwwwwk...', '....kwwwwwwk....', '..kkgggggggggk..', '.kgggGggggGgggk.', '.kggggggggggggk.', '.kkkkkkkkkkkkkk.'];
   function tut() { return level <= 4; }
   function clubOn() { return level >= 5 || (level === 4 && st === 'summary'); }
-  function lvE() { return tut() ? 1 : level - 3; }
+  function lvE() { if (tut()) return 1; var e = level - 3; if (level > 24) e = 21 + (level - 24) * 0.45; return e; } /* v2.12.20: late levels (after 24) scale more slowly */
   function curTheme() { return tut() ? 'yard' : theme; }
   function hasDry() { return level > 1 || st === 'harvest' || st === 'summary' || dryAll().length > 0; }
   function dryCap() { return tut() ? 14 : DRY_CAP; }
@@ -4159,7 +4218,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   }
   function spawnRate() {
     var r = tut() ? 0.46 + 0.14 * (wave - 1) + 0.10 * (level - 1) : 0.72 + 0.12 * (wave - 1) + 0.08 * (lvE() - 1);
-    return r * D().rate * (1 - 0.06 * UL('vent'));
+    return r * D().rate * (1 - 0.06 * UL('vent')) * (storyHeavy() ? 1.35 : 1); /* v2.12.20: plaga fuerte really spawns faster */
   }
   /* drying and curing advance only with active wave seconds (never in breaks or in the Club) */
   function activeTick(dt) {
@@ -4180,7 +4239,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     pests = []; waveClear();
   }
   function repro(p, pl, dt) {
-    var R = REPRO[p.type]; if (!R) return;
+    var R = REPRO[p.type]; if (!R) return; if (!tut() && level > 24) R *= 1 + 0.04 * (level - 24); /* v2.12.20: slower late reproduction */
     if (deOn && (p.type === 'mite' || p.type === 'gnat')) { p.feedT = 0; p.rep = 0; return; }
     p.rep = R; p.feedT = (p.feedT || 0) + dt;
     if (p.feedT >= R) {
@@ -4291,16 +4350,17 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   function buySeeds(n) {
     var sd = seedInfo(n); if (sd.n === PATIO) return false;
     if (!seedUnlocked(sd)) { clubMsg = sd.n + ' se desbloquea en el rango ' + sd.r + '.'; return false; }
-    if (coins < sd.p) { clubMsg = 'Te faltan ' + cup(sd.p - coins) + ' para ' + sd.n + '.'; return false; }
-    coins -= sd.p; var b = seedBag(); b[n] = (b[n] || 0) + 3; playSfx('purchase'); clubMsg = 'Compraste 3 semillas de ' + n + '.'; storySave(); saveProgress(); renderTray(); return true;
+    var sp = shopPrice(sd.p);
+    if (coins < sp) { clubMsg = 'Te faltan ' + cup(sp - coins) + ' para ' + sd.n + '.'; return false; }
+    coins -= sp; var b = seedBag(); b[n] = (b[n] || 0) + 3; playSfx('purchase'); clubMsg = 'Compraste 3 semillas de ' + n + '.'; storySave(); saveProgress(); renderTray(); return true;
   }
   function seedShopHTML() {
     seedBag();
     var h = '<div class="gm-row"><div class="gm-ri"><b>' + PATIO + ' <i>×∞</i></b><small>' + TR_TXT.basic + '. Siempre gratis.</small></div><button type="button" class="gm-buy no" disabled>Gratis</button></div>';
     h += SEEDS.map(function (sd) {
-      var un = seedUnlocked(sd), have = seedHave(sd.n), can = un && coins >= sd.p;
+      var un = seedUnlocked(sd), have = seedHave(sd.n), can = un && coins >= shopPrice(sd.p);
       return '<div class="gm-row"><div class="gm-ri"><b' + (sd.tr === 'purple' ? ' class="gm-pur"' : '') + '>' + sd.n + (have ? ' <i>×' + have + '</i>' : '') + '</b><small>' + TR_TXT[sd.tr] + (un ? '' : ' · Rango ' + sd.r) + '</small></div>' +
-        (un ? '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="sbuy" data-s="' + sd.n + '"><span>3 sem.</span><b><span class="gm-tk" aria-hidden="true"></span>' + sd.p + '</b></button>' : '<button type="button" class="gm-buy no" disabled>Rango ' + sd.r + '</button>') + '</div>';
+        (un ? '<button type="button" class="gm-buy' + (can ? '' : ' no') + '" aria-disabled="' + !can + '" data-g="sbuy" data-s="' + sd.n + '"><span>3 sem.</span><b><span class="gm-tk" aria-hidden="true"></span>' + priceTag(sd.p) + '</b></button>' : '<button type="button" class="gm-buy no" disabled>Rango ' + sd.r + '</button>') + '</div>';
     }).join('');
     return h + '<p class="gm-note">Cada paquete trae 3 semillas. Eliges qué sembrar en cada maceta antes de cada cultivo del Club.</p>';
   }
@@ -4311,10 +4371,38 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (o.k === 'strain' || o.k === 'strainq') w.names = [s[0]]; else if (o.k === 'two') w.names = [s[0], s[1]];
     if (o.k === 'purple' || o.k === 'purq') w.purple = true; return w;
   }
+  /* v2.12.20: strain-order rescue. If the active order needs a specific strain (or a purple one) and the bag has none,
+     and the player cannot afford that seed pack (discounted price), give 1 free emergency seed. */
+  function rescueSeeds() {
+    if (!storyOn() || !clubOn()) return '';
+    var o = curOrder(); if (!o) return '';
+    var bag = seedBag(), need = [], s = story.strains || [], got = [];
+    if (o.k === 'strain' || o.k === 'strainq') need = [s[0]];
+    else if (o.k === 'two') need = [s[0], s[1]];
+    else if (o.k === 'purple' || o.k === 'purq') {
+      var pur = SEEDS.filter(function (sd) { return sd.tr === 'purple' && seedUnlocked(sd); });
+      if (pur.length && !pur.some(function (sd) { return (bag[sd.n] || 0) > 0; }) && !hasStrainOut(null, true)) {
+        pur.sort(function (a, b) { return a.p - b.p; });
+        if (coins < shopPrice(pur[0].p)) { bag[pur[0].n] = 1; got.push(pur[0].n); }
+      }
+    }
+    need.forEach(function (nm) {
+      if (!nm || (bag[nm] || 0) > 0 || hasStrainOut(nm, false)) return;
+      var sd = seedInfo(nm); if (!seedUnlocked(sd)) return;
+      if (coins < shopPrice(sd.p)) { bag[nm] = 1; got.push(nm); }
+    });
+    if (got.length) { storySave(); clubMsg = '1 semilla de rescate: ' + got.join(', ') + ' (gratis, para el pedido).'; }
+    return got.join(', ');
+  }
+  /* already growing, drying, bagged or jarred: no rescue needed */
+  function hasStrainOut(nm, purple) {
+    var ok = function (x) { return purple ? !!x.purple : (x.strain === nm && !x.purple); };
+    return plants.some(function (p) { return p.alive && ok({ strain: p.variety, purple: p.variety && seedInfo(p.variety).tr === 'purple' }); }) || jars.some(ok) || rooms.some(function (d) { return d && ok(d); }) || bags.some(ok);
+  }
   function showSeedPick(n) {
     hideCard(); paused = false; seedPickN = n; level = n;
     var np = seedPotCount(n); if (seedPicks.length !== np || seedPicks._n !== n) { seedPicks = []; for (var i = 0; i < np; i++) seedPicks.push(PATIO); seedPicks._n = n; seedSel = 0; }
-    seedFixPicks();
+    seedFixPicks(); rescueSeeds();
     var w = seedWanted(), bag = seedBag();
     var owned = [PATIO].concat(SEEDS.filter(function (sd) { return (bag[sd.n] || 0) > 0; }).map(function (sd) { return sd.n; }));
     function badge(nm) { var sd = seedInfo(nm); return (w.names.indexOf(nm) >= 0 || (w.purple && sd.tr === 'purple')) ? ' [Pedido]' : ''; }
@@ -4399,7 +4487,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (r === 4) { story.pur = 0; }
     if (r === 5) { story.arcade = 1; }
   }
-  var REWARD_TXT = ['', 'Segundo lugar para plantas', 'Spray escudo (neem y jabón)', 'Clima controlado +1 gratis', 'Semillas raras: Runtz, Gorilla Glue y Zkittlez', 'Tratamiento completo · modo arcade'];
+  var REWARD_TXT = ['', 'Segundo lugar para plantas', 'Spray escudo (neem y jabón)', 'Clima controlado +1 y 20% de descuento en el Club', 'Semillas raras: Runtz, Gorilla Glue y Zkittlez', 'Tratamiento completo · modo arcade'];
   function storyGrowEnd() {
     if (!story || !story.on) { if (level >= 4 && clubOn()) { storyNew(); story.pend.push(0); storySave(); return; } else return; }
     if (level < 5) return;
@@ -5233,7 +5321,8 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (on || pests.length >= 3) yd.pest += dt;
     plants.forEach(function (p) { if (p.alive && !p.harvested && p.water <= 0) yd.dry += dt / Math.max(1, plants.length); });
   }
-  function ydCompute() {
+  function ydCompute(base) {
+    if (base == null) base = 26;
     var pens = [], m = 1;
     var pf = Math.min(1, yd.pest / 40);
     if (pf > 0.05) { var a = 0.5 * pf; pens.push(['Plagas sin tratar (arañas rojas y otros)', a]); m *= 1 - a; }
@@ -5243,7 +5332,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (wf > 0.01) { pens.push(['Riego descuidado (plantas secas o encharcadas)', wf]); m *= 1 - wf; }
     var hp = plants.length ? plants.reduce(function (s, p) { return s + Math.max(0, p.hp); }, 0) / plants.length : 100;
     if (hp < 95) { var d = Math.min(0.6, (100 - hp) / 100 * 0.8 + yd.lost * 0.1); pens.push(['Plantas dañadas (salud ' + Math.round(hp) + '%)', d]); m *= 1 - d; }
-    var fin = Math.max(3.5, Math.round(26 * m * 10) / 10);
+    var fin = Math.max(Math.min(3.5, base), Math.round(base * m * 10) / 10);
     var q = fin >= 22 ? 'Cogollos suaves y aromáticos.' : fin >= 12 ? 'Cogollos algo ásperos, de calidad media.' : 'Cogollos ásperos y livianos.';
     yd.pens = pens; yd.fin = fin; yd.q = q;
     return fin;
@@ -5253,7 +5342,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   }
   function ydHTML() {
     if (!yd.base) return '';
-    var h = '<div class="gm-yd" style="text-align:left;margin:8px 0;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:12px"><b>Desglose de la cosecha</b><div style="display:flex;justify-content:space-between"><span>Base (cultivo limpio)</span><span>' + yd.base.toFixed(1).replace('.', ',') + ' g</span></div>';
+    var h = '<div class="gm-yd" style="text-align:left;margin:8px 0;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:12px"><b>Desglose de la cosecha</b><div style="display:flex;justify-content:space-between"><span>Cosecha cultivada</span><span>' + yd.base.toFixed(1).replace('.', ',') + ' g</span></div>';
     if (!yd.pens.length) h += '<div>Sin penalizaciones ✔</div>';
     yd.pens.forEach(function (p) { h += '<div style="display:flex;justify-content:space-between;gap:8px"><span>− ' + p[0] + '</span><span>−' + Math.round(p[1] * 100) + '%</span></div>'; });
     h += '<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.18);margin-top:3px"><b>Final</b><b>' + yd.fin.toFixed(1).replace('.', ',') + ' g</b></div><div><i>' + yd.q + '</i></div></div>';
@@ -5400,7 +5489,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
   return {
     open: open, close: close, icon: icon, isOpen: function () { return isOpen; },
     state: function () {
-      return { spd2: spd2, tutP: tutP, waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
+      return { spd2: spd2, tutP: tutP, waveT: waveT, waveDur: waveDur(), tmul: tmul, feed: feed, nut: nut, sil: sil, de: deOn, tut: tut(), germ: germ ? germ.step : null, germInfo: germ ? { step: germ.step, clk: germ.clk, taps: germ.taps, need: germ.need, ck: germ.ck } : null, ready: sprReady(), open: isOpen, st: st, paused: paused, running: !!raf, level: level, wave: wave, waves: waves, score: score, best: best, bestLvl: bestLvl, quota: quota, spawned: spawned, cap: cap, mult: mult, kills: kills, theme: theme, dry: rstate(rooms[0], 0), rooms: rooms.map(rstate), bags: bags.map(function (b) { return { strain: b.strain, purple: b.purple, nugs: b.nugs, grams: r1(b.grams), q: b.q }; }), bagRect: bagRect, hasShopDisc: hasShopDisc(), queue: queue.length, queueGrams: r1(queue.reduce(function (a, w) { return a + w.g; }, 0)), dries: L.dries, dryRect: L.dry, diff: diff, coins: coins, inv: JSON.parse(JSON.stringify(inv)), up: JSON.parse(JSON.stringify(up)), armed: armed, fx: { trap: Math.round(fx.trap * 10) / 10, lady: Math.round(fx.lady * 10) / 10 }, maxJ: maxJ(), recs: recs,
         plants: plants.map(function (p) { return { hy: Math.round((ptop(p) + pty(p)) / 2), strain: p.strain, frame: p.fr, k: p.k, flash: p.flashT, shake: p.shakeT, hits: p.hits || 0, leaves: p.leaves.map(function (l) { var q = leafPos(p, l); return { cause: l.cause, kind: l.kind, x: Math.round(q[0]), y: Math.round(q[1] - 12), fixT: Math.round(l.fixT * 10) / 10 }; }), water: Math.round(p.water * 10) / 10, wz: wzone(p.water), autoW: !!p.autoW, wx: p.x, wy: p.base + 26, droop: p.droopT, hp: Math.round(p.hp * 10) / 10, stage: p.stage, alive: p.alive, harvested: p.harvested, x: p.x, base: p.base, k: p.k }; }),
         pests: pests.map(function (p) { return { id: p.id, type: p.type, x: Math.round(p.x), y: Math.round(p.y), att: p.att }; }),
         jars: jars.map(function (j) { return { id: j.id, dq: j.dq || 0, cw: j.cw || 0, cb: Math.round((j.cb || 0) * 10) / 10, sellable: sellable(j), price: price(j), purple: j.purple, hum: Math.round(j.hum * 10) / 10, q: Math.round(j.q * 10) / 10, grams: j.grams, nugs: j.nugs, x: j.x, age: j.age }; }), nugsFlying: nugs.length, L: L };
@@ -5434,11 +5523,11 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       setGrow: function (g) { plants.forEach(function (p) { p.fr = frameAt(g); p.prev = p.fr; p.fadeT = 0; p.stage = stageOf(p.fr); }); render(); },
       strains: function (a) { dbg.strains = a; }, feed: function (v) { dbg.feed = v; }, addLeaf: function (i, c) { return !!addLeaf(plants[i], c); }, setPhBad: function (i, v) { if (plants[i]) plants[i].phBad = !!v; },
       pestAtPlant: function (t, i) { var pl = plants[i || 0], q = plantPt(pl, 0); return !!addPest(t, q[0], q[1], pl, 0); },
-      goLevel: function (n) { score = 0; jars = []; rooms = [null]; queue = []; fitRooms(); startLevel(n); },
+      goLevel: function (n) { score = 0; jars = []; rooms = [null]; queue = []; bags = []; fitRooms(); startLevel(n); },
       tapAt: function (x, y) { handleTap(x, y); }, tapTool: function (t) { var b = trayEl.querySelector('[data-t=' + t + ']'); if (b) b.click(); return !!b; }, render: function () { render(); },
       tuning: function (w, l) { var ow = wave, ol = level; wave = w; level = l; cfg(); var r = { quota: quota, cap: cap, mult: mult, gap: gap() }; wave = ow; level = ol; return r; },
       rate: function (i) { return jars[i] ? jarRate(jars[i]) : 0; },
-      storyGet: function () { return story; }, seeds: function () { return seedBag(); }, buySeeds: function (n) { return buySeeds(n); }, setRank: function (r) { if (story) { story.rank = r; story.oi = 0; storySave(); } }, plantVars: function () { return plants.map(function (p) { return { v: p.variety, s: p.strain, shc: p.shc || 0, hp: p.hp, hits: p.hits || 0 }; }); }, roomsInfo: function () { return rooms.map(function (d) { return d ? { strain: d.strain, purple: d.purple, nugs: d.nugs, vr: d.vr } : null; }); }, jarsInfo: function () { return jars.map(function (j) { return { strain: j.strain, purple: j.purple }; }); }, picker: function () { return { n: seedPickN, picks: seedPicks.slice() }; }
+      storyGet: function () { return story; }, seeds: function () { return seedBag(); }, buySeeds: function (n) { return buySeeds(n); }, setRank: function (r) { if (story) { story.rank = r; story.oi = 0; storySave(); } }, plantVars: function () { return plants.map(function (p) { return { v: p.variety, s: p.strain, shc: p.shc || 0, hp: p.hp, hits: p.hits || 0 }; }); }, bagsInfo: function () { return bags.slice(); }, bagDecay: function () { bagDecay(); }, promoteBags: function () { return promoteBags(); }, shopPrice: function (p) { return shopPrice(p); }, grantRank3: function () { if (!story) storyNew(); story.rw[3] = 1; story.rank = Math.max(story.rank, 4); storySave(); }, roomsInfo: function () { return rooms.map(function (d) { return d ? { strain: d.strain, purple: d.purple, nugs: d.nugs, vr: d.vr } : null; }); }, jarsInfo: function () { return jars.map(function (j) { return { strain: j.strain, purple: j.purple }; }); }, picker: function () { return { n: seedPickN, picks: seedPicks.slice() }; }
     }
   };
 })();
