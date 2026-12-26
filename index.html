@@ -1340,7 +1340,7 @@ function viewHome() {
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Día ' + maxDay : ' · Germinando');
-  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.20</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
+  var h = '<div class="topbar"><span class="eyebrow hatch">Diario de Cultivo</span><span class="pruebatag" title="Copia de prueba">Prueba<span class="pruebaver"> · v2.12.21</span></span><button type="button" class="bugbtn" data-act="game" aria-label="Jugar" title="Jugar"><img alt="" src="' + GAME.icon() + '"></button><button class="iconbtn" data-act="tools" aria-label="Respaldo y almacenamiento">' + ico('leaf') + '</button></div>';
   h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Cambiar el nombre del jardín"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'planta', 'plantas') + ' · ' + plural(ne, 'entrada', 'entradas') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Salas de cultivo"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>Todas</span><i>' + all.length + '</i></button>';
@@ -2890,7 +2890,7 @@ var GAME = window.GAME = (function () {
   function maxJ() { return 3 + UL('estante'); }
   function D() { return dbg.legacy ? DIFFS.dificil : DIFFS[diff]; }
   function qm(q) { return clamp((q - 30) / 60, 0.1, 1.25); }
-  function price(j) { return Math.max(1, Math.round(j.grams * qm(j.q) * (j.purple ? 1.3 : 1) / 9)); }
+  function price(j) { return Math.max(1, Math.round(j.grams * qm(j.q) * (j.purple ? 1.3 : 1) / 24)); } /* v2.12.21: divisor 24 for uncapped harvest grams */
   function sellable(j) { return j !== newJar && (j.cw || 0) >= CURE; }
   /* Drying rooms (secadero cameras): rooms[i] is one batch or null. Each room dries up to DRY_CAP nugs at a time; nugs that do not fit wait in queue (saved, shown on screen, nothing is lost). hv = totals of the harvest in progress. */
   var rooms = [null], queue = [], hv = null;
@@ -4372,10 +4372,15 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     if (o.k === 'purple' || o.k === 'purq') w.purple = true; return w;
   }
   /* v2.12.20: strain-order rescue. If the active order needs a specific strain (or a purple one) and the bag has none,
-     and the player cannot afford that seed pack (discounted price), give 1 free emergency seed. */
+     and the player cannot afford that seed pack (discounted price), give 1 free emergency seed.
+     v2.12.21: tightened. Also requires no cured (sellable) jar on the shelf, and at most 1 rescue per order
+     (story.resc = rank:oi of the order that got it, saved by storySave). */
   function rescueSeeds() {
     if (!storyOn() || !clubOn()) return '';
     var o = curOrder(); if (!o) return '';
+    if (jars.some(sellable)) return '';
+    var rkey = story.rank + ':' + story.oi;
+    if (story.resc === rkey) return '';
     var bag = seedBag(), need = [], s = story.strains || [], got = [];
     if (o.k === 'strain' || o.k === 'strainq') need = [s[0]];
     else if (o.k === 'two') need = [s[0], s[1]];
@@ -4391,7 +4396,7 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
       var sd = seedInfo(nm); if (!seedUnlocked(sd)) return;
       if (coins < shopPrice(sd.p)) { bag[nm] = 1; got.push(nm); }
     });
-    if (got.length) { storySave(); clubMsg = '1 semilla de rescate: ' + got.join(', ') + ' (gratis, para el pedido).'; }
+    if (got.length) { story.resc = rkey; storySave(); clubMsg = '1 semilla de rescate: ' + got.join(', ') + ' (gratis, para el pedido).'; }
     return got.join(', ');
   }
   /* already growing, drying, bagged or jarred: no rescue needed */
